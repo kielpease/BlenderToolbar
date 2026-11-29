@@ -3,9 +3,11 @@
 import bpy
 
 from dataclasses import dataclass, field
+from zlib import crc32
 
 from ..integrations.spline_maker import unavailable_reason
 from .viewports import resolve_viewport
+from . import floating
 
 
 @dataclass(frozen=True)
@@ -22,6 +24,9 @@ class Action:
     provider: str | None = None
     native_icon: str = "MESH_CUBE"
     undo_step: bool = False
+    context: str = 'VIEW_3D'
+    menu_id: str = ''
+    panel: bool = False
 
 
 _TOOLS = {"space_type": "VIEW_3D"}
@@ -29,9 +34,9 @@ ACTIONS = {
     "ADD_CUBE": Action(0, "Add Cube", "Add a cube at the 3D cursor", "mesh.primitive_cube_add", undo_step=True),
     "EXTRUDE": Action(1, "Extrude Region Tool", "Activate the Extrude Region gizmo", "wm.tool_set_by_id",
                       "EXTRUDE", "EDIT_MESH", properties={**_TOOLS, "name": "builtin.extrude_region"}),
-    "ADD_UV_SPHERE": Action(2, "Add UV Sphere", "Add a sphere at the 3D cursor", "mesh.primitive_uv_sphere_add", undo_step=True),
-    "ADD_CYLINDER": Action(3, "Add Cylinder", "Add a cylinder at the 3D cursor", "mesh.primitive_cylinder_add", undo_step=True),
-    "ADD_PLANE": Action(4, "Add Plane", "Add a plane at the 3D cursor", "mesh.primitive_plane_add", undo_step=True),
+    "ADD_UV_SPHERE": Action(2, "Add UV Sphere", "Add a sphere at the 3D cursor", "mesh.primitive_uv_sphere_add", icon="SPHERE", native_icon="MESH_UVSPHERE", undo_step=True),
+    "ADD_CYLINDER": Action(3, "Add Cylinder", "Add a cylinder at the 3D cursor", "mesh.primitive_cylinder_add", icon="CYLINDER", native_icon="MESH_CYLINDER", undo_step=True),
+    "ADD_PLANE": Action(4, "Add Plane", "Add a plane at the 3D cursor", "mesh.primitive_plane_add", icon="PLANE", native_icon="MESH_PLANE", undo_step=True),
     "MOVE_TOOL": Action(5, "Translate", "Activate the Move gizmo", "wm.tool_set_by_id",
                         "MOVE", properties={**_TOOLS, "name": "builtin.move"}, native_icon="TRANSFORM_MOVE"),
     "ROTATE_TOOL": Action(6, "Rotate Tool", "Activate the Rotate gizmo", "wm.tool_set_by_id",
@@ -39,32 +44,108 @@ ACTIONS = {
     "SCALE_TOOL": Action(7, "Scale Tool", "Activate the Scale gizmo", "wm.tool_set_by_id",
                          "SCALE", properties={**_TOOLS, "name": "builtin.scale"}, native_icon="TRANSFORM_SCALE"),
     "BEVEL": Action(8, "Bevel", "Interactively bevel selected edges in Mesh Edit Mode", "mesh.bevel",
-                    "EXTRUDE", "EDIT_MESH", "INVOKE_DEFAULT"),
+                    "BEVEL", "EDIT_MESH", "INVOKE_DEFAULT"),
     "INSET": Action(9, "Inset Faces", "Interactively inset selected faces in Mesh Edit Mode", "mesh.inset",
-                    "EXTRUDE", "EDIT_MESH", "INVOKE_DEFAULT"),
+                    "INSET", "EDIT_MESH", "INVOKE_DEFAULT"),
     "ADD_SPLINE": Action(10, "Draw Spline", "Draw with the optional Spline Maker tool", "spline_maker.draw_spline",
                          "SPLINE", execution="INVOKE_DEFAULT", provider="spline_maker", native_icon="CURVE_BEZCURVE"),
     "CONVERT_MESH": Action(11, "Convert to Mesh", "Convert selected objects to mesh in Object Mode", "object.convert",
                            "MESH", "OBJECT", properties={"target": "MESH"}, native_icon="OUTLINER_OB_MESH", undo_step=True),
-    "MATERIALS": Action(12, "Materials", "Open the full Material Properties in a floating window", "",
-                        "MATERIAL", properties_context="MATERIAL", native_icon="MATERIAL"),
-    "RENDER_SETTINGS": Action(13, "Render Settings", "Open the full Render Properties in a floating window", "",
-                              "RENDER", properties_context="RENDER", native_icon="RENDER_STILL"),
+    "MATERIALS": Action(12, "Materials", "Browse scene materials and their node graphs", "blender_toolbar.scene_materials",
+                        "MATERIAL", execution='INVOKE_DEFAULT', native_icon="MATERIAL", panel=True),
+    "RENDER_SETTINGS": Action(13, "Render Settings", "Relevant Cycles and EEVEE scene controls", "blender_toolbar.render_controls",
+                              "RENDER", execution='INVOKE_DEFAULT', native_icon="RENDER_STILL", panel=True),
     "VIEWPORT": Action(14, "3D Viewport Window", "Open an interactive floating 3D Viewport", "",
-                       "CUBE", properties_context="VIEW_3D", native_icon="VIEW3D"),
+                       "VIEWPORT", properties_context="VIEW_3D", native_icon="VIEW3D"),
     "UNDO": Action(15, "Undo", "Undo the last Blender operation", "ed.undo", "UNDO", native_icon="LOOP_BACK"),
     "REDO": Action(16, "Redo", "Redo the last undone Blender operation", "ed.redo", "REDO", native_icon="LOOP_FORWARDS"),
     "RENAME_SELECTED": Action(17, "Rename Selected", "Rename the selected editable objects", "blender_toolbar.rename_selected",
                               "RENAME", "OBJECT", "INVOKE_DEFAULT", native_icon="GREASEPENCIL"),
-    "LOCK_TRANSLATION": Action(18, "Lock Translation", "Lock X, Y and Z location for selected editable objects",
+    "LOCK_TRANSLATION": Action(18, "Lock All Transforms", "Lock all location, rotation and scale axes for selected editable objects",
                                "blender_toolbar.set_location_lock", "LOCK", "OBJECT", properties={"locked": True}, native_icon="LOCKED", undo_step=True),
-    "UNLOCK_TRANSLATION": Action(19, "Unlock Translation", "Unlock X, Y and Z location for selected editable objects",
+    "UNLOCK_TRANSLATION": Action(19, "Unlock All Transforms", "Unlock all location, rotation and scale axes for selected editable objects",
                                  "blender_toolbar.set_location_lock", "UNLOCK", "OBJECT", properties={"locked": False}, native_icon="UNLOCKED", undo_step=True),
+    'RENDER_CONTROLS': Action(20, 'Render Controls', 'Cycles and EEVEE settings for the current scene',
+                              'blender_toolbar.render_controls', 'RENDER', execution='INVOKE_DEFAULT', panel=True),
+    'SCENE_MATERIALS': Action(21, 'Scene Materials', 'Browse scene materials and open their node graphs',
+                             'blender_toolbar.scene_materials', 'MATERIAL', execution='INVOKE_DEFAULT', panel=True),
+    'MATERIAL_PROPERTIES': Action(22, 'Full Material Properties', 'Open all material settings in a floating Properties editor',
+                                  '', 'MATERIAL', properties_context='MATERIAL'),
+    'FULL_RENDER_PROPERTIES': Action(23, 'Full Render Properties', 'Open all render settings in a floating Properties editor',
+                                    '', 'RENDER', properties_context='RENDER'),
+    'ADD_CAMERA': Action(24, 'Add Camera', 'Add a camera at the 3D cursor', 'object.camera_add',
+                         'CAMERA_DATA', 'OBJECT', native_icon='CAMERA_DATA', undo_step=True),
+    'ADD_AREA_LIGHT': Action(25, 'Add Area Light', 'Add a rectangular Area Light at the 3D cursor',
+                             'blender_toolbar.add_area_light', 'AREA_LIGHT', 'OBJECT', native_icon='LIGHT_AREA', undo_step=True),
+    'ADD_RECTANGLE_CURVE': Action(26, 'Add Rectangle Curve', 'Add a closed 2D rectangle curve at the 3D cursor',
+                                  'blender_toolbar.add_rectangle_curve', 'RECTANGLE', 'OBJECT', native_icon='CURVE_DATA', undo_step=True),
 }
 ACTION_ITEMS = tuple(
     (identifier, action.label, action.description, action.number)
     for identifier, action in ACTIONS.items()
 )
+BASE_ACTIONS = dict(ACTIONS)
+MENUS = {}
+_action_items = ACTION_ITEMS
+
+
+def action_items(_self=None, _context=None):
+    """Return long-lived enum entries with stable numbers for portable action IDs."""
+    return _action_items
+
+
+def configure_custom(commands=(), menus=()):
+    """Compile already validated declarative commands; never execute while loading."""
+    global _action_items
+    compiled = dict(BASE_ACTIONS)
+    for command in commands:
+        key = command['id']
+        compiled[key] = Action(1000 + (crc32(key.encode()) & 0x3fffffff), command['label'],
+                               f"Run {command['operator']}", command['operator'], command['icon'],
+                               execution=command['execution'], properties=command['properties'],
+                               context=command['context'], undo_step=command.get('undo_step', False))
+    for menu in menus:
+        key = menu['id']
+        compiled[key] = Action(1000 + (crc32(key.encode()) & 0x3fffffff), menu['label'],
+                               'Open your custom menu', '', 'VIEWPORT', menu_id=key)
+    if len({entry.number for entry in compiled.values()}) != len(compiled):
+        raise ValueError('Action enum identifier collision')
+    ACTIONS.clear()
+    ACTIONS.update(compiled)
+    MENUS.clear()
+    MENUS.update((menu['id'], menu) for menu in menus)
+    _action_items = tuple((key, ('Menu: ' if entry.menu_id else '') + entry.label,
+                           entry.description, entry.number) for key, entry in ACTIONS.items())
+
+
+def operator_properties_error(rna, properties):
+    """Validate JSON property values against RNA before invocation."""
+    for key, value in properties.items():
+        prop = rna.properties.get(key)
+        if prop is None or prop.is_readonly or key == 'rna_type':
+            return f'Unknown or read-only operator property: {key}'
+        values = value if getattr(prop, 'is_array', False) else [value]
+        if getattr(prop, 'is_array', False) and (type(value) is not list or len(value) != prop.array_length):
+            return f'{key} requires {prop.array_length} values'
+        if prop.type == 'ENUM':
+            choices = {item.identifier for item in prop.enum_items}
+            if prop.is_enum_flag:
+                if type(value) is not list or not all(type(v) is str and v in choices for v in value):
+                    return f'Invalid enum flag value: {key}'
+            elif type(value) is not str or value not in choices:
+                return f'Invalid enum value: {key}'
+        elif prop.type in {'BOOLEAN', 'INT', 'FLOAT', 'STRING'}:
+            for item in values:
+                valid = (type(item) is bool if prop.type == 'BOOLEAN' else
+                         type(item) is int if prop.type == 'INT' else
+                         type(item) in (int, float) if prop.type == 'FLOAT' else type(item) is str)
+                if not valid:
+                    return f'Wrong value type for {key}'
+                if prop.type in {'INT', 'FLOAT'} and not prop.hard_min <= item <= prop.hard_max:
+                    return f'Value outside allowed range for {key}'
+        else:
+            return f'{key} is not a supported portable scalar/enum/vector property'
+    return None
 
 
 def resolve_operator(entry: Action):
@@ -79,13 +160,16 @@ def resolve_operator(entry: Action):
         rna = operator.get_rna_type()
     except (AttributeError, KeyError, RuntimeError):
         return None, f"{entry.label} is unavailable; its operator is not registered"
-    if any(key not in rna.properties for key in entry.properties):
-        return None, f"{entry.label} has unsupported operator properties"
+    error = operator_properties_error(rna, entry.properties)
+    if error:
+        return None, f"{entry.label}: {error}"
     return operator, None
 
 
 def action_error(context, entry: Action) -> str | None:
     """Check availability in the intended viewport immediately before execution."""
+    if entry.menu_id:
+        return None
     if entry.properties_context:
         if entry.properties_context == "MATERIAL" and context.active_object is None:
             return "Select an object to open Material Properties"
@@ -131,7 +215,11 @@ def execute_command(context, entry: Action, record_undo: bool):
     operator, error = resolve_operator(entry)
     if error:
         raise RuntimeError(error)
-    result = operator(entry.execution, **entry.properties)
+    properties = dict(entry.properties)
+    for key, prop in operator.get_rna_type().properties.items():
+        if key in properties and prop.type == 'ENUM' and prop.is_enum_flag:
+            properties[key] = set(properties[key])
+    result = operator(entry.execution, **properties)
     # Blender does not add nested synchronous operators to undo history from
     # this handler. Only declared data edits get a step; modal tools, dialogs,
     # navigation, undo/redo, and editor windows keep their own native behavior.
@@ -146,53 +234,66 @@ def run_action(context, window_x: int, action: str, popup: bool = False, record_
     entry = ACTIONS.get(action)
     if entry is None:
         return "This toolbar action is unavailable"
+    if entry.context == 'CURRENT_EDITOR':
+        return dispatch_action(context, action, popup, record_undo)
     target, error = resolve_viewport(context)
     if error:
         return error
     viewport, region = target
     with context.temp_override(area=viewport, region=region):
-        error = action_error(context, entry)
-        if error:
-            return error
-        try:
-            if entry.properties_context:
-                return open_editor(context, entry.properties_context)
-            if popup:
-                result = bpy.ops.blender_toolbar.action_popup('INVOKE_DEFAULT', action=action,
-                                                              viewport_id=str(viewport.as_pointer()))
-            else:
-                operator, error = resolve_operator(entry)
-                if error:
-                    return error
-                result = execute_command(context, entry, record_undo)
-        except (RuntimeError, TypeError, ValueError) as error:
-            return f"{entry.label}: {error}"
-        if not result.intersection({'FINISHED', 'RUNNING_MODAL'}):
-            return f"{entry.label} did not complete"
+        return dispatch_action(context, action, popup, record_undo)
+
+
+def dispatch_action(context, action: str, popup: bool = False, record_undo: bool = False) -> str | None:
+    """Dispatch only inside an already resolved context; do not retarget popup commands."""
+    entry = ACTIONS.get(action)
+    if entry is None:
+        return 'This toolbar action is unavailable'
+    error = action_error(context, entry)
+    if error:
+        return error
+    try:
+        if entry.menu_id:
+            bpy.ops.blender_toolbar.custom_menu('INVOKE_DEFAULT', menu_id=entry.menu_id,
+                                               viewport_id=str(context.area.as_pointer()))
+            return None
+        if entry.properties_context:
+            return open_editor(context, entry.properties_context)
+        if popup and not entry.panel:
+            result = bpy.ops.blender_toolbar.action_popup('INVOKE_DEFAULT', action=action,
+                                                          viewport_id=str(context.area.as_pointer()))
+        else:
+            operator, error = resolve_operator(entry)
+            if error:
+                return error
+            result = execute_command(context, entry, record_undo)
+    except (RuntimeError, TypeError, ValueError) as error:
+        return f"{entry.label}: {error}"
+    if not result.intersection({'FINISHED', 'RUNNING_MODAL'}):
+        return f"{entry.label} did not complete"
     return None
 
 
 def run_in_viewport(context, viewport_id: str, action: str, record_undo: bool = False) -> str | None:
     """Recheck a popup's original viewport without selecting a different window or area."""
+    try:
+        with floating.invocation_context(context, viewport_id) as source:
+            return _run_in_source(source, viewport_id, action, record_undo)
+    except ValueError as error:
+        return str(error)
+
+
+def _run_in_source(context, viewport_id, action, record_undo):
+    entry = ACTIONS.get(action)
+    if entry is None:
+        return "This command is unavailable"
     viewport = next((area for area in context.screen.areas
-                     if str(area.as_pointer()) == viewport_id and area.type == 'VIEW_3D'), None)
+                     if str(area.as_pointer()) == viewport_id
+                     and (area.type == 'VIEW_3D' or entry.context == 'CURRENT_EDITOR')), None)
     if viewport is None:
         return "The popup's target viewport is no longer available"
     region = next((region for region in viewport.regions if region.type == 'WINDOW'), None)
     if region is None:
         return "The target viewport has no window region"
-    entry = ACTIONS.get(action)
-    if entry is None or entry.properties_context:
-        return "This command is unavailable"
     with context.temp_override(area=viewport, region=region):
-        error = action_error(context, entry)
-        if error:
-            return error
-        operator, error = resolve_operator(entry)
-        if error:
-            return error
-        try:
-            result = execute_command(context, entry, record_undo)
-        except (RuntimeError, TypeError, ValueError) as error:
-            return str(error)
-        return None if result.intersection({'FINISHED', 'RUNNING_MODAL'}) else f"{entry.label} did not complete"
+        return dispatch_action(context, action, record_undo=record_undo)

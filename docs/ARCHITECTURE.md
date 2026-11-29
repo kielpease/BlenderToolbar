@@ -229,3 +229,151 @@ interactive verification. The action descriptor opts known synchronous edits
 into a single named undo_push after success. Modal actions, dialogs, tool
 activation, editor windows, and history commands retain their native behavior.
 No blanket undo wrapper is applied to every action.
+
+
+## Scoped native icon rendering (0.1.18)
+
+On 2026-11-28 the user requested Blender's icon library, specifically the Spline
+Maker vertical tool icon, and authorized implementation. Preserve the Text
+Editor host, button layout and settings rather than replacing the host with a
+native Header row that would alter the current sizing/placement controls.
+
+icons/native.py owns a fixed asset registry, preview loading, GPU caches and
+cleanup. Eleven tool icons are read from Blender's DATAFILES/icons resources;
+Spline maps to ops.curve.pen, exactly as in the installed Spline Maker tool.
+The VCO decoder is a pure, bounded format reader in icons/tool_geometry.py;
+unknown headers, malformed lengths and invalid dimensions reject to a fallback.
+The tool asset format is an implementation detail rather than a guaranteed
+public Python contract, so missing/changed resources must not break the add-on.
+
+Ten regular UI glyphs come from unmodified SVG sources pinned to Blender's
+upstream commit bad613fc4c0956156bbbf44d406b576859bc228c. Blender's preview API
+rasterizes them once; the monochrome alpha is tinted to the button foreground.
+Their source attribution and upstream distribution/license texts are bundled
+with the SVGs. This asset attribution does not settle broader project release
+licensing or authorize promoting a new stable build.
+
+Registration preloads CPU geometry/pixels and owns the release callback before
+classes and drawing hooks. GPU shaders, batches and textures are allocated only
+when a valid draw context first uses an asset, reused across windows and dropped
+on disable. Draw callbacks perform no filesystem reads. UI delegates icon work
+to icons/ and restores shader binding for its own background drawing.
+
+Existing portable icon identifiers and enum numbers remain stable. New named
+choices extend the icon catalog without new JSON fields; schema remains 3.
+Older builds reject unknown icon names. Runtime preview IDs appear only in the
+chooser's transient UI, never in saved layout configuration. Missing assets use
+legacy strokes and expose the first failure in Setup.
+
+## Scoped hover help (0.1.19)
+
+The user requested tooltip boxes matching Blender on 2026-11-28. UI owns a
+non-interactive GPU help overlay and reads canonical action descriptions. It
+uses an on-demand application timer after a toolbar hover, plus pass-through
+Window keymap observers for dismissal. There is no modal or startup observer.
+Help is drawn wholly inside a nearby editor WINDOW region, avoiding clipping
+inside the thin toolbar host. Cached identities are integer pointers, checked
+against the current window/screen. File-load and reverse registration cleanup
+remove pending help, timers, handlers and keymaps. No native tooltip internals
+are patched, no action executes on hover, and no shortcut is fabricated.
+
+### Tooltip occlusion repair (0.1.20)
+
+The user reported help drawing beneath other viewport controls. Placement now
+subtracts padded non-WINDOW region bounds from the target editor, then fits the
+whole help box in a clear rectangle. It reads current geometry each draw, so
+opening/resizing panels is reflected without configuration changes. The pure
+rectangle calculations live in ui/tooltip_geometry.py. No draw-order patch or
+focus-taking popup is introduced. If the complete box cannot fit, it is hidden.
+
+### Close viewport tooltip anchoring (0.1.21)
+
+The user reported the clear-space tooltip too far from its button. The View3D
+path now places one box in window coordinates directly below the host button
+and draws its intersecting portions through supported POST_PIXEL hooks in
+WINDOW, HEADER, TOOL_HEADER, UI, TOOLS and HUD. Each region draws after its own
+controls. This preserves the GPU toolbar and does not replace header methods,
+create a popup, take focus, or alter viewport targeting. Registration owns all
+extra handles and removes them in reverse order. Other editor types retain
+0.1.20 clear-space placement. Region borders may still introduce a thin seam;
+this is an overlay, not Blender's internal native tooltip engine.
+
+## Approved customization scope (0.1.24)
+
+On 2026-11-28 the user approved docs/CUSTOMIZATION_DESIGN.md and selected a
+scene material list plus the selected material's full node graph. This authorizes
+the specific custom-operator/menu providers, engine-aware controls and workspace
+copy setup below. Unrelated providers and stable/public release decisions remain open.
+
+Schema 4 adds commands and menus to the canonical layout. Core validates JSON
+values, identifiers, references and bounded acyclic menu graphs; storage bounds
+file size, migrates old layouts in memory and atomically writes explicit saves.
+Preferences stores complex definitions through a JSON adapter, while actions
+compiles a derived descriptor/enum cache. Stable custom IDs determine enum values.
+Failed validation/compilation preserves the current preferences and action cache.
+Scripts and known expression-evaluation operators are excluded. RNA validates
+portable scalar/enum/vector values; poll and context are checked on every run.
+
+UI provides operator/parameter searches, typed JSON-value rows, an advanced JSON
+field, reusable definition management and ordered custom menus. It owns no custom
+operator invocation policy. Submenus retain the original area identity and do not
+execute anything when dismissed. JSON contains no preview IDs or executable scripts.
+
+Materials/Render preserve their existing action IDs but now open the requested
+scene panels. Full Material/Render Properties remain separate actions and panel
+links. Materials discovery and pinned graph opening belong to actions/materials.py;
+no selection, assignment or graph copying is needed. Scene settings are live RNA
+properties rather than another settings database.
+
+Workspace setup duplicates the current workspace and splits/joins its top strips.
+A bounded application-timer sequence allows Blender to activate the duplicate and
+refresh screen geometry between steps. There is no modal/perpetual startup watcher.
+It reuses an existing full-width top host, hides its header/footer/sidebar, and
+restores the original workspace on failure. Unregister/file-load cleanup cancels
+pending jobs/timers. Saving Startup File remains explicit.
+
+Native tool art is supersampled into managed image previews and cached textures,
+so thin edges survive button-size rasterization and native enum rows do not apply
+the special oversized geometry-icon UI path. Cube uses official mesh_cube.svg.
+There are 10 tool assets and 31 SVG assets, including the unused legacy Setup gear
+resource; the actual Setup control intentionally remains three vertical dots.
+
+## Independent panel windows (0.1.25)
+
+The user authorized independent native windows and Camera, rectangular Area Light
+and rectangle curve commands. actions/floating.py owns source context identities,
+window creation, closure and tagged temporary canvas cleanup. UI uses native
+props dialogs inside duplicated Text Editor windows. Supported POST_PIXEL drawing
+covers the empty canvas; no editor type, OS title or Blender internal is patched.
+Commands bridge to the captured source window/scene/screen/area and reject stale
+identities. Dialog completion queues closure outside its callback. Native X,
+load handlers and reverse registration cleanup remove owned resources. Draft
+editors are singleton per kind. Creation operators remain in actions/creation.py.
+The layout schema is unchanged; two new portable icon references use pinned SVGs.
+
+## 0.1.26 transform locks
+
+The existing lock/unlock buttons now set all location, rotation and scale axis
+locks for selected editable objects in Object Mode, including rotation W. Labels
+and tooltips say Lock/Unlock All Transforms. Stored action and operator IDs stay
+unchanged so existing layouts and menus continue working. Rotation mode and the
+4D rotation display option are preserved; unselected objects are unaffected.
+Stable remains 0.1.17.
+
+## 0.1.27 compact panels
+
+Replaced invoke_props_dialog with one registered keep-open Panel, rendered from
+the owning operator's RNA properties. This is an ordinary Text Editor Panel,
+not a new editor type. Live panels have no confirmation footer; explicit data
+editors expose one Apply action routed through normal bpy.ops execution so native
+poll, reporting and undo remain active. Per-window modal owners handle Escape;
+all handlers end with their owned window and reverse cleanup closes windows first.
+
+On Windows, actions/native_windows.py enumerates only the current process's HWNDs
+before/after area duplication and resizes the unique newly created frame through
+public Win32 APIs. UI supplies compact initial dimensions based on panel/row count
+and UI scale. A bounded timer waits for GHOST to process that resize before opening
+the controls, avoiding stale popup coordinates and clipping. There is one popup
+per window. No memory structures, editor internals or header methods are patched.
+Other platforms keep the source area's native initial size. Schema/layout bytes
+are unchanged; stable remains 0.1.17.

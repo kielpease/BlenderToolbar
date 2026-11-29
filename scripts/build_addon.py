@@ -26,8 +26,10 @@ def build(output_directory: Path) -> Path:
     version = '.'.join(str(number) for number in metadata['version'])
     output_directory.mkdir(parents=True, exist_ok=True)
     archive = output_directory / f'BlenderToolbar-prototype-{version}.zip'
+    assets = sorted((package / 'icons' / 'assets').glob('*'))
+    files = sources + [asset for asset in assets if asset.suffix in {'.svg', '.txt'}]
     with ZipFile(archive, 'w', compression=ZIP_DEFLATED, compresslevel=9) as output:
-        for source in sources:
+        for source in files:
             entry = ZipInfo(source.relative_to(ROOT).as_posix(), date_time=(1980, 1, 1, 0, 0, 0))
             entry.compress_type = ZIP_DEFLATED
             entry.external_attr = 0o644 << 16

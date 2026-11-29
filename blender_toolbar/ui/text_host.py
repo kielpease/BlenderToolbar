@@ -2,16 +2,20 @@
 
 import blf
 import bpy
+from ..actions import floating
 import gpu
+from math import cos, sin, tau
 from gpu_extras.batch import batch_for_shader
 
 from ..actions.mesh_actions import run_action
 from ..icons.geometry import ICON_LINES
+from ..icons import native as native_icons
 from ..preferences.buttons import (
     configured_buttons, current_layout, get_preferences, initialize,
     save_layout,
 )
 from .setup import draw_setup
+from . import tooltips
 
 
 _MARKER = "blender_toolbar_host"
@@ -74,17 +78,24 @@ class BLENDERTOOLBAR_OT_setup(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return is_toolbar(context.space_data) and get_preferences(context) is not None
+        return (is_toolbar(context.space_data) or floating.is_panel(context, cls.bl_idname)) and get_preferences(context) is not None
+
+    cancel = floating.cancel_window
+    modal = floating.modal
 
     def invoke(self, context, event):
+        opening = floating.begin(self, context)
+        if opening is not None:
+            return opening
         initialize(get_preferences(context))
-        return context.window_manager.invoke_props_dialog(
-            self, width=760, confirm_text="Save Toolbar"
+        return floating.show(
+            self, context, width=960, confirm_text="Save Toolbar"
         )
 
     def draw(self, context):
         draw_setup(self.layout, get_preferences(context))
 
+    @floating.close_on_finish
     def execute(self, context):
         try:
             save_layout(get_preferences(context))
@@ -110,7 +121,12 @@ def _button_bounds(context):
             action, icon = 'SEPARATOR', 'SEPARATOR'
             width = (max(24, 16 + len(label) * 7) if label else 16) * scale
         else:
-            width = max((100 if label else 28) * scale, height)
+            if label:
+                blf.size(0, min((preferences.font_size if preferences else 11) * scale, height * 0.8))
+                icon_width = height * 0.78 + 3 * scale if icon != 'NONE' else 0
+                width = max(height, 28 * scale, min(100 * scale, blf.dimensions(0, label)[0] + icon_width + 8 * scale))
+            else:
+                width = max(28 * scale, height)
         if left + width > context.region.width - 6 * scale:
             break
         yield action, label, icon, popup, (left, bottom, left + width, bottom + height)
@@ -133,6 +149,7 @@ class BLENDERTOOLBAR_OT_click_button(bpy.types.Operator):
         )
 
     def invoke(self, context, event):
+        tooltips.clear()
         for action, _, _, popup, (left, bottom, right, top) in _button_bounds(context):
             if left <= event.mouse_region_x < right and bottom <= event.mouse_region_y < top:
                 if action == 'SEPARATOR':
@@ -171,12 +188,17 @@ class BLENDERTOOLBAR_OT_hover_button(bpy.types.Operator):
             context.area.tag_redraw()
         if index is not None:
             context.window.cursor_set("DEFAULT")
+            action, _, _, popup, bounds = tuple(_button_bounds(context))[index]
+            tooltips.request(context, event, action, popup, bounds)
+        else:
+            tooltips.clear()
         return {"PASS_THROUGH"}
 
 
 def _draw_rectangle(shader, bounds, color):
     left, bottom, right, top = bounds
     vertices = ((left, bottom), (right, bottom), (left, top), (right, top))
+    shader.bind()
     shader.uniform_float("color", color)
     batch_for_shader(shader, "TRI_STRIP", {"pos": vertices}).draw(shader)
 
@@ -190,13 +212,24 @@ def _foreground(color):
 
 
 def _draw_icon(shader, icon, left, center_y, size, color):
+    shader.bind()
     if icon == "SETUP":
+        # Setup intentionally uses a three-dot menu rather than the gear asset.
         center_x = left + size / 2
-        radius = size * 0.12
+        radius = size * 0.09
+        shader.uniform_float("color", color)
         for offset in (-0.34, 0, 0.34):
             y = center_y + offset * size
-            _draw_rectangle(shader, (center_x - radius, y - radius, center_x + radius, y + radius), color)
+            vertices = [(center_x, y)] + [
+                (center_x + cos(tau * step / 16) * radius,
+                 y + sin(tau * step / 16) * radius) for step in range(17)
+            ]
+            batch_for_shader(shader, "TRIS", {"pos": vertices},
+                             indices=[(0, step, step + 1) for step in range(1, 17)]).draw(shader)
         return
+    if native_icons.draw(icon, left, center_y, size, color):
+        return
+    shader.bind()
     shader.uniform_float("color", color)
     for line in ICON_LINES.get(icon, ICON_LINES["CUBE"]):
         points = [(left + x * size, center_y + (y - 0.5) * size) for x, y in line]
@@ -235,16 +268,20 @@ def _draw_toolbar():
         foreground = _foreground(color)
         left, bottom, right, top = bounds
         blf.size(font, min(font_size * scale, (top - bottom) * 0.8))
-        icon_size = (top - bottom) * 0.5
+        icon_size = (top - bottom) * 0.78
         if not label:
             _draw_icon(shader, icon, (left + right - icon_size) / 2, (bottom + top) / 2, icon_size, foreground)
             continue
-        if icon != "NONE":
-            _draw_icon(shader, icon, left + 6, (bottom + top) / 2, icon_size, foreground)
-            left += icon_size + 10
-        while len(label) > 1 and blf.dimensions(font, label)[0] > (right - left) * 0.85:
-            label = label[:-2].rstrip() + "…" if len(label) > 2 else "…"
+        gap = 3 * scale if icon != 'NONE' else 0
+        available = right - left - 8 * scale - (icon_size + gap if icon != 'NONE' else 0)
+        while label and blf.dimensions(font, label)[0] > available:
+            label = label[:-2].rstrip() + '…' if len(label) > 2 else ''
         width, height = blf.dimensions(font, label)
-        blf.position(font, (left + right - width) / 2, (bottom + top - height) / 2, 0)
+        group_width = width + (icon_size + gap if icon != 'NONE' else 0)
+        group_left = (left + right - group_width) / 2
+        if icon != 'NONE':
+            _draw_icon(shader, icon, group_left, (bottom + top) / 2, icon_size, foreground)
+            group_left += icon_size + gap
+        blf.position(font, group_left, (bottom + top - height) / 2, 0)
         blf.color(font, *foreground)
         blf.draw(font, label)

@@ -156,3 +156,100 @@ This icon work is planned, not implemented or runtime-verified.
 
 Stable promotion does not close the remaining architecture, packaging/license,
 5.2.4, multi-window, scaling/overflow or modal-history acceptance items above.
+
+
+## Development 0.1.18 - native icon pass (2026-11-28)
+
+Implemented: exact Spline Maker pen artwork; installed Blender tool assets for
+transform and modeling commands; official SVG glyphs for history, locks,
+materials/render, rename, viewport and Setup; larger icon rendering and native
+chooser previews. Existing schema-3 layouts remain unchanged. Source and license
+notices accompany the fixed native SVG subset; stable 0.1.17 is unchanged.
+
+Passed on Blender 5.2.5 LTS (5f2fd03c4701): seven pure tests; repeated resource
+load/unload; missing/unrecognized tool-icon fallback; partial registration
+cleanup; prior selection/context/conversion/restoration checks; all 21 assets
+rendering at 16/28/48 pixels with dark/light foregrounds in two windows, repeated
+after disable/enable; visible toolbar and chooser inspection.
+
+Still open: exact 5.2.4 and other graphics backends, actual high-DPI/theme matrix,
+more icon-only tooltip improvements, optional wider library browsing, and approval
+before stable promotion. The GPU host remains; native UI buttons are not claimed.
+
+### Hover help development follow-up (0.1.19)
+
+Implemented delayed Blender-style help for GPU toolbar buttons, using action
+descriptions and mode requirements. Native engine integration and automatic
+keymap shortcut lookup are not implemented. Very small editor regions and
+platform-specific DPI scaling remain limits to review.
+
+### Tooltip placement correction (0.1.20)
+
+Implemented avoidance of overlapping headers, tools, sidebar and HUD regions.
+A clear-space placement policy replaces the prior WINDOW-only clamp. Extremely
+small unobstructed regions may suppress a tooltip. Native tooltip engine and
+keymap shortcut lookup remain deferred.
+
+### Close tooltip anchoring (0.1.21)
+
+The View3D path paints a button-anchored help box through the supported region
+draw hooks, including headers and sidebars. The previous distant clear-space
+placement remains as the fallback for other editor types. Further multi-window,
+DPI and region-border seam checks remain open. Stable remains 0.1.17.
+
+### Setup spacing (0.1.22)
+
+Widened the settings dialog and added consistent column widths, row spacing and
+gaps around list editing controls. Checked the current 17-entry layout in
+Blender 5.2.5. Longer layouts and additional screen/DPI sizes remain to review.
+
+## Development 0.1.24 - approved customization
+
+Implemented the user-approved customization design: registered operator search,
+parameter rows/advanced JSON, reusable commands, ordered custom menus and submenus,
+schema-4 migration/validation, compact Cycles/EEVEE controls, scene materials and
+pinned node graphs, automatic full-width toolbar creation in a workspace copy.
+Repaired tool-art rasterization and dropdown previews; expanded selectable artwork.
+
+Verified on Blender 5.2.5: pure regression suite; baseline lifecycle/restoration;
+custom command lookup/execution/type errors; missing operator preservation; menus
+and nested submenu context/dismissal; both engine panels; material discovery and
+exact pinned graph independent of active material; fresh workspace creation,
+idempotent reuse, failure rollback and timer cleanup; 41 assets at 16/28/48 pixels
+in two windows before/after re-enable. Exact 5.2.4, exhaustive operator contexts,
+other workspace tilings, long-list UI and DPI/platform combinations remain open.
+Stable remains 0.1.17; no automatic startup-file overwrite or new stable promotion.
+
+## 0.1.25 development follow-up
+
+Implemented native floating hosts for Setup/settings/custom menus, tighter toolbar
+icon/text layout, and Camera/rectangular Area Light/closed rectangle curve actions.
+Native titles remain Text Editor and panel window placement is session-only.
+Acceptance checks include source viewport dispatch and native closure/resource
+cleanup. Exact 5.2.4, multi-monitor/DPI coverage and stable promotion remain open.
+
+0.1.25 runtime checks passed on Blender 5.2.5 LTS (5f2fd03c4701): three independent
+native panel windows; creation of camera, rectangular Area Light and closed poly
+curve in the original viewport at the cursor; source scene mismatch rejection;
+native closure preserving other windows; Escape, disable/re-enable and load
+handler cleanup. Temporary screen text references require public datablock removal
+with do_unlink=True after the owned window closes. Both engine panels, material
+pinning/framing, nested menus, cancellation and all 43 icon assets also passed.
+The 17 pure tests and baseline lifecycle/context/restoration checks passed.
+Actual multiple-monitor movement and exact 5.2.4 remain unverified.
+
+## 0.1.26 transform locks
+
+The existing lock/unlock buttons now set all location, rotation and scale axis
+locks for selected editable objects in Object Mode, including rotation W. Labels
+and tooltips say Lock/Unlock All Transforms. Stored action and operator IDs stay
+unchanged so existing layouts and menus continue working. Rotation mode and the
+4D rotation display option are preserved; unselected objects are unaffected.
+Stable remains 0.1.17.
+
+## 0.1.27 compact panel follow-up
+
+Implemented compact Windows frame sizing and native keep-open panels without
+redundant Close/Cancel controls. Pending resize/invoke is bounded and canceled on
+disable. Non-Windows sizing, manual resize reflow, exact 5.2.4 and wider DPI/monitor
+coverage remain open; stable remains 0.1.17.

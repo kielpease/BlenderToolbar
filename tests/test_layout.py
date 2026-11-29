@@ -25,7 +25,7 @@ class LayoutTests(unittest.TestCase):
         snapshot = deepcopy(original)
         migrated = validate_layout(original, ACTIONS, ICONS)
         self.assertEqual(original, snapshot)
-        self.assertEqual(migrated['version'], 3)
+        self.assertEqual(migrated['version'], 4)
         self.assertEqual(migrated['buttons'][0]['button_id'], 'stable-id')
         self.assertIs(migrated['buttons'][0]['popup'], False)
 

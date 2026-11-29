@@ -10,12 +10,15 @@ import addon_utils
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 module = addon_utils.enable('blender_toolbar', default_set=True)
-assert module.bl_info['version'] == (0, 1, 17)
+assert module.bl_info['version'] == (0, 1, 27)
 from blender_toolbar import registration
-from blender_toolbar.actions import viewports
+from blender_toolbar.icons import native as native_icons
+from blender_toolbar.actions import viewports, materials
+from blender_toolbar.ui import settings
 from blender_toolbar.actions.mesh_actions import ACTIONS, resolve_operator, run_action, run_in_viewport
 from blender_toolbar.preferences.buttons import get_preferences, initialize
 from blender_toolbar.ui.text_host import is_toolbar
+from blender_toolbar.ui import tooltips
 
 
 def owned_keymaps():
@@ -26,16 +29,37 @@ def owned_keymaps():
 
 
 for _ in range(3):
+    # Disable must also cancel help while a hover timer is pending.
+    tooltips._pending = tooltips.HoverHelp(0, 0, 0, 0, (0, 0, 1, 1), 0, 0,
+                                         ('Pending help',), 0)
+    bpy.app.timers.register(tooltips._reveal, first_interval=30)
+    materials._fit_jobs[0] = {'area': 0, 'tree': 0, 'attempts': 0}
+    bpy.app.timers.register(materials._frame_graphs, first_interval=30)
     addon_utils.disable('blender_toolbar', default_set=True)
     assert registration._resources is None
+    assert native_icons.resource_counts() == (0, 0, 0, 0)
     assert not owned_keymaps()
+    assert tooltips.clear not in bpy.app.handlers.load_pre
+    assert tooltips._pending is None
+    assert not bpy.app.timers.is_registered(tooltips._reveal)
+    assert not materials._fit_jobs and not materials._graph_labels
+    assert not bpy.app.timers.is_registered(materials._frame_graphs)
+    assert settings.draw_material_header not in getattr(bpy.types.NODE_HT_header.draw, '_draw_funcs', ())
     assert viewports.clear_targets not in bpy.app.handlers.load_post
     addon_utils.enable('blender_toolbar', default_set=True)
     assert len([handler for handler in bpy.app.handlers.load_post if handler is viewports.clear_targets]) == 1
+    assert not native_icons.errors(), native_icons.errors()
+    assert native_icons.resource_counts()[:2] == (10, 33)
     if bpy.context.window_manager.keyconfigs.addon:
-        assert len(owned_keymaps()) == 11
+        assert len(owned_keymaps()) == 17
 
 addon_utils.disable('blender_toolbar', default_set=True)
+with patch.object(native_icons, 'decode_tool_geometry', side_effect=ValueError('Unknown tool format')):
+    addon_utils.enable('blender_toolbar', default_set=True)
+    assert len(native_icons.errors()) == 10
+    assert native_icons.resource_counts()[:2] == (0, 33)
+    addon_utils.disable('blender_toolbar', default_set=True)
+assert native_icons.resource_counts() == (0, 0, 0, 0)
 original = bpy.utils.register_class
 calls = 0
 
@@ -56,6 +80,7 @@ with patch.object(bpy.utils, 'register_class', side_effect=fail_registration):
     else:
         raise AssertionError('The simulated registration failure was not raised')
 assert registration._resources is None
+assert native_icons.resource_counts() == (0, 0, 0, 0)
 assert not any(cls.is_registered for cls in registration._CLASSES)
 addon_utils.enable('blender_toolbar', default_set=True)
 
@@ -101,12 +126,26 @@ for name in ('ToolbarSelectedA', 'ToolbarSelectedB', 'ToolbarUnselected'):
         selected.append(obj)
 context.view_layer.objects.active = selected[0]
 untouched = bpy.data.objects['ToolbarUnselected']
+selected[1].rotation_mode = 'QUATERNION'
+selected[1].lock_rotations_4d = True
+for obj in (*selected, untouched):
+    obj.lock_location = (True, False, True)
+    obj.lock_rotation = (False, True, False)
+    obj.lock_scale = (True, False, False)
+    obj.lock_rotation_w = True
+untouched_locks = (tuple(untouched.lock_location), tuple(untouched.lock_rotation),
+                   tuple(untouched.lock_scale), untouched.lock_rotation_w)
 with context.temp_override(area=host):
     assert run_action(context, camera_view.x + 1, 'LOCK_TRANSLATION') is None
-    assert all(tuple(obj.lock_location) == (True, True, True) for obj in selected)
-    assert tuple(untouched.lock_location) == (False, False, False)
+    for obj in selected:
+        assert all(obj.lock_location) and all(obj.lock_rotation) and all(obj.lock_scale)
+        assert obj.lock_rotation_w
     assert run_action(context, camera_view.x + 1, 'UNLOCK_TRANSLATION') is None
-    assert all(tuple(obj.lock_location) == (False, False, False) for obj in selected)
+    for obj in selected:
+        assert not any((*obj.lock_location, *obj.lock_rotation, *obj.lock_scale, obj.lock_rotation_w))
+    assert selected[1].lock_rotations_4d and selected[1].rotation_mode == 'QUATERNION'
+    assert (tuple(untouched.lock_location), tuple(untouched.lock_rotation),
+            tuple(untouched.lock_scale), untouched.lock_rotation_w) == untouched_locks
 with context.temp_override(area=perspective_view, region=region):
     assert bpy.ops.blender_toolbar.rename_selected(base_name='ToolbarRenamed') == {'FINISHED'}
     assert {obj.name for obj in selected} == {'ToolbarRenamed_001', 'ToolbarRenamed_002'}
@@ -145,10 +184,10 @@ for entry in ACTIONS.values():
     if entry.operator and not entry.provider:
         assert resolve_operator(entry)[1] is None, entry
 
-output = ROOT / 'dist/runtime-0.1.17.blend'
+output = ROOT / 'dist/runtime-0.1.27.blend'
 output.parent.mkdir(exist_ok=True)
 bpy.ops.wm.save_as_mainfile(filepath=str(output))
 bpy.ops.wm.open_mainfile(filepath=str(output))
 assert not viewports._targets
 assert any(is_toolbar(area.spaces.active) for area in bpy.context.screen.areas)
-print('RUNTIME_17_PASSED', bpy.app.version_string, 'lifecycle, partial cleanup, targeting, selection commands, conversion, modes, restoration')
+print('RUNTIME_27_PASSED', bpy.app.version_string, 'lifecycle, partial cleanup, targeting, selection commands, conversion, modes, restoration')

@@ -4,16 +4,20 @@ from contextlib import ExitStack
 
 import bpy
 
-from .actions import selection, viewports
+from .actions import selection, viewports, catalog, materials, floating as floating_windows, creation
+from .icons import native as native_icons
 from .preferences.buttons import CLASSES as PREFERENCE_CLASSES, load_saved_layout
-from .ui import popups, setup, text_host
+from .ui import popups, setup, text_host, tooltips, customization, settings, workspace
+from .ui import floating as floating_ui
 
 _resources = None
-_CLASSES = (*PREFERENCE_CLASSES, *selection.CLASSES, *popups.CLASSES,
+_CLASSES = (*PREFERENCE_CLASSES, *floating_ui.CLASSES, *selection.CLASSES, *creation.CLASSES, *popups.CLASSES, *customization.CLASSES, *settings.CLASSES,
             setup.BLENDERTOOLBAR_OT_edit_buttons, setup.BLENDERTOOLBAR_OT_choose_action,
             text_host.BLENDERTOOLBAR_OT_toggle_host, text_host.BLENDERTOOLBAR_OT_click_button,
             text_host.BLENDERTOOLBAR_OT_setup, text_host.BLENDERTOOLBAR_OT_hover_button,
-            viewports.BLENDERTOOLBAR_OT_remember_viewport)
+            viewports.BLENDERTOOLBAR_OT_remember_viewport,
+            workspace.BLENDERTOOLBAR_OT_setup_workspace,
+            tooltips.BLENDERTOOLBAR_OT_dismiss_help)
 
 
 def register():
@@ -23,15 +27,34 @@ def register():
         return
     load_saved_layout()
     with ExitStack() as resources:
+        native_icons.load()
+        resources.callback(native_icons.unload)
         for cls in _CLASSES:
             bpy.utils.register_class(cls)
             resources.callback(bpy.utils.unregister_class, cls)
         bpy.types.TEXT_HT_header.append(text_host._draw_header)
         resources.callback(bpy.types.TEXT_HT_header.remove, text_host._draw_header)
+        bpy.types.NODE_HT_header.append(settings.draw_material_header)
+        resources.callback(bpy.types.NODE_HT_header.remove, settings.draw_material_header)
         handle = bpy.types.SpaceTextEditor.draw_handler_add(text_host._draw_toolbar, (), 'WINDOW', 'POST_PIXEL')
         resources.callback(bpy.types.SpaceTextEditor.draw_handler_remove, handle, 'WINDOW')
+        handle = bpy.types.SpaceTextEditor.draw_handler_add(floating_ui.draw_background, (), 'WINDOW', 'POST_PIXEL')
+        resources.callback(bpy.types.SpaceTextEditor.draw_handler_remove, handle, 'WINDOW')
+        for space_type in tooltips.SPACE_TYPES:
+            handle = space_type.draw_handler_add(tooltips.draw, (), 'WINDOW', 'POST_PIXEL')
+            resources.callback(space_type.draw_handler_remove, handle, 'WINDOW')
+        for region_type in tooltips.VIEWPORT_OVERLAY_REGIONS:
+            handle = bpy.types.SpaceView3D.draw_handler_add(tooltips.draw, (), region_type, 'POST_PIXEL')
+            resources.callback(bpy.types.SpaceView3D.draw_handler_remove, handle, region_type)
         keyconfig = bpy.context.window_manager.keyconfigs.addon
         if keyconfig is not None:
+            keymap = keyconfig.keymaps.new(name='Window')
+            for event_type, value in (('MOUSEMOVE', 'ANY'), ('LEFTMOUSE', 'PRESS'),
+                                      ('RIGHTMOUSE', 'PRESS'), ('MIDDLEMOUSE', 'PRESS'),
+                                      ('ESC', 'PRESS'), ('WINDOW_DEACTIVATE', 'ANY')):
+                item = keymap.keymap_items.new(tooltips.BLENDERTOOLBAR_OT_dismiss_help.bl_idname,
+                                              event_type, value, any=True, head=True)
+                resources.callback(keymap.keymap_items.remove, item)
             keymap = keyconfig.keymaps.new(name='Text', space_type='TEXT_EDITOR')
             for operator, event_type, value in (
                 (text_host.BLENDERTOOLBAR_OT_click_button, 'LEFTMOUSE', 'PRESS'),
@@ -53,6 +76,24 @@ def register():
         resources.callback(bpy.app.handlers.load_post.remove, viewports.clear_targets)
         resources.callback(viewports.clear_targets)
         resources.callback(text_host._hover.clear)
+        resources.callback(catalog.clear)
+        resources.callback(materials.cancel_framing)
+        bpy.app.handlers.load_pre.append(materials.cancel_framing)
+        resources.callback(bpy.app.handlers.load_pre.remove, materials.cancel_framing)
+        bpy.app.handlers.load_pre.append(tooltips.clear)
+        resources.callback(bpy.app.handlers.load_pre.remove, tooltips.clear)
+        resources.callback(tooltips.clear)
+        resources.callback(workspace.cancel_startup_setup)
+        bpy.app.handlers.load_pre.append(workspace.cancel_startup_setup)
+        resources.callback(bpy.app.handlers.load_pre.remove, workspace.cancel_startup_setup)
+        bpy.app.handlers.load_post.append(workspace.after_load)
+        resources.callback(bpy.app.handlers.load_post.remove, workspace.after_load)
+        workspace.schedule_startup()
+        bpy.app.handlers.load_pre.append(floating_windows.on_load)
+        resources.callback(bpy.app.handlers.load_pre.remove, floating_windows.on_load)
+        bpy.app.handlers.load_post.append(floating_windows.after_load)
+        resources.callback(bpy.app.handlers.load_post.remove, floating_windows.after_load)
+        resources.callback(floating_windows.close_all)
         _resources = resources.pop_all()
 
 

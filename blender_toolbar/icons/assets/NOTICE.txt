@@ -1,0 +1,15 @@
+Blender native UI icon artwork
+
+Source: https://github.com/blender/blender
+Source commit: bad613fc4c0956156bbbf44d406b576859bc228c
+Path: release/datafiles/icons_svg/
+Copyright: Blender Foundation and contributors.
+
+The SVG files in this directory are unmodified copies from the source commit
+above. Blender's distribution notice and license text are reproduced in
+BLENDER-COPYING.txt and GPL-license.txt. The editable SVG source is included.
+This notice applies to these artwork files; it does not settle the repository's
+remaining overall packaging/license decisions.
+
+The larger tool icons are loaded from the user's installed Blender datafiles
+(ops.curve.pen, ops.transform.translate, etc.), not bundled here.
