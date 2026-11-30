@@ -6,6 +6,15 @@ import os
 import sys
 
 
+class _MonitorInfo(ctypes.Structure):
+    _fields_ = (
+        ('size', wintypes.DWORD),
+        ('monitor', wintypes.RECT),
+        ('work', wintypes.RECT),
+        ('flags', wintypes.DWORD),
+    )
+
+
 def _api():
     if sys.platform != 'win32':
         return None
@@ -14,6 +23,9 @@ def _api():
     api.GetWindowThreadProcessId.restype = wintypes.DWORD
     api.GetClientRect.argtypes = (wintypes.HWND, ctypes.POINTER(wintypes.RECT))
     api.GetWindowRect.argtypes = (wintypes.HWND, ctypes.POINTER(wintypes.RECT))
+    api.MonitorFromWindow.argtypes = (wintypes.HWND, wintypes.DWORD)
+    api.MonitorFromWindow.restype = wintypes.HANDLE
+    api.GetMonitorInfoW.argtypes = (wintypes.HANDLE, ctypes.POINTER(_MonitorInfo))
     api.SetWindowPos.argtypes = (wintypes.HWND, wintypes.HWND, ctypes.c_int, ctypes.c_int,
                                  ctypes.c_int, ctypes.c_int, wintypes.UINT)
     api.IsWindow.argtypes = (wintypes.HWND,)
@@ -45,8 +57,8 @@ def process_windows() -> set[int]:
     return found
 
 
-def fit_client(handle: int, width: int, height: int) -> None:
-    """Resize one newly captured process-owned frame, preserving position/focus."""
+def fit_client(handle: int, width: int, height: int) -> tuple[int, int] | None:
+    """Fit a process-owned frame into the monitor work area without taking focus."""
     api = _api()
     if api is None or not handle or not api.IsWindow(handle):
         return
@@ -59,9 +71,19 @@ def fit_client(handle: int, width: int, height: int) -> None:
         raise ctypes.WinError(ctypes.get_last_error())
     frame_x = outer.right - outer.left - client.right
     frame_y = outer.bottom - outer.top - client.bottom
-    if not api.SetWindowPos(handle, None, 0, 0, width + frame_x, height + frame_y,
-                            0x0002 | 0x0004 | 0x0010):  # NOMOVE | NOZORDER | NOACTIVATE
+    info = _MonitorInfo(size=ctypes.sizeof(_MonitorInfo))
+    monitor = api.MonitorFromWindow(handle, 2)  # MONITOR_DEFAULTTONEAREST
+    if not monitor or not api.GetMonitorInfoW(monitor, ctypes.byref(info)):
         raise ctypes.WinError(ctypes.get_last_error())
+    work = info.work
+    width = min(width, work.right - work.left - frame_x)
+    height = min(height, work.bottom - work.top - frame_y)
+    x = max(work.left, min(outer.left, work.right - width - frame_x))
+    y = max(work.top, min(outer.top, work.bottom - height - frame_y))
+    if not api.SetWindowPos(handle, None, x, y, width + frame_x, height + frame_y,
+                            0x0004 | 0x0010):  # NOZORDER | NOACTIVATE
+        raise ctypes.WinError(ctypes.get_last_error())
+    return width, height
 
 
 def window_title(handle: int) -> str | None:

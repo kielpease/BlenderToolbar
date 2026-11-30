@@ -188,3 +188,52 @@ Public integration build tooling reads authorized local private checkouts; it
 does not publish extraction copies. No raw preferences, startup blend files or
 new personal layouts are included. Actual tested Blender remains 5.2.5 LTS;
 exact 5.2.4 verification is open. See stable/manifest.json for the snapshot.
+
+## Development 0.1.32 and companion updates
+
+- Setup uses a selected row and fixed Up/Down controls for repeated moves.
+- Toolbar buttons launch on mouse release to avoid opening a panel while a
+  viewport mouse gesture can still start.
+- Scene Materials 0.1.4 adds persistent unassigned materials and assignment to
+  the source viewport selection. Shader graphs use native framing.
+- Object Renamer 0.1.5 can open without a selection in Object Mode and pick
+  an editable object from the source scene.
+- Render Settings 0.1.5 temporarily applies one material to the render job's
+  view layers and restores the previous overrides when the job ends.
+- Blender 5.2.4 LTS background checks covered registration, repeated reorder,
+  object picking, material creation and assignment, and override restoration.
+  Live popup drag behavior and rendered override output remain to be checked.
+
+## Development 0.1.33 and companion updates
+
+- Fixed reorder controls resolve the selected button ID on every click.
+- Add Boolean Modifier targets the active selected editable mesh in Object Mode.
+- Scene Materials 0.1.5 includes unassigned materials by default and opens the
+  native sidebar on its default side without a deferred flip.
+- Setup, Object Renamer 0.1.6, and Render Settings 0.1.6 request taller windows
+  and fit their frames into the current Windows monitor work area.
+
+## Development 0.1.34 and companion updates
+
+- Select newly added buttons and separators and keep Up/Down below the list.
+- Add object joining and separation of selected mesh or curve geometry.
+- Reduce initial Setup, Renamer 0.1.7, and Render Settings 0.1.7 window heights.
+- Put Material Override below the locked camera in its own section.
+- Request a native popup layout refresh after resizing. Actual scroll behavior
+  in a resized window still needs live verification.
+
+## Development 0.1.37 and companion updates
+
+- Host floating controls in a persistent native editor with a vertical
+  scrollbar so the top remains reachable after a window resize.
+- Move Save Toolbar to the top of Setup and give it a larger button.
+- Object Renamer 0.1.10 and Render Settings 0.1.10 use the same scrollable host.
+
+## Approved beta baseline
+
+- Promote Toolbar 0.1.38, Scene Materials 0.1.5, Object Renamer 0.1.11, and
+  Render Settings 0.1.11. These builds are the starting point for multi-machine
+  beta testing.
+- Keep native scrolling in the floating controls and remove the previous
+  active-tool strip by hosting them in the Properties Output tab.
+- Publish the companion archives in their respective private repositories.

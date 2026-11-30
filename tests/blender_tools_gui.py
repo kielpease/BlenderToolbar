@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DESTINATION = ROOT / 'dist/tool-gui'
 PACKAGES = ('blender_material_browser', 'blender_render_controls', 'blender_object_renamer')
 bpy.context.preferences.use_preferences_save = False
-VERSIONS = {'blender_material_browser': '0.1.3', 'blender_render_controls': '0.1.4', 'blender_object_renamer': '0.1.4'}
+VERSIONS = {'blender_material_browser': '0.1.5', 'blender_render_controls': '0.1.11', 'blender_object_renamer': '0.1.11'}
 for package in PACKAGES:
     with ZipFile(ROOT / 'dist/tools' / f'{package}-{VERSIONS.get(package, "0.1.1")}.zip') as archive:
         assert all(name.startswith(package + '/') and '..' not in Path(name).parts for name in archive.namelist())
@@ -81,7 +81,7 @@ def tick():
                     if w != window and all(w.as_pointer() not in h._windows for h in hosts))
                 entries = material_graph.screen.blender_material_browser.entries
                 assert material.name in {i.name for i in entries}
-                assert unused.name not in {i.name for i in entries}
+                assert unused.name in {i.name for i in entries}
                 assert 'BLENDER_EEVEE' in report['engines']
                 render_panel = owned_window(hosts[1])
                 with panel_context(render_panel):

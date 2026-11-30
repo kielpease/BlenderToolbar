@@ -77,8 +77,10 @@ def scene_materials(scene, include_unused=False):
 def open_material_graph(context, material_id, viewport_id):
     """Open the exact material tree pinned in a new Shader Editor window."""
     try:
+        from_panel = floating.is_panel(context)
         with floating.invocation_context(context, viewport_id) as source:
-            return _open_material_graph(source, material_id, viewport_id)
+            area_id = str(source.area.as_pointer()) if from_panel else viewport_id
+            return _open_material_graph(source, material_id, area_id)
     except ValueError as error:
         return str(error)
 

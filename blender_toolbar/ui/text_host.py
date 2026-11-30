@@ -84,6 +84,8 @@ class BLENDERTOOLBAR_OT_setup(bpy.types.Operator):
     modal = floating.modal
 
     def invoke(self, context, event):
+        if event.type == 'RIGHTMOUSE' and event.value == 'PRESS':
+            return {'FINISHED'}
         opening = floating.begin(self, context)
         if opening is not None:
             return opening
@@ -152,6 +154,8 @@ class BLENDERTOOLBAR_OT_click_button(bpy.types.Operator):
         tooltips.clear()
         for action, _, _, popup, (left, bottom, right, top) in _button_bounds(context):
             if left <= event.mouse_region_x < right and bottom <= event.mouse_region_y < top:
+                if event.value == 'PRESS':
+                    return {'FINISHED'}
                 if action == 'SEPARATOR':
                     return {'FINISHED'}
                 if action is None:
@@ -186,8 +190,8 @@ class BLENDERTOOLBAR_OT_hover_button(bpy.types.Operator):
         if _hover.get(key) != state:
             _hover[key] = state
             context.area.tag_redraw()
+        context.window.cursor_set("DEFAULT")
         if index is not None:
-            context.window.cursor_set("DEFAULT")
             action, _, _, popup, bounds = tuple(_button_bounds(context))[index]
             tooltips.request(context, event, action, popup, bounds)
         else:

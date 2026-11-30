@@ -1,29 +1,25 @@
 # BlenderToolbar
 
 A customizable horizontal Blender toolbar hosted in a Text Editor area.
-The approved stable prototype is **0.1.31**, promoted on **2026-11-30**.
+The approved stable beta is **0.1.38**, promoted on **2026-11-30**.
 
-Tested on Windows in **Blender 5.2.5 LTS**, build `5f2fd03c4701`. The target is
-5.2.4 LTS; exact 5.2.4 verification remains open. These are traditional add-on
-ZIPs, not Blender Extensions packages. Broader distribution/licensing decisions
-remain separate from this approved prototype snapshot.
+Targeted background and GUI checks ran on Windows in **Blender 5.2.4 LTS**, build `cd5dc428cce1`. This beta uses traditional add-on ZIPs.
 
 ## Install stable
 
-Download [BlenderToolbar-prototype-0.1.31.zip](stable/BlenderToolbar-prototype-0.1.31.zip).
+Download [BlenderToolbar-prototype-0.1.38.zip](stable/BlenderToolbar-prototype-0.1.38.zip).
 Install through Preferences > Add-ons > Install from Disk and enable BlenderToolbar.
 Save your work and restart Blender after upgrading. Existing toolbar layouts are
-preserved. The [stable folder](stable/README.md) includes checksums and a 0.1.17
-rollback archive; read the layout downgrade notes before using an older build.
+preserved. See the [stable folder](stable/README.md) for checksums and rollback notes.
 
 The optional independent tools have separate **private** repositories and stable
 ZIPs. Install/enable them separately to get the latest tool windows:
 
 | Tool | Stable version | Private stable download |
 | --- | --- | --- |
-| Scene Materials | 0.1.3 | [BlenderMaterialBrowser](https://github.com/kielpease/BlenderMaterialBrowser/tree/main/stable) |
-| Render Settings | 0.1.4 | [BlenderRenderControls](https://github.com/kielpease/BlenderRenderControls/tree/main/stable) |
-| Object Renamer | 0.1.4 | [BlenderObjectRenamer](https://github.com/kielpease/BlenderObjectRenamer/tree/main/stable) |
+| Scene Materials | 0.1.5 | [BlenderMaterialBrowser](https://github.com/kielpease/BlenderMaterialBrowser/tree/main/stable) |
+| Render Settings | 0.1.11 | [BlenderRenderControls](https://github.com/kielpease/BlenderRenderControls/tree/main/stable) |
+| Object Renamer | 0.1.11 | [BlenderObjectRenamer](https://github.com/kielpease/BlenderObjectRenamer/tree/main/stable) |
 
 Your existing Materials/Render/Rename buttons prefer enabled standalone tools.
 Without them, the toolbar retains its earlier compatibility panels. It never
@@ -63,7 +59,7 @@ from raw Blender preferences and startup workspaces, which stay local.
 See [development setup](docs/DEVELOPMENT_SETUP.md) for restoration instructions.
 
 The toolbar reads `blender_toolbar/layout.json` in Blender's user configuration
-folder. Stable 0.1.31 writes schema 4; versions 1-3 migrate in memory with stable
+folder. Stable 0.1.38 writes schema 4; versions 1-3 migrate in memory with stable
 button identities. Invalid/future versions preserve the current layout. To roll
 back to 0.1.17 (schema 3), restore a compatible layout backup. Open Blender
 instances do not automatically refresh files saved by another instance.

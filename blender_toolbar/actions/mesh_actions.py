@@ -79,6 +79,16 @@ ACTIONS = {
                              'blender_toolbar.add_area_light', 'AREA_LIGHT', 'OBJECT', native_icon='LIGHT_AREA', undo_step=True, context='CURRENT_EDITOR'),
     'ADD_RECTANGLE_CURVE': Action(26, 'Add Rectangle Curve', 'Add a closed 2D rectangle curve at the 3D cursor',
                                   'blender_toolbar.add_rectangle_curve', 'RECTANGLE', 'OBJECT', native_icon='CURVE_DATA', undo_step=True, context='CURRENT_EDITOR'),
+    'ADD_BOOLEAN_MODIFIER': Action(27, 'Add Boolean Modifier', 'Add a Boolean modifier to the active selected mesh',
+                                   'object.modifier_add', 'CUBE', 'OBJECT', properties={'type': 'BOOLEAN'},
+                                   native_icon='MODIFIER', undo_step=True, context='CURRENT_EDITOR'),
+    'JOIN_OBJECTS': Action(28, 'Join Selected Objects', 'Join selected compatible objects into the active object',
+                           'object.join', 'MESH', 'OBJECT', undo_step=True, context='CURRENT_EDITOR'),
+    'SEPARATE_MESH_SELECTION': Action(29, 'Separate Mesh Selection', 'Move selected mesh geometry to a new object',
+                                      'mesh.separate', 'MESH', 'EDIT_MESH', properties={'type': 'SELECTED'},
+                                      undo_step=True),
+    'SEPARATE_CURVE_SELECTION': Action(30, 'Separate Curve Selection', 'Move selected curve segments to a new object',
+                                       'curve.separate', 'RECTANGLE', 'EDIT_CURVE', undo_step=True),
 }
 ACTION_ITEMS = tuple(
     (identifier, action.label, action.description, action.number)
@@ -178,11 +188,23 @@ def action_error(context, entry: Action) -> str | None:
             return "Select an object to open Material Properties"
         return None
     if entry.mode is not None and context.mode != entry.mode:
-        return f"{entry.label} requires {entry.mode.replace('_', ' ').title()} Mode"
+        mode = {'EDIT_MESH': 'Mesh Edit', 'EDIT_CURVE': 'Curve Edit'}.get(
+            entry.mode, entry.mode.replace('_', ' ').title())
+        return f"{entry.label} requires {mode} Mode"
+    if entry.operator == 'object.join':
+        active = context.active_object
+        selected = context.selected_editable_objects
+        if active is None or active not in selected or not any(
+                obj != active and obj.type == active.type for obj in selected):
+            return 'Select at least two editable objects of the same type, with one active'
     if entry.operator == 'object.convert':
         active = context.active_object
         if active is None or active not in context.selected_editable_objects:
             return 'Select an editable active object to convert to mesh'
+    if entry.operator == 'object.modifier_add' and entry.properties.get('type') == 'BOOLEAN':
+        active = context.active_object
+        if active is None or active.type != 'MESH' or active not in context.selected_editable_objects:
+            return 'Select an editable mesh as the active object to add a Boolean modifier'
     operator, error = resolve_operator(entry)
     if error:
         return error
@@ -289,10 +311,12 @@ def dispatch_action(context, action: str, popup: bool = False, record_undo: bool
 
 
 def run_in_viewport(context, viewport_id: str, action: str, record_undo: bool = False) -> str | None:
-    """Recheck a popup's original viewport without selecting a different window or area."""
+    """Resolve a popup's viewport in its source window and recheck its command."""
     try:
+        from_panel = floating.is_panel(context)
         with floating.invocation_context(context, viewport_id) as source:
-            return _run_in_source(source, viewport_id, action, record_undo)
+            area_id = str(source.area.as_pointer()) if from_panel else viewport_id
+            return _run_in_source(source, area_id, action, record_undo)
     except ValueError as error:
         return str(error)
 

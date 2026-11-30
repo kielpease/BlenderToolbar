@@ -1,15 +1,15 @@
 # Continue development on another computer
 
-The repository carries the approved 0.1.17 add-on and a snapshot of the current
+The repository carries the approved stable beta and a snapshot of the
 **toolbar layout only**. No Blender `userpref.blend`, `startup.blend`, scene,
 personal file path, or third-party add-on is included in the preset.
 
 ## Restore the current toolbar
 
 1. Clone or pull this repository.
-2. Install and enable the ZIP in [stable/](../stable/). Use Blender 5.2.5 LTS to
-   match the version verified on the work laptop. The declared target remains
-   5.2.4 LTS, whose exact runtime check is still outstanding.
+2. Install and enable the ZIP in [stable/](../stable/). Targeted beta checks
+   ran in Blender 5.2.4 LTS. Use the version listed in the release manifest
+   when reproducing a test.
 3. Find Blender's user configuration directory. In Blender's Python Console,
    `bpy.utils.user_resource("CONFIG")` prints the location. For a standard
    Windows Blender 5.2 profile it is

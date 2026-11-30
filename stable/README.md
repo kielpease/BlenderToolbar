@@ -1,27 +1,19 @@
-# Approved stable prototype
+# Approved stable beta
 
-Current: [BlenderToolbar-prototype-0.1.31.zip](BlenderToolbar-prototype-0.1.31.zip),
-promoted at the user's request on **2026-11-30**. Install through Preferences >
-Add-ons > Install from Disk and enable BlenderToolbar. Save work and restart
-Blender after upgrading. The existing user layout is preserved.
+Current build: [BlenderToolbar 0.1.38](BlenderToolbar-prototype-0.1.38.zip).
+Install via Blender Preferences > Add-ons > Install from Disk, enable the
+add-on, and restart Blender. The existing layout remains in the Blender profile.
 
-The latest independent Scene Materials, Render Settings and Renamer tools are
-optional separate installs from their **private** repositories. Their versions,
-checksums and links are recorded in [manifest.json](manifest.json); see
-[tool setup](../tools/README.md). Their source and ZIPs are not in this public repo.
-The toolbar alone retains the earlier bundled compatibility panels.
+[Release manifest](manifest.json) lists the approved private companion builds
+and checksums. Install them separately. [Tool setup](../tools/README.md)
 
-Tested on Windows with Blender **5.2.5 LTS** (`5f2fd03c4701`). Exact target 5.2.4
-verification remains open. See [changelog](../docs/CHANGELOG.md) and
-[validation](../docs/DEVELOPMENT_SETUP.md). This is an approved prototype snapshot;
-broader distribution/licensing decisions remain separate.
+Targeted background and GUI checks ran on Windows with Blender 5.2.4 LTS
+(build cd5dc428cce1). Broader machine and display testing is part of beta.
+See [changelog](../docs/CHANGELOG.md).
 
-The [0.1.17 archive](BlenderToolbar-prototype-0.1.17.zip) is retained for rollback.
-0.1.31 writes layout schema 4; 0.1.17 understands schema 3. Restore a compatible
-layout backup before downgrading. The approved [portable development preset](../presets/development-layout.json)
-is unchanged. Raw preferences and startup workspaces remain local.
+Previous stable builds are available in Git history. Version 0.1.38 writes
+schema 4. Keep a compatible layout backup when downgrading to schema 3 builds.
+The [portable development preset](../presets/development-layout.json) is unchanged.
 
-Hashes for both toolbar archives are in [SHA256SUMS](SHA256SUMS). Rebuild the
-current version with `python scripts/build_addon.py --output-dir stable`.
-Keep ordinary iteration builds in ignored `dist/`; stable promotions require
-explicit approval. Tag `v0.1.31` identifies this source snapshot.
+The current archive checksum is in [SHA256SUMS](SHA256SUMS). Keep iteration
+builds in ignored dist/ and promote only approved builds.

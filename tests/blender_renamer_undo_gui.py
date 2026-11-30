@@ -10,7 +10,7 @@ import bpy
 
 ROOT = Path(__file__).resolve().parents[1]
 destination = ROOT / 'dist/renamer-undo'
-with ZipFile(ROOT / 'dist/tools/blender_object_renamer-0.1.4.zip') as archive:
+with ZipFile(ROOT / 'dist/tools/blender_object_renamer-0.1.11.zip') as archive:
     assert all(name.startswith('blender_object_renamer/') and '..' not in Path(name).parts for name in archive.namelist())
     archive.extractall(destination)
 sys.path.insert(0, str(destination))

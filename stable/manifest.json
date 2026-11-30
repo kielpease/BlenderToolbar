@@ -1,33 +1,33 @@
 {
-  "promoted": "2026-11-30",
-  "blender_verified": "5.2.5 LTS",
-  "build": "5f2fd03c4701",
-  "toolbar": {
-    "version": "0.1.31",
-    "archive": "BlenderToolbar-prototype-0.1.31.zip",
-    "sha256": "da08f3412fffb3847b69e9a4c082c9f64abb6ad991a8910ef16636e13298f107"
-  },
-  "optional_tools": [
-    {
-      "name": "BlenderMaterialBrowser",
-      "version": "0.1.3",
-      "sha256": "b95a07e6d293cd40ddf8c5ab35bbf30eca8741846eb69f4c826ef2199df981b8",
-      "url": "https://github.com/kielpease/BlenderMaterialBrowser/blob/main/stable/blender_material_browser-0.1.3.zip",
-      "private": true
-    },
-    {
-      "name": "BlenderRenderControls",
-      "version": "0.1.4",
-      "sha256": "7a92fe4b2e6c3dfbc0a9842d2682e0765baae2a8742715e28bd0ea41ab3e241a",
-      "url": "https://github.com/kielpease/BlenderRenderControls/blob/main/stable/blender_render_controls-0.1.4.zip",
-      "private": true
-    },
-    {
-      "name": "BlenderObjectRenamer",
-      "version": "0.1.4",
-      "sha256": "544428cdc272c7761e76b3aaf4932495e25df3b9616c1dfd94e71fa6563a1a7b",
-      "url": "https://github.com/kielpease/BlenderObjectRenamer/blob/main/stable/blender_object_renamer-0.1.4.zip",
-      "private": true
-    }
-  ]
+    "promoted":  "2026-11-30",
+    "blender_verified":  "5.2.4 LTS",
+    "build":  "cd5dc428cce1",
+    "toolbar":  {
+                    "version":  "0.1.38",
+                    "archive":  "BlenderToolbar-prototype-0.1.38.zip",
+                    "sha256":  "8e2f4dd7a0ddaf0fb43c31187659b12c475133b4fbb4fe0befb56698dc0c5761"
+                },
+    "optional_tools":  [
+                           {
+                               "name":  "BlenderMaterialBrowser",
+                               "version":  "0.1.5",
+                               "sha256":  "7cca994580167a6663cf7b1c8d5a474f419f486cd82a7868cab9ac383931366d",
+                               "url":  "https://github.com/kielpease/BlenderMaterialBrowser/blob/main/stable/blender_material_browser-0.1.5.zip",
+                               "private":  true
+                           },
+                           {
+                               "name":  "BlenderRenderControls",
+                               "version":  "0.1.11",
+                               "sha256":  "28c05318adb04f9cea3c04d1f6aad7fe0cb5e16ad4c39e834fc4b37aaea56af0",
+                               "url":  "https://github.com/kielpease/BlenderRenderControls/blob/main/stable/blender_render_controls-0.1.11.zip",
+                               "private":  true
+                           },
+                           {
+                               "name":  "BlenderObjectRenamer",
+                               "version":  "0.1.11",
+                               "sha256":  "14d266ef0100605330b686c635f6b586169a658275e09fec08e5088ffc168223",
+                               "url":  "https://github.com/kielpease/BlenderObjectRenamer/blob/main/stable/blender_object_renamer-0.1.11.zip",
+                               "private":  true
+                           }
+                       ]
 }

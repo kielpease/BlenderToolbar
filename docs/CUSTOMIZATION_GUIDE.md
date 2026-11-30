@@ -132,8 +132,11 @@ native sizing adapter is inactive, so the duplicated editor's initial size remai
 The Windows adapter uses public process-owned frame APIs and never reads or
 writes Blender's internal memory.
 
-Commands retain the original source viewport. If its workspace, scene or editor
-changes, reopen the panel. The custom action editor and menu designer each allow
+Commands retain the original source viewport while that workspace is active.
+After a same-scene workspace switch, commands use the last interacted viewport
+or the sole viewport in the new workspace. If several viewports are available,
+click the one you want before using the panel. Reopen the panel after changing
+scenes. The custom action editor and menu designer each allow
 one instance at a time because their draft rows are shared. Panel positions are
 session-only. Close panels before saving a startup workspace; the add-on does not
 save their native window arrangements as portable toolbar settings.

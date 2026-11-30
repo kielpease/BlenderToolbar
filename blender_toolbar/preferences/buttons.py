@@ -112,6 +112,7 @@ class BLENDERTOOLBAR_AP_preferences(bpy.types.AddonPreferences):
 
     buttons: bpy.props.CollectionProperty(type=BLENDERTOOLBAR_PG_button)
     initialized: bpy.props.BoolProperty()
+    reorder_button_id: bpy.props.StringProperty(options={'SKIP_SAVE'})
     custom_data: bpy.props.StringProperty(default='{"commands":[],"menus":[]}', options={'HIDDEN'})
     auto_setup_workspace: bpy.props.BoolProperty(name='Set Up Top Toolbar on Enable', default=True)
     menu_draft_id: bpy.props.StringProperty()

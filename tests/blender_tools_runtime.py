@@ -12,7 +12,7 @@ import addon_utils
 ROOT = Path(__file__).resolve().parents[1]
 DESTINATION = ROOT / 'dist' / 'tool-runtime'
 PACKAGES = ('blender_material_browser', 'blender_render_controls', 'blender_object_renamer')
-VERSIONS = {'blender_material_browser': '0.1.3', 'blender_render_controls': '0.1.4', 'blender_object_renamer': '0.1.4'}
+VERSIONS = {'blender_material_browser': '0.1.5', 'blender_render_controls': '0.1.11', 'blender_object_renamer': '0.1.11'}
 for package in PACKAGES:
     with ZipFile(ROOT / 'dist' / 'tools' / f'{package}-{VERSIONS.get(package, "0.1.1")}.zip') as archive:
         assert all(name.startswith(package + '/') and '..' not in Path(name).parts for name in archive.namelist())
@@ -30,7 +30,7 @@ def operator(package):
 for module in modules:
     for _ in range(3):
         module.register()
-        assert module.bl_info['version'] == {'blender_material_browser': (0, 1, 3), 'blender_render_controls': (0, 1, 4), 'blender_object_renamer': (0, 1, 4)}.get(module.__name__, (0, 1, 1))
+        assert module.bl_info['version'] == tuple(map(int, VERSIONS[module.__name__].split('.')))
         assert operator(module.__name__).get_rna_type()
         module.unregister()
         floating = importlib.import_module(module.__name__ + '._shared.floating')

@@ -16,6 +16,7 @@ class BLENDERTOOLBAR_OT_edit_buttons(bpy.types.Operator):
         ("ADD", "Add", ""),
         ("SEPARATOR", "Add Separator", ""),
         ("REMOVE", "Remove", ""),
+        ("SELECT", "Select for Reordering", ""),
         ("UP", "Move Left", ""),
         ("DOWN", "Move Right", ""),
     ))
@@ -31,18 +32,23 @@ class BLENDERTOOLBAR_OT_edit_buttons(bpy.types.Operator):
             if len(buttons) >= MAX_BUTTONS:
                 return {"CANCELLED"}
             append_button(preferences)
+            preferences.reorder_button_id = buttons[-1].button_id
             if self.operation == "SEPARATOR":
                 buttons[-1].kind = "SEPARATOR"
                 buttons[-1].icon = "NONE"
+        elif self.operation == "SELECT" and 0 <= self.index < len(buttons):
+            preferences.reorder_button_id = buttons[self.index].button_id
+        elif self.operation in {"UP", "DOWN"}:
+            index = next((i for i, button in enumerate(buttons)
+                          if button.button_id == preferences.reorder_button_id), -1)
+            destination = index + (-1 if self.operation == "UP" else 1)
+            if not (0 <= index < len(buttons) and 0 <= destination < len(buttons)):
+                return {"CANCELLED"}
+            buttons.move(index, destination)
         elif not 0 <= self.index < len(buttons):
             return {"CANCELLED"}
         elif self.operation == "REMOVE":
             buttons.remove(self.index)
-        else:
-            destination = self.index + (-1 if self.operation == "UP" else 1)
-            if not 0 <= destination < len(buttons):
-                return {"CANCELLED"}
-            buttons.move(self.index, destination)
         if context.area is not None:
             context.area.tag_redraw()
         return {"FINISHED"}
@@ -96,7 +102,9 @@ def _setup_columns(layout):
 def draw_setup(layout, preferences):
     """Draw the live settings."""
     from .workspace import status
-    for column, heading in zip(_setup_columns(layout), ("Label / Group", "Action", "Icon", "Popup", "Order / Remove")):
+    selected = next((i for i, button in enumerate(preferences.buttons)
+                     if button.button_id == preferences.reorder_button_id), -1)
+    for column, heading in zip(_setup_columns(layout), ("Label / Group", "Action", "Icon", "Popup", "Select / Remove")):
         column.label(text=heading)
     layout.separator(factor=0.4)
     icon_errors = native_icons.errors()
@@ -122,16 +130,25 @@ def draw_setup(layout, preferences):
                          and not ACTIONS[button.action].panel and not ACTIONS[button.action].menu_id)
         popup.prop(button, "popup", text="")
         controls = controls.row(align=False)
-        for operation, icon, enabled in (
-            ("UP", "TRIA_UP", index > 0),
-            ("DOWN", "TRIA_DOWN", index < len(preferences.buttons) - 1),
-            ("REMOVE", "X", True),
+        for operation, icon in (
+            ("SELECT", "RADIOBUT_ON" if index == selected else "RADIOBUT_OFF"),
+            ("REMOVE", "X"),
         ):
-            control = controls.row(align=True)
-            control.enabled = enabled
-            edit = control.operator("blender_toolbar.edit_buttons", text="", icon=icon)
+            edit = controls.operator("blender_toolbar.edit_buttons", text="", icon=icon)
             edit.operation = operation
             edit.index = index
+    reorder = layout.row(align=True)
+    reorder.operator_context = "EXEC_DEFAULT"
+    reorder.label(text="Reorder Selected Button")
+    for operation, label, icon, enabled in (
+        ("UP", "Up", "TRIA_UP", selected > 0),
+        ("DOWN", "Down", "TRIA_DOWN", 0 <= selected < len(preferences.buttons) - 1),
+    ):
+        control = reorder.row(align=True)
+        control.enabled = enabled
+        edit = control.operator("blender_toolbar.edit_buttons", text=label, icon=icon)
+        edit.operation = operation
+        edit.index = -1
     layout.separator(factor=0.7)
     row = layout.row(align=False)
     row.scale_y = 1.15

@@ -38,8 +38,6 @@ def register():
         resources.callback(bpy.types.NODE_HT_header.remove, settings.draw_material_header)
         handle = bpy.types.SpaceTextEditor.draw_handler_add(text_host._draw_toolbar, (), 'WINDOW', 'POST_PIXEL')
         resources.callback(bpy.types.SpaceTextEditor.draw_handler_remove, handle, 'WINDOW')
-        handle = bpy.types.SpaceTextEditor.draw_handler_add(floating_ui.draw_background, (), 'WINDOW', 'POST_PIXEL')
-        resources.callback(bpy.types.SpaceTextEditor.draw_handler_remove, handle, 'WINDOW')
         for space_type in tooltips.SPACE_TYPES:
             handle = space_type.draw_handler_add(tooltips.draw, (), 'WINDOW', 'POST_PIXEL')
             resources.callback(space_type.draw_handler_remove, handle, 'WINDOW')
@@ -57,7 +55,9 @@ def register():
                 resources.callback(keymap.keymap_items.remove, item)
             keymap = keyconfig.keymaps.new(name='Text', space_type='TEXT_EDITOR')
             for operator, event_type, value in (
+                (text_host.BLENDERTOOLBAR_OT_click_button, 'LEFTMOUSE', 'RELEASE'),
                 (text_host.BLENDERTOOLBAR_OT_click_button, 'LEFTMOUSE', 'PRESS'),
+                (text_host.BLENDERTOOLBAR_OT_setup, 'RIGHTMOUSE', 'RELEASE'),
                 (text_host.BLENDERTOOLBAR_OT_setup, 'RIGHTMOUSE', 'PRESS'),
                 (text_host.BLENDERTOOLBAR_OT_hover_button, 'MOUSEMOVE', 'ANY'),
             ):
