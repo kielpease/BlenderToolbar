@@ -5,5 +5,12 @@ __pycache__/
 .ruff_cache/
 build/
 dist/
+projects/
+# Private tool sources live in their own repositories; keep local extraction copies private.
+tools/material_browser/
+tools/render_controls/
+tools/object_renamer/
+tools/shared/
+scripts/export_tool_projects.py
 *.blend
 *.blend[0-9]

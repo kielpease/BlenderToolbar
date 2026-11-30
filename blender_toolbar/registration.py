@@ -94,6 +94,7 @@ def register():
         bpy.app.handlers.load_post.append(floating_windows.after_load)
         resources.callback(bpy.app.handlers.load_post.remove, floating_windows.after_load)
         resources.callback(floating_windows.close_all)
+        floating_windows.after_load()
         _resources = resources.pop_all()
 
 

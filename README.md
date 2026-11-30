@@ -1,212 +1,89 @@
 # BlenderToolbar
 
-A customizable horizontal toolbar for Blender, hosted in a designated Text
-Editor area. The approved stable prototype is **0.1.17**. Current development
-is **0.1.27**, with independent floating panels, custom actions/menus, automatic top-toolbar workspace setup,
-Cycles/EEVEE controls and a scene material/node browser. See the
+A customizable horizontal Blender toolbar hosted in a Text Editor area.
+The approved stable prototype is **0.1.31**, promoted on **2026-11-30**.
+
+Tested on Windows in **Blender 5.2.5 LTS**, build `5f2fd03c4701`. The target is
+5.2.4 LTS; exact 5.2.4 verification remains open. These are traditional add-on
+ZIPs, not Blender Extensions packages. Broader distribution/licensing decisions
+remain separate from this approved prototype snapshot.
+
+## Install stable
+
+Download [BlenderToolbar-prototype-0.1.31.zip](stable/BlenderToolbar-prototype-0.1.31.zip).
+Install through Preferences > Add-ons > Install from Disk and enable BlenderToolbar.
+Save your work and restart Blender after upgrading. Existing toolbar layouts are
+preserved. The [stable folder](stable/README.md) includes checksums and a 0.1.17
+rollback archive; read the layout downgrade notes before using an older build.
+
+The optional independent tools have separate **private** repositories and stable
+ZIPs. Install/enable them separately to get the latest tool windows:
+
+| Tool | Stable version | Private stable download |
+| --- | --- | --- |
+| Scene Materials | 0.1.3 | [BlenderMaterialBrowser](https://github.com/kielpease/BlenderMaterialBrowser/tree/main/stable) |
+| Render Settings | 0.1.4 | [BlenderRenderControls](https://github.com/kielpease/BlenderRenderControls/tree/main/stable) |
+| Object Renamer | 0.1.4 | [BlenderObjectRenamer](https://github.com/kielpease/BlenderObjectRenamer/tree/main/stable) |
+
+Your existing Materials/Render/Rename buttons prefer enabled standalone tools.
+Without them, the toolbar retains its earlier compatibility panels. It never
+automatically installs or enables another add-on. See [tool setup](tools/README.md).
+
+Scene Materials opens the live Shader Editor directly, with the scene list on the
+left and nodes framed about 35% smaller. Render Settings supports Single/Custom/All
+frames, fixed camera and underscore-separated image sequences. Its dropdown saves
+the scene format; factory scenes use PNG. Renamer provides literal affixes,
+starting count, number placement/separator and a scrollable preview, with one-step
+Undo/Redo. Its default separator is underscore.
+
+## Toolbar setup and controls
+
+Switch an empty editor area to Text Editor and choose **Use as Toolbar**.
+Alternatively, Preferences > BlenderToolbar > **Set Up Full-Width Top Toolbar**
+creates a top strip in a workspace copy. Save the blend file or explicitly use
+File > Defaults > Save Startup File to retain that workspace. Startup files also
+save the current scene. Exit Toolbar Mode restores ordinary text editing.
+
+Use the three-dot button or right-click to open Setup. Add/reorder buttons,
+separators and group labels; configure appearance, reusable custom actions and
+menus. **Save Toolbar** writes a separate portable layout. See the
 [customization guide](docs/CUSTOMIZATION_GUIDE.md).
 
-Target runtime: **Blender 5.2.4 LTS**. The current build was runtime-tested on
-**Blender 5.2.5 LTS**, build `5f2fd03c4701`; exact 5.2.4 verification remains open.
+Built-in commands include mesh primitives, Camera, rectangular Area Light,
+rectangle curve, transforms, Undo/Redo, selection rename, transform locks,
+selected conversion, scene panels and a lazy Spline Maker launcher. Creation and
+scene windows work immediately after file load. Click/navigate in the desired
+viewport before view-dependent gizmos, drawing or custom VIEW_3D actions. Missing
+optional operators are reported without removing their buttons.
 
-## Install
+## Layout portability
 
-Download [BlenderToolbar-prototype-0.1.17.zip](stable/BlenderToolbar-prototype-0.1.17.zip)
-and install it through Blender Preferences > Add-ons > Install from Disk, then
-enable **BlenderToolbar**. This is a traditional Python add-on ZIP, not a Blender
-Extensions archive. The [stable folder](stable/) contains one approved build.
-Packaging/license decisions for a broader public release remain open.
+The approved [development preset](presets/development-layout.json) is separate
+from raw Blender preferences and startup workspaces, which stay local.
+See [development setup](docs/DEVELOPMENT_SETUP.md) for restoration instructions.
 
-Switch an empty area to **Text Editor**, then click **Use as Toolbar** in its
-header. Resize or move that area with Blender's normal workspace controls.
-**Exit Toolbar Mode** restores ordinary text editing in the area. Save the
-workspace in a `.blend` file, or use **File > Defaults > Save Startup File** to
-make its arrangement your startup layout. Saving a startup file also saves the
-current scene as the startup scene.
+The toolbar reads `blender_toolbar/layout.json` in Blender's user configuration
+folder. Stable 0.1.31 writes schema 4; versions 1-3 migrate in memory with stable
+button identities. Invalid/future versions preserve the current layout. To roll
+back to 0.1.17 (schema 3), restore a compatible layout backup. Open Blender
+instances do not automatically refresh files saved by another instance.
 
-## Toolbar controls
+## Build and verify
 
-Click the three-dot button or right-click the toolbar to open Setup. Add,
-remove, rename and reorder buttons, and click an Action to search supported
-commands. A blank Label gives a compact icon-only button. **Save Toolbar**
-saves the layout independently of the installed add-on; reinstalling preserves
-it. Setup edits are live; Save Toolbar persists them for the next session.
-Button Background, Button Height and Font Size control the row.
-
-**Add Separator** creates a movable divider. Give it a Label to mark a group,
-or leave it blank for a plain line. Up to 32 entries are supported; groups are
-labels and dividers, not collapsible containers.
-
-Supported commands include:
-
-- Add Cube, UV Sphere, Cylinder and Plane; Camera, rectangular Area Light and a closed rectangle curve.
-- Translate, Rotate and Scale gizmos; Extrude Region, Bevel and Inset in Mesh Edit Mode.
-- Undo, Redo, Rename Selected, and lock/unlock all selected-object location, rotation and scale axes.
-- Convert selected objects to mesh in Object Mode, including already-mesh selections.
-- Full floating Material Properties, Render Properties, and 3D Viewport windows.
-- Draw Spline through the optional, already-enabled Spline Maker extension.
-
-Rename uses one name for a single selected editable object, or Name_001,
-Name_002, etc. for multiple objects. Transform locks include rotation W for quaternion/axis-angle modes. Conversion requires the active object to be part of the
-editable selection and leaves unselected objects unchanged.
-
-A button's **Popup** checkbox opens a small command launcher before running.
-Floating-editor actions open full Blender editors. Development 0.1.25 opens
-Setup, Materials, Render and custom menus in independent native windows with a
-close X. Development 0.1.27 uses compact initial sizes on Windows and removes
-the duplicate Close/Cancel footer. Setup/editors retain their Save/Apply action.
-Move these windows to another screen using the title bar. Materials and
-Render also link to the full Properties editors.
-Full Material Properties requires an active object; the scene material browser
-works independently of selection. Custom actions support validated operator
-parameters and reusable custom menus.
-
-With multiple viewports, **click or navigate in the desired viewport first**.
-Commands, including Draw Spline, use the last interacted viewport in that
-window. A single viewport works immediately. Targets reset after loading a
-file; missing targets produce a prompt to select a viewport. No modal startup
-watcher is used. The add-on never installs or enables external add-ons, and
-missing Spline Maker preserves its button with an availability explanation.
-
-## Continue development on another computer
-
-The current toolbar preset is saved as
-[presets/development-layout.json](presets/development-layout.json). It contains
-button order, stable IDs, labels, icons, Popup choices, separators, color, height
-and font size. Follow [Development setup](docs/DEVELOPMENT_SETUP.md) to restore
-it on another computer. Blender startup workspaces and full preferences are
-not committed to this repository.
-
-The add-on reads `blender_toolbar/layout.json` inside Blender's user
-configuration folder when enabled. Stable 0.1.17 uses schema **3**. Development
-0.1.24 writes schema **4**, adding reusable commands and menus; versions 1, 2
-and 3 migrate in memory without changing existing button fields. Installation
-preserves the file; the next Save Toolbar writes version 4. Invalid or
-future versions are rejected before replacing a saved layout. To downgrade to
-an older add-on, restore a layout backup supported by that version. Open Blender
-instances do not automatically refresh a file saved by another instance.
-
-## Development and verification
-
-Read [AGENTS.md](AGENTS.md), [Architecture](docs/ARCHITECTURE.md),
-[API research](docs/BLENDER_API_RESEARCH.md) and [Roadmap](docs/ROADMAP.md).
-The requested button, popup, separator, selection and targeting features have
-scoped approval. The user also approved the
-[customization design](docs/CUSTOMIZATION_DESIGN.md); unrelated architecture and
-public-release decisions remain open.
-
-Build an iteration ZIP using Python's standard library:
+Read [AGENTS.md](AGENTS.md), [architecture](docs/ARCHITECTURE.md),
+[API research](docs/BLENDER_API_RESEARCH.md) and [roadmap](docs/ROADMAP.md).
 
 ```powershell
 python scripts/build_addon.py
-```
-
-Builds go into the ignored `dist/` folder. The script syntax-checks the package
-and creates a reproducible archive containing add-on Python sources and the
-declared icon artwork and notices.
-Promote a build into `stable/` only after explicit approval.
-
-Pure tests:
-
-```powershell
 python -m unittest discover -s tests -v
-```
-
-Blender runtime checks (use an installed Blender executable):
-
-```powershell
 blender --background --factory-startup --python-exit-code 1 --python tests/blender_runtime.py
 ```
 
-Runtime checks use an isolated factory scene and write generated files to
-`dist/`. The [roadmap](docs/ROADMAP.md) records tested behavior and remaining
-coverage; see the [changelog](docs/CHANGELOG.md) for stable 0.1.17. Improved icon
-clarity and consistency are a priority for the next builds.
+Builds and runtime artifacts go into ignored `dist/`. The builder checks Python
+syntax and creates a deterministic archive with declared artwork/notices.
+The private tools build independently; authorized checkouts can also be built
+with [scripts/build_tools.py](scripts/build_tools.py). Integration tests for them
+require those checkouts or their built ZIPs.
 
-
-## Development icon update - 0.1.18
-
-The local 0.1.18 development build uses Blender artwork throughout the toolbar.
-Spline uses the exact `ops.curve.pen` resource used by Spline Maker's vertical
-tool button. Move, Rotate, Scale, Cube, Extrude, Sphere, Cylinder, Grid/Plane,
-Bevel and Inset use Blender's installed tool assets. The other icons use a small
-pinned subset of Blender's official SVG library, with source and license notices
-included under `blender_toolbar/icons/assets/`.
-
-Icons occupy 78% of the button height instead of the previous 50%. The Setup
-control used a gear in 0.1.18; 0.1.23 restores the three-dot menu. The Icon
-chooser shows native previews. Existing
-layouts, labels, order, separators and settings are preserved; layout schema is
-still 3. New named icon choices require 0.1.18; older versions reject unknown
-names, while existing AUTO references remain unchanged.
-
-The Text Editor host and GPU button layout are retained. Icons are preloaded
-outside drawing, cached on the GPU on first use, and released on disable. A
-missing or unfamiliar asset falls back to the prototype strokes with a Setup
-explanation. Generated previews and session icon IDs are not saved in JSON.
-
-Verified on Blender 5.2.5 LTS: seven pure tests; background lifecycle and fallback
-checks; and GPU rendering for all 21 native assets at 16/28/48 pixels with dark
-and light foregrounds in two windows, repeated after disable/enable. The full
-interactive GPU check is `tests/blender_icons_gpu.py` (run with Blender's
-`--factory-startup --python` options; it exits its disposable test process).
-Check `dist/native-icon-gpu-verification.json` for `"passed": true` afterward.
-Exact 5.2.4 testing and exhaustive platform/theme/DPI coverage remain open.
-
-Stable remains the approved 0.1.17 archive. Build 0.1.18 locally with
-`python scripts/build_addon.py`; the ZIP now includes the native SVG sources
-and their upstream license notices as well as Python modules.
-
-### Development hover help (0.1.19)
-
-Hover over a toolbar button for about 0.65 seconds to see a dark, rounded help
-box with the command name, description, and any required mode. Setup has help
-too; separators do not. Moving away, clicking, or pressing Escape dismisses it.
-The overlay does not take focus or change the last-interacted viewport. It
-respects Blender's Show Tooltips setting. It is styled to match Blender help,
-using supported GPU hooks rather than Blender's internal tooltip engine. The
-box fits within a nearby editor region; extremely small editors may have no
-room to show it. No keyboard shortcut is guessed from the action name.
-
-Development build; stable remains 0.1.17.
-
-### Tooltip placement fix - 0.1.20 development
-
-Tooltip placement now avoids overlapping editor headers, tool shelves, sidebars
-and floating redo panels. Text wraps within the available space. If no clear
-space can hold the complete box, the tooltip stays hidden instead of appearing
-behind controls. Stable remains 0.1.17.
-
-### Close viewport tooltips - 0.1.21 development
-
-For buttons above a 3D Viewport, help now anchors just below the button. The
-same box is painted across the viewport header, tool header, sidebar, tool
-shelf and HUD regions so native controls do not cover it. The toolbar and its
-settings are unchanged. Other editor types retain the clear-space placement
-from 0.1.20. Stable remains 0.1.17.
-
-### Setup spacing - 0.1.22 development
-
-The Setup dialog is wider, with aligned column headings, spaced columns and
-slightly taller rows. Popup checkboxes use the column heading instead of a
-repeated label. Order/remove controls and the appearance settings have more
-breathing room. Existing toolbar configuration is preserved. Stable remains
-0.1.17.
-
-### Three-dot Setup menu - 0.1.23 development
-
-The toolbar Setup button uses three vertical dots again, as requested. Its
-settings dialog and hover help are unchanged. Stable remains 0.1.17.
-
-## Development customization update - 0.1.24
-
-- Standard cube artwork, antialiased Extrude/tool artwork and correctly sized dropdown previews.
-- 40 selectable artwork choices, plus Match Action and None.
-- Add Custom Action searches registered Blender operators and supports editable parameter rows.
-- New Menu and Manage Custom edit reusable commands, separators and nested submenus.
-- Materials browses scene materials and opens a selected, pinned Shader Editor graph.
-- Render shows relevant Cycles/EEVEE controls and links to full Render Properties.
-- Automatic setup creates a full-width, chrome-free top toolbar in a workspace copy.
-
-See [usage and migration notes](docs/CUSTOMIZATION_GUIDE.md). Tested on Blender
-5.2.5 LTS; stable remains 0.1.17. Save Startup File explicitly to keep a new workspace.
+See the [changelog](docs/CHANGELOG.md) and [verification record](docs/DEVELOPMENT_SETUP.md)
+for implemented behavior, actual runtime checks and remaining coverage.

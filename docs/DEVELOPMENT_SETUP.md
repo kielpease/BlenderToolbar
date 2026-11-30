@@ -185,3 +185,198 @@ passed the customization GUI suite. The baseline lifecycle/selection/restoration
 runtime suite passed. A single Render window was visually inspected without
 clipping. Non-Windows sizing, manual resize reflow, exact 5.2.4 and broader monitor/
 DPI combinations remain unverified. Installer backups remain local in dist.
+
+## 0.1.28 independent-tool verification
+
+Actual runtime: Blender 5.2.5 LTS (5f2fd03c4701), Windows. Built ZIPs were extracted
+into ignored test directories and imported before BlenderToolbar. Each tool passed
+three register/unregister cycles with no toolbar import, leaked host handlers,
+timers or canvases. Combined registration passed; material use counts and selected
+rename semantics passed independently. Toolbar routing preferred enabled tools,
+returned to built-in operators after disable, and preserved its layout snapshot.
+
+The standalone GUI suite passed all three windows with BlenderToolbar absent;
+scene material filtering and selected pinned graph with selection unchanged;
+Cycles and EEVEE drawing and actual scene engine update; Rename Apply; disabling
+Material Browser while Render and the native graph remain usable; Escape and
+pending-disable cleanup. The existing toolbar runtime suite also passed at 0.1.28.
+The installer verified all four installed package payloads against their ZIPs,
+enabled each add-on, verified optional routing, backed up preferences locally and
+preserved the current saved layout bytes.
+
+Source/build instructions are in tools/README.md. The independent packages are
+0.1.0 development builds. Exact 5.2.4, other platforms, broader DPI/monitor coverage,
+all operator/mode combinations, new stable promotion and public packaging/license
+acceptance remain open. Three private GitHub repositories were created after package verification, with
+independent local checkouts under ignored projects/. Each exported project passed
+its own build, factory/background runtime test and disposable GUI smoke test.
+
+The separate tests/blender_renamer_undo_gui.py exercises the built Renamer package's
+Apply action and a single Undo/Redo pair, plus temporary canvas cleanup. This check
+covers explicit nested data-edit recording rather than relying on UNDO metadata
+alone. It uses a disposable GUI scene and needs no event-simulation flag.
+
+Initial separate repository commits:
+
+- BlenderMaterialBrowser: 08ebcb1
+- BlenderRenderControls: 35c3626
+- BlenderObjectRenamer: ceabfb1
+
+All three main branches were pushed and their remote hashes checked. The original
+public BlenderToolbar remote remains at the previously published 0.1.27 commit;
+the local optional integration is installed as 0.1.28. Independent packages are
+installed/enabled as 0.1.0. Public release/licensing and sharing remain separate.
+
+## 0.1.29 new-scene popup regression
+
+Blender 5.2.5 LTS (5f2fd03c4701) passed tests/blender_scene_popups_gui.py. The test
+saves/reloads a disposable scene with two 3D Viewports and a toolbar, verifies that
+load cleared viewport history, then opens the three enabled standalone panels
+without a viewport click. With those packages disabled, fallback panels open even
+with no 3D Viewport; the selected material graph opens from a Node Editor source.
+Full Material/Render Properties and a new 3D Viewport window also open without
+recording a modeling target. Add Cube remains blocked until an explicit viewport
+is remembered, then succeeds. Baseline lifecycle, targeting, selection, mode and
+workspace restoration checks passed at 0.1.29. Independent tool packages are
+unchanged; only the toolbar needs upgrading. Exact 5.2.4 remains unverified.
+
+## 0.1.30 object creation regression
+
+Blender 5.2.5 LTS (5f2fd03c4701) passed the expanded actual-file-reload GUI test.
+All seven built-in creation actions create the expected object type at (3,4,5)
+without viewport history, both with two viewports and with none. Rectangular
+Area Light and closed rectangle-curve shape checks pass. Mesh Plane addition in
+Mesh Edit Mode adds geometry to the active mesh without another object; Camera
+still rejects that mode. The separate tests/blender_create_popup_gui.py confirms
+opening a Camera launcher creates nothing until Run, then creates the camera in
+the source scene without viewport history. Baseline lifecycle/selection/mode/
+restoration checks pass at 0.1.30. Existing scene-panel regressions remain covered.
+The saved layout is preserved; standalone packages require no changes. Exact
+5.2.4 remains unverified.
+
+## 0.1.31 named, clean floating windows
+
+Toolbar 0.1.31 and the three standalone tools 0.1.1 were built and installed on
+Windows with Blender 5.2.5 LTS (5f2fd03c4701). Native titles follow the panel or
+custom menu, and owned canvas editors use the supported fullscreen-area mode
+inside their normal OS frames to suppress header/sidebar reveal arrows. The
+source workspace and global region-visibility preference remain unchanged.
+
+Disposable GUI checks passed for all three standalone tools and toolbar fallback
+windows, including title repair after Blender resets a caption, native close,
+Escape, repeated registration, pending cleanup, source context and Rename
+Undo/Redo. Visual inspection of Render Controls confirmed the named OS frame,
+normal close button and absence of editor reveal arrows. Save/reload checks passed
+for standalone and fallback panels; a fresh process enabling the add-on after
+loading a file with a saved panel also cleaned up that temporary window.
+
+The baseline toolbar and independent-tools runtime suites passed. Installation
+verified each installed payload against its ZIP and preserved the saved layout
+bytes. Existing open Blender processes need a restart to load these changes.
+Exact Blender 5.2.4 and other platforms remain unverified; native caption naming
+currently uses Windows APIs. Stable remains 0.1.17. This update was not pushed.
+
+## Render Controls 0.1.2 verification
+
+Actual runtime: Blender 5.2.5 LTS (5f2fd03c4701), Windows. Three pure frame-policy
+tests passed. Factory background checks passed repeated registration/cleanup,
+RNA availability and actual save/reload of mode, custom list and camera choice.
+The existing built-package runtime and standalone GUI suites passed with Render
+Controls 0.1.2 and the unchanged Material Browser/Renamer 0.1.1. The independent
+window GUI suite passed source preservation, titles, native close and cleanup.
+
+The disposable render queue test rendered actual tiny images in EEVEE and Cycles.
+It verified custom frames 1,2,4; current frame 6; all frames 1,3,5 using step 2;
+fixed camera despite a marker at frame 2; launch through the floating panel and
+closing that panel while queued; stop after frame 10; rejection of malformed
+ranges, video sequence output and a scene without cameras; and restoration of
+frame/subframe, camera, camera-marker bindings and output path. A separate run
+with --manual-cancel and normal native input verified Escape in the native render
+window cancels frame 20, skips frames 21/22 and completes cleanup. The default
+automated run checks the cancellation handler signal without native input.
+
+Visual inspection confirmed the large top Render button, compact frame-mode row,
+frame text, camera picker and image/video media-type controls. The saved toolbar
+layout and application reveal-arrow preference are preserved. Exact 5.2.4,
+other platforms, broad DPI/monitor coverage and V-Ray remain unverified. No new
+stable promotion or remote push is included.
+
+## Object Renamer 0.1.2 verification
+
+Actual runtime: Blender 5.2.5 LTS (5f2fd03c4701), Windows. Three pure naming tests
+passed affixes, spacing, counter zero, rollover beyond 999, optional single-object
+numbering and invalid input. Factory runtime passed independent registration,
+batch naming, unaffected unselected names and single numbering. The built-tools
+runtime passed independence and optional toolbar routing with versions Material
+Browser 0.1.1, Render Controls 0.1.2 and Renamer 0.1.2.
+
+The independent GUI lifecycle check passed. The built Renamer Apply test passed
+a 20-object affixed batch starting at 10, a rejected stale selection, refresh
+without losing fields, an empty refreshed selection and one-step Undo/Redo of
+the entire batch. Visual inspection confirmed Current/Proposed columns and native
+scrolling beyond the first eight rows. No user scene was modified by these tests.
+Exact Blender 5.2.4 and broader DPI/monitor coverage remain unverified.
+
+## Object Renamer 0.1.3 verification
+
+Blender 5.2.5 LTS (5f2fd03c4701), Windows: four pure naming tests passed including
+LeroyBadBrown.001/.002, legacy underscore-before-suffix output, no separator,
+counter rollover and invalid format rejection. Independent runtime passed exact
+example execution and the legacy choice; built-package registration/routing passed.
+The GUI lifecycle and 20-object Apply/Refresh/empty-selection/Undo/Redo checks passed
+with LeroyBadBrown.001 through .020. Preview and execution share the same formatter.
+The window grows by 50 pixels to accommodate the two new selectors. Exact 5.2.4
+and broader DPI coverage remain unverified.
+
+## Scene separators and live material browser verification
+
+Blender 5.2.5 LTS (5f2fd03c4701), Windows. Object Renamer 0.1.4 defaults to
+underscore; the 20-object batch/Refresh/empty-selection/one-step Undo/Redo GUI
+check passed. Four pure naming tests and the independent runtime checks passed.
+Render Controls 0.1.3 passed three pure output-template tests, native frame_path
+expansion with extensions and explicit padding, PNG selection, and saved/reloaded
+EXR format plus separator preservation. Actual tiny EEVEE/Cycles queue renders
+passed underscore custom frames, dot-separated scene-range frames and no-separator
+output, while preserving camera-lock/restoration and stop/cancel-handler checks.
+
+Material Browser 0.1.2 passed original-tree editing, switching without source
+selection or active-slot changes, visible sidebar category, scene/unused lists,
+Refresh, separate windows, deferred Undo/Redo identity repair and disable preserving
+native editors. Visual inspection with 16 materials confirmed readable list names
+beside the original live graph. The combined built-package registration/routing
+and GUI suites passed; per-tool caches, timers and handlers remain isolated.
+Only disposable scenes were used. Exact 5.2.4 and broader DPI/platform coverage
+remain unverified. Stable and the approved portable layout snapshot are unchanged.
+
+## Direct Scene Materials 0.1.3 / Render Settings 0.1.4 verification
+
+Actual runtime: Blender 5.2.5 LTS (5f2fd03c4701), Windows. Direct material launch,
+left UI-region alignment and measured fit-scale ratio 0.65 passed in a disposable
+GUI. Live original-tree switching/edits, source selection preservation, separate
+windows, Refresh and Undo/Redo recovery also passed. An explicitly empty-material
+scene opened its native graph and empty left list, and native close preserved the
+source workspace. No intermediate floating material-list canvas is created.
+
+The combined built-package GUI and background registration/routing suites passed.
+The Render Settings native caption/lifecycle check passed, and background tests
+confirmed its RNA label, factory PNG format and preserved saved EXR format. The
+Use PNG button is removed from draw; its old operator remains internal for existing
+custom action compatibility. Renamer 0.1.4 is unchanged. Exact 5.2.4 and wider DPI/
+platform coverage remain unverified. Stable and portable layout are unchanged.
+
+Installation readback confirmed Scene Materials 0.1.3 and Render Settings 0.1.4
+load enabled in a fresh normal-preferences Blender process. Installed payloads
+match their archives and independent builds, and saved toolbar layout bytes are
+unchanged. The actual-file-reload scene launcher/object-creation regression also
+passed with the direct material editor workflow.
+
+## Approved stable promotion ? 2026-11-30
+
+The user approved committing/pushing and stable promotion of Toolbar 0.1.31,
+Scene Materials 0.1.3, Render Settings 0.1.4 and Object Renamer 0.1.4. The public
+stable folder contains only toolbar archives, with 0.1.17 retained for rollback.
+Each private tool repo owns its implementation and approved stable ZIP/checksum.
+Public integration build tooling reads authorized local private checkouts; it
+does not publish extraction copies. No raw preferences, startup blend files or
+new personal layouts are included. Actual tested Blender remains 5.2.5 LTS;
+exact 5.2.4 verification is open. See stable/manifest.json for the snapshot.

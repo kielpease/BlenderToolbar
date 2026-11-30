@@ -377,3 +377,159 @@ the controls, avoiding stale popup coordinates and clipping. There is one popup
 per window. No memory structures, editor internals or header methods are patched.
 Other platforms keep the source area's native initial size. Schema/layout bytes
 are unchanged; stable remains 0.1.17.
+
+## Approved independent-tool extraction (0.1.28)
+
+On 2026-11-29 the user approved separating Material Browser, Render Controls and
+Renamer in this repository before creating separate repositories. Each source
+folder under tools/ has independent bl_info, config, UI, registration and README;
+actions are separate where object/material policy is needed. Shared generic window
+support has no toolbar, preferences, custom-menu or icon-library imports. The build
+vendors it privately into each ZIP. Imports declare classes but do not register,
+write files, load previews or change Blender state.
+
+Each tool has stable operator/class/canvas identifiers and its own reverse cleanup.
+The host captures source view-layer identity in addition to window/screen/scene/
+area; changed contexts fail clearly. The packages add F3 commands and do not create
+workspaces or startup configuration. No external add-on is auto-enabled.
+
+Toolbar's optional integration resolves registered standalone operators lazily.
+Existing action IDs/schema remain unchanged; missing packages use the bundled
+compatibility implementations. New tool feature development belongs in tools/;
+Toolbar's copies remain fallbacks for installations that do not use the packages.
+This avoids requiring a separate shared-library install or removing old buttons.
+After independence checks, three private GitHub repositories and separate local
+checkouts were created. Public license/distribution and stable promotion remain
+separate; the public parent remote has not been updated by this extraction.
+
+The independent window launcher exposes an explicit per-tool APPLY_UNDO policy.
+Only Renamer opts in: after a successful nested data edit it records one named
+undo step, matching the established toolbar policy. Browsers and live settings do
+not create blanket undo steps merely by opening or closing their windows.
+
+Independent project exports preserve all tested Python payloads, bundle their
+window support, and include their own build/runtime/GUI scripts and AGENTS.md.
+They are initial source snapshots, not automatically synchronized checkouts of
+the parent tree. The generated `projects/` directory is ignored by the parent
+repository to avoid accidentally staging nested Git repositories or local builds.
+
+## 0.1.29 scene-window dispatch after file load
+
+Scene/editor window actions use a built-in WINDOW context, bypassing remembered
+viewport resolution. The largest editor supplies frame geometry only; opening
+these panels neither chooses nor records a modeling viewport. Rename uses the
+existing CURRENT_EDITOR policy for the source window's selected objects. Full
+Properties and new viewport windows follow the same scene-window launch policy.
+The fallback material graph may originate in any valid editor; shader graphs
+have no 3D Viewport requirement. Modeling actions and custom VIEW_3D commands keep
+explicit remembered-target checks. No JSON schema/action-ID migration is needed.
+Standalone packages require no changes.
+
+## 0.1.30 scene creation without viewport history
+
+The built-in Cube, UV Sphere, Cylinder, Plane, Camera, rectangular Area Light and
+Rectangle Curve descriptors now use CURRENT_EDITOR. Their native execution uses
+the source window's scene, view layer and 3D cursor; no viewport orientation or
+remembered target is needed. Native poll/mode checks remain active, including mesh
+primitive additions in Mesh Edit Mode and Object Mode guards on camera/light/curve
+creation. Creation popups retain the same source-editor bridge. View-dependent
+gizmos, drawing/modal tools and custom VIEW_3D commands keep their explicit target
+policy. Action IDs and the portable layout schema are unchanged.
+
+## 0.1.31 popup titles and editor chrome
+
+Windows titles are set through public SetWindowTextW on uniquely captured,
+process-owned HWNDs. The maintenance timer repairs captions only while the frame
+still contains its owned canvas. Commands/menus use their actual choice labels.
+The Text Editor's public screen_full_area(use_hide_panels=True) mode suppresses
+hidden-region reveal action zones inside the child frame; source workspace and
+global preferences are not changed. OS frame controls remain available.
+
+Fullscreen areas can be serialized with new editor identities. Both host runtimes
+mark their own screen and canvas, then defer post-load recovery until Blender
+finishes native window matching. Only marked, single-editor tool frames are adopted
+for closure; ordinary source windows are preserved. Cleanup does not quit the last
+application window. Enable-time recovery handles a previously saved popup screen.
+No Blender structs, internal draw functions or built-in headers are patched.
+
+## Render Controls 0.1.2 frame jobs
+
+The user requested a large render launcher, current/custom/all frame selection,
+explicit locked render camera and a future V-Ray option. This authorizes the
+independent Render Controls extension; no toolbar schema or compatibility-panel
+change is needed. frames.py owns pure, bounded frame parsing. rendering.py owns
+scene-backed settings, validation, native invocation and sequential job policy.
+The UI renders settings without mutating them in draw.
+
+A main-thread timer launches one native still render at a time and waits for the
+render job to finish. Render handlers only record completion/cancellation flags.
+The chosen camera is snapshotted; timeline camera bindings are temporarily cleared
+so native marker switching cannot change it. Cleanup restores frame/subframe,
+scene camera, marker bindings and filepath, dropping pending work. Scene properties
+store mode/list/camera with the file. No evaluated scripts, arbitrary providers or
+third-party imports are introduced. V-Ray remains proposed optional integration.
+
+The user chose to retain docked toolbar reveal arrows rather than change the
+application-wide visibility-toggle preference. Popup chrome stays as in 0.1.31.
+
+## Object Renamer 0.1.2
+
+The user's requested affixes, starting count and vertical selected-object list
+are implemented in the independent Renamer. naming.py owns pure formatting;
+actions.py owns editable selection, ordering and execution. The native UIList
+uses transient ID strings and original names, not datablock pointer properties
+(which Blender rejects inside an operator CollectionProperty). These session
+identities are never written into portable layouts. Draw computes visible
+proposed names without mutating state. Invoke/Refresh snapshot the selection;
+Apply rejects changed identities/names/order until refreshed. Existing operator
+IDs, toolbar schema and explicit one-step undo policy remain unchanged.
+
+## Object Renamer 0.1.3 number placement
+
+The requested number-position and separator choices extend the existing naming
+formatter and operator RNA; no portable toolbar schema change is needed. Preview
+and Apply use the same explicit arguments. Default After Suffix plus Dot produces
+LeroyBadBrown.001; Before Suffix plus Underscore preserves the earlier style.
+Affix capitalization remains literal. Single-object numbering remains opt-in.
+
+## Separator defaults and live scene-material switching
+
+The user chose underscore as the Renamer default and requested a scene-saved
+render separator/output format. The render queue snapshots a validated filename
+template owned by output.py; only temporary render paths change during a job.
+Native scene image settings remain authoritative, with explicit Use PNG action.
+No toolbar schema or startup-file change is required.
+
+The user selected a live scene list beside a Shader Editor rather than an
+all-graphs overview. The existing graph action now exposes a native Node Editor
+sidebar. A per-Screen PropertyGroup holds the refreshable material-list cache
+and active index, keeping independent native graph windows separate. Actions
+own discovery, tree selection/pinning, framing and history identity repair.
+Draw reads cached entries; it neither scans materials nor mutates scene data.
+Object selection and active material assignments remain unchanged. Only one
+original material tree is edited per native editor; the tool makes no copies.
+
+## Direct Scene Materials and Render Settings cleanup
+
+The user requested direct native graph editing, a left scene list and a 30-40%
+wider default node view. blender_material_browser.open keeps its stable operator
+ID but now chooses an existing material and opens the owned native Shader Editor
+directly. It never enables nodes or creates material datablocks merely to open a
+scene. Empty scenes receive an empty graph/list. The supported region_flip operator
+changes only the new graph window's UI region. Bounded framing waits for geometry
+and smooth-view completion, fits the graph and applies a calibrated 35% zoom
+reduction. Selection, graph data and source workspace remain unchanged.
+
+The Render Settings label and removed PNG shortcut affect presentation only.
+Native scene image settings remain authoritative: factory scenes use PNG, while
+existing blend files preserve their format. No handler overwrites a user's chosen
+format on each panel opening. Renamer is unchanged.
+
+## Publication boundary (stable promotion, 2026-11-30)
+
+Independent tool source is now canonical in its private repository checkout,
+not the ignored local extraction copies under tools/. The public tools/README.md
+contains setup/download links only. scripts/build_tools.py builds authorized
+private checkouts without importing their Blender packages. The public stable
+folder contains toolbar ZIPs and a manifest referencing private tool releases;
+the private tool repos each contain their own approved stable ZIP/checksum.

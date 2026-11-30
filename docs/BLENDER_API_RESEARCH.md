@@ -223,3 +223,75 @@ position. Sizing must precede popup creation; resizing an already positioned
 popover can clip its controls. The bounded deferred invoke allows GHOST's size
 event to finish first. No ctypes Blender struct access is used.
 Exact Blender 5.2.4 and multiple-monitor/DPI combinations remain unverified.
+
+## Independent tools (0.1.28)
+
+The separate packages reuse the supported area duplication, keep-open Panel,
+temporary Context override, Window/Scene/view-layer and RNA binding APIs already
+recorded above. Each built ZIP owns its own namespaced class registry and window
+runtime; no cross-package bpy class inheritance or global shared singleton is
+needed. Toolbar discovery tests operator RNA registration rather than importing
+or automatically enabling external packages. Independence is verified against
+the built packages with BlenderToolbar absent from sys.modules. Source view-layer
+identity is validated to avoid retargeting Rename after view-layer changes.
+
+## 0.1.31 window captions and reveal arrows
+
+Blender's supported screen_full_area operator with use_hide_panels=True sets the
+editor screen's fullscreen state without fullscreening the native OS window.
+The versioned screen area implementation suppresses hidden-region action zones
+in this state. Ordinary POST_PIXEL drawing occurs before those action zones, so
+painting the background alone cannot remove them. The global preferences.apps
+visibility-toggle switch was deliberately left unchanged.
+
+[SetWindowTextW](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setwindowtextw)
+provides the supported Windows Unicode caption API. Process/handle ownership is
+checked before caption access. Other platforms retain Blender's native caption.
+The source references are the versioned
+[Screen operators](https://docs.blender.org/api/5.2/bpy.ops.screen.html) and
+[area implementation](https://github.com/blender/blender/blob/blender-v5.2-release/source/blender/editors/screen/area.cc).
+Actual runtime verification uses Blender 5.2.5; exact 5.2.4 remains unverified.
+
+## Render Controls 0.1.2 native rendering
+
+The [5.2 render operator](https://docs.blender.org/api/5.2/bpy.ops.render.html)
+exposes animation, write_still, use_viewport and scene. Jobs invoke still renders
+with an explicit scene and use_viewport=False; custom/all frames use write_still
+and [RenderSettings.frame_path](https://docs.blender.org/api/5.2/bpy.types.RenderSettings.html)
+for frame-numbered output. Native render_complete/render_cancel handlers signal
+the main-thread timer, which waits until is_job_running('RENDER') is false before
+restoring settings or launching another frame.
+
+Installed Blender 5.2.5 uses ImageFormatSettings.media_type to distinguish image,
+multilayer EXR and video; file_format choices depend on that media type. The UI
+exposes both when present, and sequence validation rejects is_movie_format.
+Camera-marker bindings must be cleared temporarily as well as setting scene.camera
+to keep a camera choice fixed across frame changes. Actual Cycles/EEVEE tiny-render
+checks, not API documentation alone, establish tested behavior. Exact 5.2.4 remains
+unverified. The supported reveal-arrow preference is application-wide; the user
+chose to leave it unchanged for the docked toolbar.
+
+## Live material sidebar and frame filename separators
+
+[SpaceNodeEditor](https://docs.blender.org/api/5.2/bpy.types.SpaceNodeEditor.html)
+provides a pinned node_tree, while registered NODE_EDITOR/UI Panels and UIList
+controls provide the scene list. The installed Region RNA exposes writable
+active_panel_category, used after native sidebar geometry exists to choose the
+Material Browser tab. Original material trees are assigned directly to the
+pinned editor, preserving object selection and assignments.
+
+Blender's [output documentation](https://docs.blender.org/manual/en/5.0/render/output/properties/output.html)
+describes frame placeholders and padding. The queue inserts the selected
+separator in its temporary template and delegates expansion/extension handling
+to the installed RenderSettings.frame_path API. Actual runtime tests use Blender
+5.2.5; exact 5.2.4 remains unverified.
+
+## Left sidebar and graph zoom (Scene Materials 0.1.3)
+
+The [Screen operator API](https://docs.blender.org/api/5.2/bpy.ops.screen.html)
+exposes region_flip. It is invoked with the new native graph's UI region override,
+after region geometry exists. The [View2D operators](https://docs.blender.org/api/5.2/bpy.ops.view2d.html)
+expose zoom_out. Runtime measurement in 5.2.5 establishes zoomfacx/zoomfacy=-0.175
+produces about 0.65 of the previous fit scale. Framing waits for the user's native
+smooth-view duration before applying that reduction. No region memory or private
+header methods are patched. Exact 5.2.4 remains unverified.

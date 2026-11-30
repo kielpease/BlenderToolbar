@@ -88,9 +88,9 @@ def _open_material_graph(context, material_id, viewport_id):
     if material is None or material.node_tree is None:
         return 'The material is unavailable or does not have a node graph'
     viewport = next((a for a in context.screen.areas
-                     if a.type == 'VIEW_3D' and str(a.as_pointer()) == viewport_id), None)
+                     if str(a.as_pointer()) == viewport_id), None)
     if viewport is None or bpy.app.background:
-        return 'The original viewport is unavailable; open this browser again from a viewport'
+        return 'The original editor is unavailable; open this browser again'
     region = next(r for r in viewport.regions if r.type == 'WINDOW')
     previous = {w.as_pointer() for w in context.window_manager.windows}
     for key in set(_graph_labels) - previous:

@@ -100,3 +100,91 @@ Stable remains 0.1.17.
 - Keep a single Save/Apply/Rename action on editors, using normal operator execution.
 - Preserve source viewport dispatch, layout schema and existing saved layout bytes.
 - Other platforms retain the duplicated editor's initial size. Stable stays 0.1.17.
+
+## 0.1.28 development
+
+- Add standalone Material Browser, Render Controls and Object Renamer 0.1.0 builds.
+- Bundle a generic, separately namespaced window host into each independent ZIP.
+- Add F3 entry points and optional toolbar integration without changing saved IDs.
+- Retain built-in fallback actions when independent tools are disabled or absent.
+- Add package-level independence, coexistence, material/rename and GUI checks.
+- Stable remains 0.1.17; new packages are local development builds.
+
+## 0.1.29 development
+
+- Fix Materials, Render and Rename being blocked by the viewport-choice warning
+  immediately after loading a scene with multiple viewports.
+- Remove the same unnecessary viewport dependency from full editor launchers.
+- Support fallback material node graphs launched from non-viewport source editors.
+- Preserve explicit modeling targets and the current portable layout.
+
+## 0.1.30 development
+
+- Remove the unnecessary viewport-click requirement from all seven built-in Add
+  commands, including Camera and Plane, after opening a scene.
+- Preserve cursor placement, mesh Edit Mode additions, native mode guards, and
+  the optional creation command-popup path.
+- Keep viewport targeting for commands that depend on the view.
+
+## 0.1.31 development / standalone tools 0.1.1
+
+- Give Windows popup frames their corresponding tool/command/menu titles.
+- Remove hidden Text Editor header, footer and sidebar reveal arrows inside popups.
+- Preserve the normal OS frame, source workspace and global UI preferences.
+- Recover owned temporary screens after file loading and add-on enable.
+- Keep standalone packages independent; stable remains 0.1.17.
+
+## Render Controls 0.1.2 (Toolbar remains 0.1.31)
+
+- Added a large top Render button, default current-frame render, custom inclusive
+  frame lists/ranges and full scene range with step.
+- Added scene-stored render camera choice and fixed-camera jobs despite timeline
+  camera cuts; restore temporary frame/camera/marker/output changes afterward.
+- Added status and stop-after-current-frame control; native cancel skips pending
+  frames. Custom/all output frame-numbered images with validated input.
+- Recorded future V-Ray integration. Retained docked toolbar arrows by request.
+
+## Object Renamer 0.1.2 (Toolbar remains 0.1.31)
+
+- Added literal prefix/suffix fields and a configurable starting counter.
+- Added an eight-row scrollable Current/Proposed Name list, refreshed explicitly
+  after source selection changes. Rejected input leaves the panel open.
+- Preserved active-first ordering, single-object unnumbered defaults and one-step
+  Undo/Redo; optional numbering is available for a single object.
+
+## Object Renamer 0.1.3
+
+Added Number Position (before/after suffix) and Number Separator (dot, underscore,
+none). The default follows the user's requested LeroyBadBrown.001 format: suffix
+followed by a dot and number. The earlier underscore-before-suffix format remains
+selectable. Starting count, optional single numbering, preview and Undo stay intact.
+
+## Independent tool follow-up: separator defaults and live materials
+
+- Renamer 0.1.4 defaults to underscore with numbering after the suffix.
+- Render Controls 0.1.3 adds a scene-stored multi-frame separator, underscore by
+  default, with dot/none options and retained explicit frame padding. Use PNG
+  sets PNG explicitly; existing scene output formats remain saved scene settings.
+- Material Browser 0.1.2 adds a live Shader Editor sidebar with all object-slot
+  materials in the scene, filtering/unused toggle, refresh and one-click graph
+  switching without changing object selection. No graph copies are created.
+
+## Scene Materials 0.1.3 / Render Settings 0.1.4
+
+Materials now opens the native Shader Editor directly, without the intermediate
+material-list popup. The Scene Materials sidebar defaults to the left and graph
+framing reduces node display scale by approximately 35%. Empty-material scenes
+remain usable. Render window/F3 label is Render Settings; its PNG shortcut button
+is removed. Native new-scene PNG defaults and saved scene formats are preserved.
+Renamer, toolbar layout/schema and stable are unchanged.
+
+## Approved stable promotion ? 2026-11-30
+
+The user approved committing/pushing and stable promotion of Toolbar 0.1.31,
+Scene Materials 0.1.3, Render Settings 0.1.4 and Object Renamer 0.1.4. The public
+stable folder contains only toolbar archives, with 0.1.17 retained for rollback.
+Each private tool repo owns its implementation and approved stable ZIP/checksum.
+Public integration build tooling reads authorized local private checkouts; it
+does not publish extraction copies. No raw preferences, startup blend files or
+new personal layouts are included. Actual tested Blender remains 5.2.5 LTS;
+exact 5.2.4 verification is open. See stable/manifest.json for the snapshot.

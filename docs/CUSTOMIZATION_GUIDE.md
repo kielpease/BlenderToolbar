@@ -155,3 +155,19 @@ and tooltips say Lock/Unlock All Transforms. Stored action and operator IDs stay
 unchanged so existing layouts and menus continue working. Rotation mode and the
 4D rotation display option are preserved; unselected objects are unaffected.
 Stable remains 0.1.17.
+
+## Named, clean popup frames (0.1.31)
+
+On Windows, the title bar now identifies the tool or selected command/menu.
+The underlying Text Editor is placed in Blender's fullscreen-area mode inside
+its existing OS window. Header/footer/sidebar reveal arrows disappear; the OS
+title bar, close X and window resizing remain available. This does not fullscreen
+the operating-system window or change the source workspace. Settings controls
+and their normal numeric/dropdown arrows remain usable.
+
+Titles are kept in sync if Blender resets the native caption. Only newly captured,
+process-owned popup frames are named. Normal full Properties and Shader Editor
+windows remain native editors with their standard controls. Other-platform title
+customization is not implemented. Save/load cleanup recognizes marked popup
+screens after Blender has finished matching its native windows, so restored
+session-only frames are removed without changing the saved source workspace.

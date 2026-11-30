@@ -10,7 +10,7 @@ import addon_utils
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 module = addon_utils.enable('blender_toolbar', default_set=True)
-assert module.bl_info['version'] == (0, 1, 27)
+assert module.bl_info['version'] == (0, 1, 31)
 from blender_toolbar import registration
 from blender_toolbar.icons import native as native_icons
 from blender_toolbar.actions import viewports, materials
@@ -184,10 +184,10 @@ for entry in ACTIONS.values():
     if entry.operator and not entry.provider:
         assert resolve_operator(entry)[1] is None, entry
 
-output = ROOT / 'dist/runtime-0.1.27.blend'
+output = ROOT / 'dist/runtime-0.1.31.blend'
 output.parent.mkdir(exist_ok=True)
 bpy.ops.wm.save_as_mainfile(filepath=str(output))
 bpy.ops.wm.open_mainfile(filepath=str(output))
 assert not viewports._targets
 assert any(is_toolbar(area.spaces.active) for area in bpy.context.screen.areas)
-print('RUNTIME_27_PASSED', bpy.app.version_string, 'lifecycle, partial cleanup, targeting, selection commands, conversion, modes, restoration')
+print('RUNTIME_31_PASSED', bpy.app.version_string, 'lifecycle, partial cleanup, targeting, selection commands, conversion, modes, restoration')

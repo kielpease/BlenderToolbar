@@ -46,6 +46,11 @@ def tick():
                 assert len(panels) == 3
                 for panel in panels:
                     entry = floating._windows[panel.as_pointer()]
+                    assert panel.screen.show_fullscreen
+                    if entry.get('native_handle'):
+                        from blender_toolbar.actions import native_windows
+                        assert native_windows.window_title(entry['native_handle']) == entry['title']
+                    assert all(r.width <= 1 and r.height <= 1 for r in panel.screen.areas[0].regions if r.type in {'HEADER', 'FOOTER', 'UI'})
                     assert entry['confirm_text'] == ''
                     assert entry.get('fitted_size'), entry
                     width, height = entry['fitted_size']

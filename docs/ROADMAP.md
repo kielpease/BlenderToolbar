@@ -253,3 +253,83 @@ Implemented compact Windows frame sizing and native keep-open panels without
 redundant Close/Cancel controls. Pending resize/invoke is bounded and canceled on
 disable. Non-Windows sizing, manual resize reflow, exact 5.2.4 and wider DPI/monitor
 coverage remain open; stable remains 0.1.17.
+
+## 0.1.28 independent tools
+
+Separated Material Browser, Render Controls and Object Renamer into independent
+source folders and build targets, with privately bundled common window support.
+Toolbar has optional lazy dispatch and retains compatibility fallbacks. No layout
+migration, new startup workspace or stable promotion is part of this change.
+Private independent repositories and local checkouts were created after the
+standalone verification; public release remains a subsequent decision. Current build
+and verification details are in tools/README.md and DEVELOPMENT_SETUP.md.
+
+## 0.1.29 scene-load regression
+
+Scene window launchers no longer consult modeling viewport history. Regression
+coverage reloads an actual saved fixture, checks cleared target history, opens
+standalone/fallback scene panels and full editors, and verifies modeling still
+requires explicit viewport selection. Stable remains 0.1.17.
+
+## 0.1.30 object creation regression
+
+All built-in Add commands now operate without remembered viewport history.
+Regression coverage checks actual file reload, multiple/no viewport layouts,
+cursor placement, Edit Mode mesh additions and the optional creation popup.
+Viewport-dependent gizmos and interactive tools retain their targeting policy.
+Stable remains 0.1.17.
+
+## 0.1.31 popup window polish
+
+Implemented owned Windows captions and clean popup editor chrome with public
+APIs. Verification covers title reset repair, hidden regions, source workspace
+preservation and save/reload cleanup. Other-platform captions, wider DPI/monitor
+coverage and exact 5.2.4 remain open. Stable remains 0.1.17.
+
+## Render Controls 0.1.2
+
+Implemented a prominent Render launcher, Single/Custom/All frame selection,
+bounded frame parsing, scene-stored camera choice and camera-locked sequential
+native still renders. Custom/All save image sequences. V-Ray support is a future
+optional adapter requiring installed-version API research and separate runtime
+verification on the work machines. Viewport-capture rendering, movie assembly and
+render-farm/distributed queues remain outside this change. Docked toolbar arrows
+are retained at the user's choice. Stable remains 0.1.17.
+
+## Object Renamer 0.1.2
+
+Implemented prefix/suffix/start-number controls and a vertical scrollable preview
+for the editable selection. Source selection changes require Refresh before Apply.
+Exact 5.2.4, exhaustive naming-collision/DPI coverage and distribution/licensing
+remain open. Stable remains 0.1.17.
+
+## Object Renamer 0.1.3
+
+Implemented configurable number placement and separator, defaulting to the user's
+suffix-before-dot-number example. No stable promotion or remote push is included.
+
+## Independent tool scene controls follow-up
+
+Implemented underscore defaults in Renamer/render sequences, render scene-format
+persistence with explicit Use PNG, and the approved live material-list sidebar.
+All-graphs-on-one-canvas visualization and V-Ray remain future work. Toolbar
+version/stable are unchanged; this is not a stable promotion or remote push.
+
+## Scene Materials 0.1.3 / Render Settings 0.1.4
+
+Implemented direct graph launch, left scene list and a measured 35% node-scale
+reduction. Render presentation uses the simpler name and no PNG shortcut; PNG for
+factory scenes and per-scene format persistence follow native Blender behavior.
+The earlier standalone material-list popup is removed from the default workflow.
+Renamer and stable remain unchanged.
+
+## Approved stable promotion ? 2026-11-30
+
+The user approved committing/pushing and stable promotion of Toolbar 0.1.31,
+Scene Materials 0.1.3, Render Settings 0.1.4 and Object Renamer 0.1.4. The public
+stable folder contains only toolbar archives, with 0.1.17 retained for rollback.
+Each private tool repo owns its implementation and approved stable ZIP/checksum.
+Public integration build tooling reads authorized local private checkouts; it
+does not publish extraction copies. No raw preferences, startup blend files or
+new personal layouts are included. Actual tested Blender remains 5.2.5 LTS;
+exact 5.2.4 verification is open. See stable/manifest.json for the snapshot.

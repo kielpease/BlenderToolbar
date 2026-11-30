@@ -29,6 +29,9 @@
   cleanup. The package entry point must stay small.
 - Do not register a new editor type, patch Blender internals, or replace built-in
   header draw methods. Prefer supported append/remove hooks after review.
+- Independent tool implementation is maintained in the private repositories under
+  ignored projects/. The public tools/README.md links to them. Keep local tools/
+  extraction sources and independent tool ZIPs out of this public repository.
 
 ## Python conventions
 
@@ -64,6 +67,8 @@
   official Blender documentation for API decisions and record uncertainty.
 - Do not commit user layouts, personal absolute paths, .blend files, generated
   previews, caches, or release archives without an explicit project need.
-  The user approved stable/BlenderToolbar-prototype-0.1.17.zip and the portable
-  presets/development-layout.json snapshot. Raw Blender preferences and startup
+  The user approved stable/BlenderToolbar-prototype-0.1.17.zip, the 0.1.31 stable
+  promotion on 2026-11-30, and the portable presets/development-layout.json
+  snapshot. Independent tool stable archives belong in their private repos.
+  Raw Blender preferences and startup
   workspaces remain local and must not be committed.

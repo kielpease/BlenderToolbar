@@ -31,12 +31,12 @@ class Action:
 
 _TOOLS = {"space_type": "VIEW_3D"}
 ACTIONS = {
-    "ADD_CUBE": Action(0, "Add Cube", "Add a cube at the 3D cursor", "mesh.primitive_cube_add", undo_step=True),
+    "ADD_CUBE": Action(0, "Add Cube", "Add a cube at the 3D cursor", "mesh.primitive_cube_add", undo_step=True, context='CURRENT_EDITOR'),
     "EXTRUDE": Action(1, "Extrude Region Tool", "Activate the Extrude Region gizmo", "wm.tool_set_by_id",
                       "EXTRUDE", "EDIT_MESH", properties={**_TOOLS, "name": "builtin.extrude_region"}),
-    "ADD_UV_SPHERE": Action(2, "Add UV Sphere", "Add a sphere at the 3D cursor", "mesh.primitive_uv_sphere_add", icon="SPHERE", native_icon="MESH_UVSPHERE", undo_step=True),
-    "ADD_CYLINDER": Action(3, "Add Cylinder", "Add a cylinder at the 3D cursor", "mesh.primitive_cylinder_add", icon="CYLINDER", native_icon="MESH_CYLINDER", undo_step=True),
-    "ADD_PLANE": Action(4, "Add Plane", "Add a plane at the 3D cursor", "mesh.primitive_plane_add", icon="PLANE", native_icon="MESH_PLANE", undo_step=True),
+    "ADD_UV_SPHERE": Action(2, "Add UV Sphere", "Add a sphere at the 3D cursor", "mesh.primitive_uv_sphere_add", icon="SPHERE", native_icon="MESH_UVSPHERE", undo_step=True, context='CURRENT_EDITOR'),
+    "ADD_CYLINDER": Action(3, "Add Cylinder", "Add a cylinder at the 3D cursor", "mesh.primitive_cylinder_add", icon="CYLINDER", native_icon="MESH_CYLINDER", undo_step=True, context='CURRENT_EDITOR'),
+    "ADD_PLANE": Action(4, "Add Plane", "Add a plane at the 3D cursor", "mesh.primitive_plane_add", icon="PLANE", native_icon="MESH_PLANE", undo_step=True, context='CURRENT_EDITOR'),
     "MOVE_TOOL": Action(5, "Translate", "Activate the Move gizmo", "wm.tool_set_by_id",
                         "MOVE", properties={**_TOOLS, "name": "builtin.move"}, native_icon="TRANSFORM_MOVE"),
     "ROTATE_TOOL": Action(6, "Rotate Tool", "Activate the Rotate gizmo", "wm.tool_set_by_id",
@@ -52,33 +52,33 @@ ACTIONS = {
     "CONVERT_MESH": Action(11, "Convert to Mesh", "Convert selected objects to mesh in Object Mode", "object.convert",
                            "MESH", "OBJECT", properties={"target": "MESH"}, native_icon="OUTLINER_OB_MESH", undo_step=True),
     "MATERIALS": Action(12, "Materials", "Browse scene materials and their node graphs", "blender_toolbar.scene_materials",
-                        "MATERIAL", execution='INVOKE_DEFAULT', native_icon="MATERIAL", panel=True),
+                        "MATERIAL", execution='INVOKE_DEFAULT', native_icon="MATERIAL", panel=True, context='WINDOW'),
     "RENDER_SETTINGS": Action(13, "Render Settings", "Relevant Cycles and EEVEE scene controls", "blender_toolbar.render_controls",
-                              "RENDER", execution='INVOKE_DEFAULT', native_icon="RENDER_STILL", panel=True),
+                              "RENDER", execution='INVOKE_DEFAULT', native_icon="RENDER_STILL", panel=True, context='WINDOW'),
     "VIEWPORT": Action(14, "3D Viewport Window", "Open an interactive floating 3D Viewport", "",
-                       "VIEWPORT", properties_context="VIEW_3D", native_icon="VIEW3D"),
+                       "VIEWPORT", properties_context="VIEW_3D", native_icon="VIEW3D", context='WINDOW'),
     "UNDO": Action(15, "Undo", "Undo the last Blender operation", "ed.undo", "UNDO", native_icon="LOOP_BACK"),
     "REDO": Action(16, "Redo", "Redo the last undone Blender operation", "ed.redo", "REDO", native_icon="LOOP_FORWARDS"),
     "RENAME_SELECTED": Action(17, "Rename Selected", "Rename the selected editable objects", "blender_toolbar.rename_selected",
-                              "RENAME", "OBJECT", "INVOKE_DEFAULT", native_icon="GREASEPENCIL"),
+                              "RENAME", "OBJECT", "INVOKE_DEFAULT", native_icon="GREASEPENCIL", context='CURRENT_EDITOR'),
     "LOCK_TRANSLATION": Action(18, "Lock All Transforms", "Lock all location, rotation and scale axes for selected editable objects",
                                "blender_toolbar.set_location_lock", "LOCK", "OBJECT", properties={"locked": True}, native_icon="LOCKED", undo_step=True),
     "UNLOCK_TRANSLATION": Action(19, "Unlock All Transforms", "Unlock all location, rotation and scale axes for selected editable objects",
                                  "blender_toolbar.set_location_lock", "UNLOCK", "OBJECT", properties={"locked": False}, native_icon="UNLOCKED", undo_step=True),
     'RENDER_CONTROLS': Action(20, 'Render Controls', 'Cycles and EEVEE settings for the current scene',
-                              'blender_toolbar.render_controls', 'RENDER', execution='INVOKE_DEFAULT', panel=True),
+                              'blender_toolbar.render_controls', 'RENDER', execution='INVOKE_DEFAULT', panel=True, context='WINDOW'),
     'SCENE_MATERIALS': Action(21, 'Scene Materials', 'Browse scene materials and open their node graphs',
-                             'blender_toolbar.scene_materials', 'MATERIAL', execution='INVOKE_DEFAULT', panel=True),
+                             'blender_toolbar.scene_materials', 'MATERIAL', execution='INVOKE_DEFAULT', panel=True, context='WINDOW'),
     'MATERIAL_PROPERTIES': Action(22, 'Full Material Properties', 'Open all material settings in a floating Properties editor',
-                                  '', 'MATERIAL', properties_context='MATERIAL'),
+                                  '', 'MATERIAL', properties_context='MATERIAL', context='WINDOW'),
     'FULL_RENDER_PROPERTIES': Action(23, 'Full Render Properties', 'Open all render settings in a floating Properties editor',
-                                    '', 'RENDER', properties_context='RENDER'),
+                                    '', 'RENDER', properties_context='RENDER', context='WINDOW'),
     'ADD_CAMERA': Action(24, 'Add Camera', 'Add a camera at the 3D cursor', 'object.camera_add',
-                         'CAMERA_DATA', 'OBJECT', native_icon='CAMERA_DATA', undo_step=True),
+                         'CAMERA_DATA', 'OBJECT', native_icon='CAMERA_DATA', undo_step=True, context='CURRENT_EDITOR'),
     'ADD_AREA_LIGHT': Action(25, 'Add Area Light', 'Add a rectangular Area Light at the 3D cursor',
-                             'blender_toolbar.add_area_light', 'AREA_LIGHT', 'OBJECT', native_icon='LIGHT_AREA', undo_step=True),
+                             'blender_toolbar.add_area_light', 'AREA_LIGHT', 'OBJECT', native_icon='LIGHT_AREA', undo_step=True, context='CURRENT_EDITOR'),
     'ADD_RECTANGLE_CURVE': Action(26, 'Add Rectangle Curve', 'Add a closed 2D rectangle curve at the 3D cursor',
-                                  'blender_toolbar.add_rectangle_curve', 'RECTANGLE', 'OBJECT', native_icon='CURVE_DATA', undo_step=True),
+                                  'blender_toolbar.add_rectangle_curve', 'RECTANGLE', 'OBJECT', native_icon='CURVE_DATA', undo_step=True, context='CURRENT_EDITOR'),
 }
 ACTION_ITEMS = tuple(
     (identifier, action.label, action.description, action.number)
@@ -154,8 +154,11 @@ def resolve_operator(entry: Action):
         reason = unavailable_reason()
         if reason:
             return None, reason
-    namespace, name = entry.operator.split(".")
-    operator = getattr(getattr(bpy.ops, namespace), name)
+    from ..integrations.standalone_tools import registered_operator
+    operator = registered_operator(entry.operator)
+    if operator is None:
+        namespace, name = entry.operator.split(".")
+        operator = getattr(getattr(bpy.ops, namespace), name)
     try:
         rna = operator.get_rna_type()
     except (AttributeError, KeyError, RuntimeError):
@@ -236,6 +239,17 @@ def run_action(context, window_x: int, action: str, popup: bool = False, record_
         return "This toolbar action is unavailable"
     if entry.context == 'CURRENT_EDITOR':
         return dispatch_action(context, action, popup, record_undo)
+    if entry.context == 'WINDOW':
+        # Scene/editor windows need an area only to create their native frame.
+        # Choosing a presentation host must not require or change a modeling target.
+        areas = [(area, next((r for r in area.regions if r.type == 'WINDOW'), None))
+                 for area in context.screen.areas]
+        areas = [(area, region) for area, region in areas if region is not None]
+        if not areas:
+            return 'This window has no editor area available to open the panel'
+        area, region = max(areas, key=lambda pair: pair[0].width * pair[0].height)
+        with context.temp_override(area=area, region=region):
+            return dispatch_action(context, action, popup, record_undo)
     target, error = resolve_viewport(context)
     if error:
         return error
@@ -289,7 +303,7 @@ def _run_in_source(context, viewport_id, action, record_undo):
         return "This command is unavailable"
     viewport = next((area for area in context.screen.areas
                      if str(area.as_pointer()) == viewport_id
-                     and (area.type == 'VIEW_3D' or entry.context == 'CURRENT_EDITOR')), None)
+                     and (area.type == 'VIEW_3D' or entry.context in {'CURRENT_EDITOR', 'WINDOW'})), None)
     if viewport is None:
         return "The popup's target viewport is no longer available"
     region = next((region for region in viewport.regions if region.type == 'WINDOW'), None)
