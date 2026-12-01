@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.52 - Development - 2026-12-01
+
+- Open Blender?s active config folder from Toolbar Setup and choose or reset the Windows startup splash PNG.
+
+## 0.1.51 - Development - 2026-12-01
+
+- Cap the initial Toolbar Setup height and enlarge the Rename Objects button.
+
+## 0.1.50 - Development - 2026-12-01
+
+- Restore the compact floating editor host to avoid opening a duplicate main Blender window.
+
+## 0.1.49 - Development - 2026-12-01
+
+- Open floating panels in independent Blender windows so Viewport Focus can switch or restore the main workspace while panels stay open.
+- Preserve the original viewport layout when opening a panel from a focused workspace.
+
 ## 0.1.24 - Development - 2026-11-28
 
 - Repair Extrude edge rasterization and native dropdown preview sizing; use a standard cube icon.
@@ -244,3 +261,48 @@ exact 5.2.4 verification is open. See stable/manifest.json for the snapshot.
   keeping the toolbar and other editors visible. Press Space again to restore
   the original workspace layout.
 - The shortcut can be disabled in BlenderToolbar's add-on preferences.
+
+## Development 0.1.40
+
+- Add Open Blender Preferences, Link Objects (Set Parent), and Unlink Objects
+  (Clear Parent) to the toolbar Action picker.
+- Linking uses the active selected object as parent. Linking and unlinking use
+  Blender’s keep-transform options.
+
+## Development 0.1.41
+
+- Raise the combined button and separator limit from 32 to 128.
+- Explain in Setup when a layout reaches the limit.
+
+## Development 0.1.42–0.1.43
+
+- Add a configurable viewport-focus shortcut and portable layout import/export.
+- Add native Box, UV Sphere, Inset Faces, and Bevel tools to the action picker.
+- Save button corner radius, hover highlight, and optional icon tint with the
+  toolbar layout.
+
+## Development 0.1.44
+
+- Add the approved outline SVGs, including the Render teapot, Render Settings
+  teapot with gear, and distinct Link and Unlink chains.
+
+## Development 0.1.45
+
+- Size labeled buttons to their text and icon.
+- Show measured and required toolbar content height in Setup.
+
+## Development 0.1.46
+
+- Extend the approved SVG outline style to the remaining toolbar icons.
+- Add Save, Join, Separate, Grid, Snap, Mirror, and mesh selection icons.
+
+## Development 0.1.47
+
+- Add Clean Sidebar as an alternative floating-window layout for
+  BlenderToolbar-owned windows. The sidebar has native scrolling and can be
+  widened by dragging its left edge.
+
+## Development 0.1.48
+
+- Pause Viewport Focus while a toolbar-owned floating window is open. Blender
+  can otherwise repurpose the popup when it changes to the focus workspace.

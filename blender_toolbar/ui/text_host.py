@@ -4,7 +4,7 @@ import blf
 import bpy
 from ..actions import floating
 import gpu
-from math import cos, sin, tau
+from math import ceil, cos, sin, tau
 from gpu_extras.batch import batch_for_shader
 
 from ..actions.mesh_actions import run_action
@@ -75,6 +75,7 @@ def _draw_header(self, context):
 class BLENDERTOOLBAR_OT_setup(bpy.types.Operator):
     bl_idname = "blender_toolbar.setup"
     bl_label = "BlenderToolbar Setup"
+    toolbar_height: bpy.props.IntProperty(default=0, options={'HIDDEN', 'SKIP_SAVE'})
 
     @classmethod
     def poll(cls, context):
@@ -86,6 +87,10 @@ class BLENDERTOOLBAR_OT_setup(bpy.types.Operator):
     def invoke(self, context, event):
         if event.type == 'RIGHTMOUSE' and event.value == 'PRESS':
             return {'FINISHED'}
+        if is_toolbar(context.space_data):
+            region = next((region for region in context.area.regions if region.type == 'WINDOW'), None)
+            if region is not None:
+                self.toolbar_height = region.height
         opening = floating.begin(self, context)
         if opening is not None:
             return opening
@@ -95,7 +100,13 @@ class BLENDERTOOLBAR_OT_setup(bpy.types.Operator):
         )
 
     def draw(self, context):
-        draw_setup(self.layout, get_preferences(context))
+        preferences = get_preferences(context)
+        if self.toolbar_height:
+            scale = context.preferences.system.ui_scale or 1.0
+            needed = ceil((preferences.button_height + 8) * scale)
+            self.layout.label(text=f"Toolbar content height when opened: {self.toolbar_height} px. "
+                                   f"Needed for this button size: {needed} px.")
+        draw_setup(self.layout, preferences)
 
     @floating.close_on_finish
     def execute(self, context):
@@ -126,7 +137,7 @@ def _button_bounds(context):
             if label:
                 blf.size(0, min((preferences.font_size if preferences else 11) * scale, height * 0.8))
                 icon_width = height * 0.78 + 3 * scale if icon != 'NONE' else 0
-                width = max(height, 28 * scale, min(100 * scale, blf.dimensions(0, label)[0] + icon_width + 8 * scale))
+                width = max(height, 28 * scale, ceil(blf.dimensions(0, label)[0] + icon_width + 8 * scale))
             else:
                 width = max(28 * scale, height)
         if left + width > context.region.width - 6 * scale:
@@ -199,12 +210,25 @@ class BLENDERTOOLBAR_OT_hover_button(bpy.types.Operator):
         return {"PASS_THROUGH"}
 
 
-def _draw_rectangle(shader, bounds, color):
+def _draw_rectangle(shader, bounds, color, radius=0):
     left, bottom, right, top = bounds
-    vertices = ((left, bottom), (right, bottom), (left, top), (right, top))
+    radius = min(radius, (right - left) / 2, (top - bottom) / 2)
+    if radius <= 0:
+        vertices = ((left, bottom), (right, bottom), (left, top), (right, top))
+        primitive = "TRI_STRIP"
+    else:
+        vertices = []
+        for quarter, (x, y) in enumerate((
+            (right - radius, top - radius), (left + radius, top - radius),
+            (left + radius, bottom + radius), (right - radius, bottom + radius),
+        )):
+            for step in range(7):
+                angle = (quarter + step / 6) * tau / 4
+                vertices.append((x + radius * cos(angle), y + radius * sin(angle)))
+        primitive = "TRI_FAN"
     shader.bind()
     shader.uniform_float("color", color)
-    batch_for_shader(shader, "TRI_STRIP", {"pos": vertices}).draw(shader)
+    batch_for_shader(shader, primitive, {"pos": vertices}).draw(shader)
 
 
 
@@ -249,8 +273,12 @@ def _draw_toolbar():
     _draw_rectangle(shader, (0, 0, context.region.width, context.region.height), _BACKGROUND)
     preferences = current_layout(context)
     button_color = tuple(preferences.button_color) if preferences else (0.29, 0.29, 0.29)
+    highlight = tuple(getattr(preferences, 'button_highlight_color', (0.432,) * 3))
+    custom_color = getattr(preferences, 'custom_icon_color', False)
+    icon_tint = (*preferences.icon_color, 1) if custom_color else None
     font = 0
     scale = context.preferences.system.ui_scale or 1.0
+    radius = getattr(preferences, 'button_radius', 0) * scale
     font_size = preferences.font_size if preferences else 11
     hovered = _hover.get(context.window.as_pointer())
     area = context.area.as_pointer()
@@ -267,24 +295,23 @@ def _draw_toolbar():
         is_hovered = hovered == (area, index)
         color = _BACKGROUND[:3]
         if icon != "SETUP":
-            color = tuple(channel * 0.8 + 0.2 for channel in button_color) if is_hovered else button_color
-            _draw_rectangle(shader, bounds, (*color, 1))
+            color = highlight if is_hovered else button_color
+            _draw_rectangle(shader, bounds, (*color, 1), radius)
         foreground = _foreground(color)
         left, bottom, right, top = bounds
         blf.size(font, min(font_size * scale, (top - bottom) * 0.8))
         icon_size = (top - bottom) * 0.78
         if not label:
-            _draw_icon(shader, icon, (left + right - icon_size) / 2, (bottom + top) / 2, icon_size, foreground)
+            _draw_icon(shader, icon, (left + right - icon_size) / 2, (bottom + top) / 2,
+                       icon_size, icon_tint or foreground)
             continue
         gap = 3 * scale if icon != 'NONE' else 0
-        available = right - left - 8 * scale - (icon_size + gap if icon != 'NONE' else 0)
-        while label and blf.dimensions(font, label)[0] > available:
-            label = label[:-2].rstrip() + '…' if len(label) > 2 else ''
         width, height = blf.dimensions(font, label)
         group_width = width + (icon_size + gap if icon != 'NONE' else 0)
         group_left = (left + right - group_width) / 2
         if icon != 'NONE':
-            _draw_icon(shader, icon, group_left, (bottom + top) / 2, icon_size, foreground)
+            _draw_icon(shader, icon, group_left, (bottom + top) / 2, icon_size,
+                       icon_tint or foreground)
             group_left += icon_size + gap
         blf.position(font, group_left, (bottom + top - height) / 2, 0)
         blf.color(font, *foreground)

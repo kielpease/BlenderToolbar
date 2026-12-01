@@ -1,13 +1,13 @@
 # BlenderToolbar
 
 A customizable horizontal Blender toolbar hosted in a Text Editor area.
-The approved stable beta is **0.1.38**, promoted on **2026-11-30**.
+The approved stable beta is **0.1.52**, promoted on **2026-12-01**.
 
 Targeted background and GUI checks ran on Windows in **Blender 5.2.4 LTS**, build `cd5dc428cce1`. This beta uses traditional add-on ZIPs.
 
 ## Install stable
 
-Download [BlenderToolbar-prototype-0.1.38.zip](stable/BlenderToolbar-prototype-0.1.38.zip).
+Download [BlenderToolbar-prototype-0.1.52.zip](stable/BlenderToolbar-prototype-0.1.52.zip).
 Install through Preferences > Add-ons > Install from Disk and enable BlenderToolbar.
 Save your work and restart Blender after upgrading. Existing toolbar layouts are
 preserved. See the [stable folder](stable/README.md) for checksums and rollback notes.
@@ -59,7 +59,7 @@ from raw Blender preferences and startup workspaces, which stay local.
 See [development setup](docs/DEVELOPMENT_SETUP.md) for restoration instructions.
 
 The toolbar reads `blender_toolbar/layout.json` in Blender's user configuration
-folder. Stable 0.1.38 writes schema 4; versions 1-3 migrate in memory with stable
+folder. Stable 0.1.52 writes schema 4; versions 1-3 migrate in memory with stable
 button identities. Invalid/future versions preserve the current layout. To roll
 back to 0.1.17 (schema 3), restore a compatible layout backup. Open Blender
 instances do not automatically refresh files saved by another instance.

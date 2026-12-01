@@ -1,10 +1,97 @@
 """Edit the prototype button list from a popup in the toolbar area."""
 
+from pathlib import Path
+import sys
+
 import bpy
+from bpy_extras.io_utils import ExportHelper, ImportHelper
 
 from ..icons import native as native_icons
 from ..actions.mesh_actions import ACTIONS, action_items
-from ..preferences.buttons import MAX_BUTTONS, append_button, get_preferences, initialize, layout_error
+from ..preferences.buttons import (
+    MAX_BUTTONS, append_button, export_layout, get_preferences, import_layout, initialize, layout_error,
+)
+
+
+class BLENDERTOOLBAR_OT_open_config_folder(bpy.types.Operator):
+    bl_idname = 'blender_toolbar.open_config_folder'
+    bl_label = 'Open Blender Config Folder'
+    bl_description = 'Open this Blender installation?s user configuration folder'
+
+    def execute(self, context):
+        try:
+            folder = bpy.utils.user_resource('CONFIG', create=True)
+            if not folder:
+                raise OSError('Blender could not locate its user configuration folder')
+            return bpy.ops.wm.path_open(filepath=folder)
+        except (OSError, RuntimeError) as error:
+            self.report({'ERROR'}, str(error))
+            return {'CANCELLED'}
+
+
+class BLENDERTOOLBAR_OT_choose_splash(bpy.types.Operator, ImportHelper):
+    bl_idname = 'blender_toolbar.choose_splash'
+    bl_label = 'Choose Startup Splash'
+    bl_description = 'Use a PNG as the Blender startup splash for this Windows account'
+    filename_ext = '.png'
+    filter_glob: bpy.props.StringProperty(default='*.png', options={'HIDDEN'})
+
+    def execute(self, context):
+        from ..actions import splash
+        try:
+            splash.set_image(Path(self.filepath))
+        except OSError as error:
+            self.report({'ERROR'}, str(error))
+            return {'CANCELLED'}
+        self.report({'INFO'}, 'Splash saved. Launch Blender from the Start menu to see it at startup')
+        return {'FINISHED'}
+
+
+class BLENDERTOOLBAR_OT_reset_splash(bpy.types.Operator):
+    bl_idname = 'blender_toolbar.reset_splash'
+    bl_label = 'Reset Startup Splash'
+    bl_description = 'Remove the custom startup image for this Windows account'
+
+    def execute(self, context):
+        from ..actions import splash
+        try:
+            splash.set_image(None)
+        except OSError as error:
+            self.report({'ERROR'}, str(error))
+            return {'CANCELLED'}
+        self.report({'INFO'}, 'Custom splash cleared for future Blender launches')
+        return {'FINISHED'}
+
+
+class BLENDERTOOLBAR_OT_load_layout(bpy.types.Operator, ImportHelper):
+    bl_idname = 'blender_toolbar.load_layout'
+    bl_label = 'Load Toolbar Layout'
+    filename_ext = '.json'
+    filter_glob: bpy.props.StringProperty(default='*.json', options={'HIDDEN'})
+
+    def execute(self, context):
+        try:
+            import_layout(get_preferences(context), Path(self.filepath))
+        except (OSError, ValueError) as error:
+            self.report({'ERROR'}, str(error))
+            return {'CANCELLED'}
+        self.report({'INFO'}, 'Layout loaded. Click Save Toolbar to make it the startup default')
+        return {'FINISHED'}
+
+
+class BLENDERTOOLBAR_OT_export_layout(bpy.types.Operator, ExportHelper):
+    bl_idname = 'blender_toolbar.export_layout'
+    bl_label = 'Export Toolbar Layout'
+    filename_ext = '.json'
+    filter_glob: bpy.props.StringProperty(default='*.json', options={'HIDDEN'})
+
+    def execute(self, context):
+        try:
+            export_layout(get_preferences(context), Path(self.filepath))
+        except (OSError, ValueError) as error:
+            self.report({'ERROR'}, str(error))
+            return {'CANCELLED'}
+        return {'FINISHED'}
 
 
 class BLENDERTOOLBAR_OT_edit_buttons(bpy.types.Operator):
@@ -102,6 +189,25 @@ def _setup_columns(layout):
 def draw_setup(layout, preferences):
     """Draw the live settings."""
     from .workspace import status
+    layout.prop(preferences, 'popup_host')
+    if preferences.popup_host == 'SIDEBAR':
+        layout.label(text='Applies next time a toolbar window opens. Drag the sidebar divider to widen it.')
+    shortcuts = layout.row(align=True)
+    shortcuts.prop(preferences, 'viewport_focus_spacebar')
+    key = shortcuts.row()
+    key.enabled = preferences.viewport_focus_spacebar
+    key.prop(preferences, 'viewport_focus_key')
+    files = layout.row(align=True)
+    files.operator_context = 'INVOKE_DEFAULT'
+    files.operator('blender_toolbar.load_layout', text='Load Layout', icon='FILE_FOLDER')
+    files.operator('blender_toolbar.export_layout', text='Export Layout', icon='EXPORT')
+    layout.operator('blender_toolbar.open_config_folder', icon='FILE_FOLDER')
+    if sys.platform == 'win32':
+        splash = layout.row(align=True)
+        splash.operator_context = 'INVOKE_DEFAULT'
+        splash.operator('blender_toolbar.choose_splash', icon='IMAGE_DATA')
+        splash.operator('blender_toolbar.reset_splash', icon='LOOP_BACK')
+    layout.separator()
     selected = next((i for i, button in enumerate(preferences.buttons)
                      if button.button_id == preferences.reorder_button_id), -1)
     for column, heading in zip(_setup_columns(layout), ("Label / Group", "Action", "Icon", "Popup", "Select / Remove")):
@@ -155,6 +261,8 @@ def draw_setup(layout, preferences):
     row.enabled = len(preferences.buttons) < MAX_BUTTONS
     row.operator("blender_toolbar.edit_buttons", text="Add Button", icon="ADD").operation = "ADD"
     row.operator("blender_toolbar.edit_buttons", text="Add Separator", icon="REMOVE").operation = "SEPARATOR"
+    if len(preferences.buttons) >= MAX_BUTTONS:
+        layout.label(text=f"Layout limit reached ({MAX_BUTTONS} buttons and separators)", icon="INFO")
     row = layout.row(align=False)
     row.operator_context = 'INVOKE_DEFAULT'
     row.operator('blender_toolbar.custom_command', text='Add Custom Action', icon='CONSOLE')
@@ -169,6 +277,13 @@ def draw_setup(layout, preferences):
     layout.separator(factor=0.7)
     colors = layout.row()
     colors.prop(preferences, "button_color")
+    colors.prop(preferences, 'button_highlight_color')
+    icons = layout.row()
+    icons.prop(preferences, 'custom_icon_color')
+    tint = icons.row()
+    tint.enabled = preferences.custom_icon_color
+    tint.prop(preferences, 'icon_color')
     sizes = layout.row()
     sizes.prop(preferences, "button_height")
     sizes.prop(preferences, "font_size")
+    sizes.prop(preferences, 'button_radius')

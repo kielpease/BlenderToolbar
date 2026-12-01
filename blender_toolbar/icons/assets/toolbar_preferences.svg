@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 -2 44 44">
+  <g fill="none" stroke="#ffffff" stroke-width="2.05" stroke-linecap="round" stroke-linejoin="round">
+    <g>
+      <g transform="translate(22 20) scale(1.45)">
+        <g>
+          <path d="m-2-7 .6-2h2.8l.6 2 1.7.7 1.9-1 2 2-1 1.9L7-2l2 .6v2.8L7 2l-.7 1.7 1 1.9-2 2-1.9-1L2 7l-.6 2h-2.8L-2 7l-1.7-.7-1.9 1-2-2 1-1.9L-7 2l-2-.6v-2.8L-7-2l.7-1.7-1-1.9 2-2 1.9 1Z" />
+          <circle r="3" />
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

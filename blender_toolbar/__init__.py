@@ -3,7 +3,7 @@
 bl_info = {
     "name": "BlenderToolbar",
     "description": "Horizontal toolbar prototype for a Text Editor area",
-    "version": (0, 1, 39),
+    "version": (0, 1, 52),
     "blender": (5, 2, 0),
     "category": "Interface",
     "warning": "Development prototype",

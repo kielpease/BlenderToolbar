@@ -88,6 +88,9 @@ def begin(operator, context):
     window = None
     try:
         with invocation_context(context) as source:
+            from .viewport_focus import transition_pending
+            if transition_pending(source.window):
+                raise ValueError('Wait for Viewport Focus to finish before opening a toolbar window')
             origin = {'origin_window': source.window.as_pointer(), 'origin_screen': source.screen.as_pointer(),
                       'origin_area_type': source.area.type,
                       'origin_area': source.area.as_pointer(), 'origin_scene': source.scene.as_pointer()}
@@ -155,16 +158,22 @@ def show(operator, context, width=600, confirm_text=''):
         entry['title'] = MENUS[operator.menu_id]['label']
     elif hasattr(operator, 'action') and operator.action in ACTIONS:
         entry['title'] = ACTIONS[operator.action].label
+    from ..preferences.buttons import current_layout
     area = context.area
-    area.type = 'PROPERTIES'
-    space = area.spaces.active
-    space.context = 'OUTPUT'
-    space.show_properties_output = True
-    space.show_region_header = False
-    for prop in space.bl_rna.properties:
-        if (prop.identifier.startswith('show_properties_')
-                and prop.identifier != 'show_properties_output' and not prop.is_readonly):
-            setattr(space, prop.identifier, False)
+    entry['host'] = getattr(current_layout(context), 'popup_host', 'PROPERTIES')
+    if entry['host'] == 'SIDEBAR':
+        area.spaces.active.show_region_ui = True
+        area.spaces.active.show_line_highlight = False
+    else:
+        area.type = 'PROPERTIES'
+        space = area.spaces.active
+        space.context = 'OUTPUT'
+        space.show_properties_output = True
+        space.show_region_header = False
+        for prop in space.bl_rna.properties:
+            if (prop.identifier.startswith('show_properties_')
+                    and prop.identifier != 'show_properties_output' and not prop.is_readonly):
+                setattr(space, prop.identifier, False)
     area.tag_redraw()
     context.window_manager.modal_handler_add(operator)
     return {'RUNNING_MODAL'}

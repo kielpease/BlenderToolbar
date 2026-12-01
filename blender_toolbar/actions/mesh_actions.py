@@ -54,7 +54,7 @@ ACTIONS = {
     "MATERIALS": Action(12, "Materials", "Browse scene materials and their node graphs", "blender_toolbar.scene_materials",
                         "MATERIAL", execution='INVOKE_DEFAULT', native_icon="MATERIAL", panel=True, context='WINDOW'),
     "RENDER_SETTINGS": Action(13, "Render Settings", "Relevant Cycles and EEVEE scene controls", "blender_toolbar.render_controls",
-                              "RENDER", execution='INVOKE_DEFAULT', native_icon="RENDER_STILL", panel=True, context='WINDOW'),
+                              "RENDER_SETTINGS", execution='INVOKE_DEFAULT', native_icon="RENDER_STILL", panel=True, context='WINDOW'),
     "VIEWPORT": Action(14, "3D Viewport Window", "Open an interactive floating 3D Viewport", "",
                        "VIEWPORT", properties_context="VIEW_3D", native_icon="VIEW3D", context='WINDOW'),
     "UNDO": Action(15, "Undo", "Undo the last Blender operation", "ed.undo", "UNDO", native_icon="LOOP_BACK"),
@@ -66,13 +66,13 @@ ACTIONS = {
     "UNLOCK_TRANSLATION": Action(19, "Unlock All Transforms", "Unlock all location, rotation and scale axes for selected editable objects",
                                  "blender_toolbar.set_location_lock", "UNLOCK", "OBJECT", properties={"locked": False}, native_icon="UNLOCKED", undo_step=True),
     'RENDER_CONTROLS': Action(20, 'Render Controls', 'Cycles and EEVEE settings for the current scene',
-                              'blender_toolbar.render_controls', 'RENDER', execution='INVOKE_DEFAULT', panel=True, context='WINDOW'),
+                              'blender_toolbar.render_controls', 'RENDER_SETTINGS', execution='INVOKE_DEFAULT', panel=True, context='WINDOW'),
     'SCENE_MATERIALS': Action(21, 'Scene Materials', 'Browse scene materials and open their node graphs',
                              'blender_toolbar.scene_materials', 'MATERIAL', execution='INVOKE_DEFAULT', panel=True, context='WINDOW'),
     'MATERIAL_PROPERTIES': Action(22, 'Full Material Properties', 'Open all material settings in a floating Properties editor',
                                   '', 'MATERIAL', properties_context='MATERIAL', context='WINDOW'),
     'FULL_RENDER_PROPERTIES': Action(23, 'Full Render Properties', 'Open all render settings in a floating Properties editor',
-                                    '', 'RENDER', properties_context='RENDER', context='WINDOW'),
+                                    '', 'RENDER_SETTINGS', properties_context='RENDER', context='WINDOW'),
     'ADD_CAMERA': Action(24, 'Add Camera', 'Add a camera at the 3D cursor', 'object.camera_add',
                          'CAMERA_DATA', 'OBJECT', native_icon='CAMERA_DATA', undo_step=True, context='CURRENT_EDITOR'),
     'ADD_AREA_LIGHT': Action(25, 'Add Area Light', 'Add a rectangular Area Light at the 3D cursor',
@@ -80,15 +80,33 @@ ACTIONS = {
     'ADD_RECTANGLE_CURVE': Action(26, 'Add Rectangle Curve', 'Add a closed 2D rectangle curve at the 3D cursor',
                                   'blender_toolbar.add_rectangle_curve', 'RECTANGLE', 'OBJECT', native_icon='CURVE_DATA', undo_step=True, context='CURRENT_EDITOR'),
     'ADD_BOOLEAN_MODIFIER': Action(27, 'Add Boolean Modifier', 'Add a Boolean modifier to the active selected mesh',
-                                   'object.modifier_add', 'CUBE', 'OBJECT', properties={'type': 'BOOLEAN'},
+                                   'object.modifier_add', 'BOOLEAN', 'OBJECT', properties={'type': 'BOOLEAN'},
                                    native_icon='MODIFIER', undo_step=True, context='CURRENT_EDITOR'),
     'JOIN_OBJECTS': Action(28, 'Join Selected Objects', 'Join selected compatible objects into the active object',
-                           'object.join', 'MESH', 'OBJECT', undo_step=True, context='CURRENT_EDITOR'),
+                           'object.join', 'JOIN', 'OBJECT', undo_step=True, context='CURRENT_EDITOR'),
     'SEPARATE_MESH_SELECTION': Action(29, 'Separate Mesh Selection', 'Move selected mesh geometry to a new object',
-                                      'mesh.separate', 'MESH', 'EDIT_MESH', properties={'type': 'SELECTED'},
+                                      'mesh.separate', 'SEPARATE', 'EDIT_MESH', properties={'type': 'SELECTED'},
                                       undo_step=True),
     'SEPARATE_CURVE_SELECTION': Action(30, 'Separate Curve Selection', 'Move selected curve segments to a new object',
-                                       'curve.separate', 'RECTANGLE', 'EDIT_CURVE', undo_step=True),
+                                       'curve.separate', 'SEPARATE', 'EDIT_CURVE', undo_step=True),
+    'OPEN_PREFERENCES': Action(31, 'Open Blender Preferences', 'Open the native Blender Preferences window',
+                               'screen.userpref_show', 'PREFERENCES', execution='INVOKE_DEFAULT',
+                               native_icon='PREFERENCES', context='WINDOW', panel=True),
+    'LINK_PARENT': Action(32, 'Link Objects (Set Parent)', 'Parent the other selected objects to the active object',
+                          'object.parent_set', 'LINK', 'OBJECT', properties={'type': 'OBJECT', 'keep_transform': True},
+                          native_icon='LINKED', undo_step=True, context='CURRENT_EDITOR'),
+    'UNLINK_PARENT': Action(33, 'Unlink Objects (Clear Parent)', 'Clear selected objects’ parents and keep world transforms',
+                            'object.parent_clear', 'UNLINK', 'OBJECT', properties={'type': 'CLEAR_KEEP_TRANSFORM'},
+                            native_icon='UNLINKED', undo_step=True, context='CURRENT_EDITOR'),
+    'ADD_BOX_TOOL': Action(34, 'Add Box Tool', 'Drag a base, then set its height in the viewport',
+                           'wm.tool_set_by_id', 'CUBE', properties={**_TOOLS, 'name': 'builtin.primitive_cube_add'}),
+    'ADD_SPHERE_TOOL': Action(35, 'Add UV Sphere Tool', 'Place and size a UV sphere in the viewport',
+                              'wm.tool_set_by_id', 'SPHERE', properties={**_TOOLS, 'name': 'builtin.primitive_uv_sphere_add'},
+                              native_icon='MESH_UVSPHERE'),
+    'INSET_TOOL': Action(36, 'Inset Faces Tool', 'Activate the Inset Faces gizmo',
+                         'wm.tool_set_by_id', 'INSET', 'EDIT_MESH', properties={**_TOOLS, 'name': 'builtin.inset_faces'}),
+    'BEVEL_TOOL': Action(37, 'Bevel Tool', 'Activate the Bevel gizmo',
+                         'wm.tool_set_by_id', 'BEVEL', 'EDIT_MESH', properties={**_TOOLS, 'name': 'builtin.bevel'}),
 }
 ACTION_ITEMS = tuple(
     (identifier, action.label, action.description, action.number)
@@ -201,6 +219,19 @@ def action_error(context, entry: Action) -> str | None:
         active = context.active_object
         if active is None or active not in context.selected_editable_objects:
             return 'Select an editable active object to convert to mesh'
+    if entry is BASE_ACTIONS['LINK_PARENT']:
+        active = context.active_object
+        selected = context.selected_editable_objects
+        if active is None or active not in selected or len(selected) < 2:
+            return 'Select the children first, then select the intended parent last'
+        ancestor = active.parent
+        while ancestor is not None:
+            if ancestor in selected:
+                return 'The active parent is already a descendant of a selected object'
+            ancestor = ancestor.parent
+    if entry is BASE_ACTIONS['UNLINK_PARENT'] and not any(
+            obj.parent is not None for obj in context.selected_editable_objects):
+        return 'Select one or more child objects that have a parent'
     if entry.operator == 'object.modifier_add' and entry.properties.get('type') == 'BOOLEAN':
         active = context.active_object
         if active is None or active.type != 'MESH' or active not in context.selected_editable_objects:

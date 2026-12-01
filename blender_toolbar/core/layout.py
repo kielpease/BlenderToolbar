@@ -5,8 +5,9 @@ from math import isfinite
 import re
 
 SCHEMA_VERSION = 4
-MAX_BUTTONS = 32
+MAX_BUTTONS = 128
 BUTTON_FIELDS = ("button_id", "label", "action", "icon", "popup", "kind")
+FOCUS_KEYS = ('SPACE', 'TAB', 'ACCENT_GRAVE', *(f'F{i}' for i in range(1, 13)), *'ABCDEFGHIJKLMNOPQRSTUVWXYZ')
 
 
 def validate_layout(data: object, action_ids: set[str], icon_ids: set[str]) -> dict:
@@ -14,6 +15,12 @@ def validate_layout(data: object, action_ids: set[str], icon_ids: set[str]) -> d
     if not isinstance(data, dict) or type(data.get('version')) is not int or data['version'] not in (1, 2, 3, 4):
         raise ValueError('Unsupported toolbar layout version')
     candidate = deepcopy(data)
+    if 'popup_host' in candidate and candidate['popup_host'] not in ('PROPERTIES', 'SIDEBAR'):
+        raise ValueError('Invalid floating window layout')
+    if 'viewport_focus_spacebar' in candidate and type(candidate['viewport_focus_spacebar']) is not bool:
+        raise ValueError('Invalid viewport focus shortcut toggle')
+    if 'viewport_focus_key' in candidate and candidate['viewport_focus_key'] not in FOCUS_KEYS:
+        raise ValueError('Invalid viewport focus key')
     if candidate['version'] < 4:
         candidate['commands'], candidate['menus'] = [], []
     custom_ids = validate_extensions(candidate.get('commands'), candidate.get('menus'), action_ids, icon_ids)
@@ -21,10 +28,18 @@ def validate_layout(data: object, action_ids: set[str], icon_ids: set[str]) -> d
     for key, minimum, maximum in (("button_height", 16, 64), ("font_size", 8, 24)):
         if type(candidate.get(key)) is not int or not minimum <= candidate[key] <= maximum:
             raise ValueError(f'Invalid {key}')
-    color = candidate.get('button_color')
-    if not isinstance(color, list) or len(color) != 3 or not all(
-            type(channel) in (int, float) and 0 <= channel <= 1 for channel in color):
-        raise ValueError('Invalid button color')
+    for key in ('button_color', 'button_highlight_color', 'icon_color'):
+        if key != 'button_color' and key not in candidate:
+            continue
+        color = candidate.get(key)
+        if not isinstance(color, list) or len(color) != 3 or not all(
+                type(channel) in (int, float) and 0 <= channel <= 1 for channel in color):
+            raise ValueError(f'Invalid {key}')
+    if 'custom_icon_color' in candidate and type(candidate['custom_icon_color']) is not bool:
+        raise ValueError('Invalid custom icon color toggle')
+    if 'button_radius' in candidate and (
+            type(candidate['button_radius']) is not int or not 0 <= candidate['button_radius'] <= 24):
+        raise ValueError('Invalid button corner radius')
     buttons = candidate.get('buttons')
     if not isinstance(buttons, list) or len(buttons) > MAX_BUTTONS:
         raise ValueError('Invalid button list')

@@ -31,6 +31,13 @@ def status():
     return _status
 
 
+def transition_pending(window):
+    """Return whether a focus change is queued or is rearranging the screen."""
+    key = window.as_pointer()
+    job = _sessions.get(key)
+    return key in _requests or bool(job and job['phase'] != 'READY')
+
+
 def _rect(area):
     return ViewRect(area.as_pointer(), area.x, area.y, area.width, area.height)
 
@@ -155,7 +162,7 @@ def toggle(context):
     if previous is not None:
         created = _workspace(previous['created'])
         if created is not None:
-            raise ValueError(f'Return to {created.name} and press Space to close the previous focused view')
+            raise ValueError(f'Return to {created.name} and use the focus shortcut to restore it')
         _sessions.pop(window.as_pointer(), None)
     if context.area.type != 'VIEW_3D':
         raise ValueError('Place the mouse over the 3D Viewport to expand')
@@ -242,7 +249,7 @@ def _advance():
         try:
             _advance_one(context, window, job)
             if job['phase'] == 'READY':
-                _status = 'Viewport expanded; press Space to restore the original layout'
+                _status = 'Viewport expanded; use the focus shortcut to restore the original layout'
             else:
                 pending = True
         except _ERRORS as error:
@@ -308,12 +315,13 @@ def update_shortcut(preferences, _context):
     """Activate only this add-on's shortcut; preserve native/user keymap entries."""
     if _shortcut is not None:
         _shortcut.active = preferences.viewport_focus_spacebar
+        _shortcut.type = preferences.viewport_focus_key
 
 
 def register_shortcut(resources):
     """Use Screen Editing so an existing global Space maximize binding is superseded."""
     global _shortcut
-    from ..preferences.buttons import get_preferences
+    from ..preferences.buttons import current_layout, get_preferences
     config = bpy.context.window_manager.keyconfigs.addon
     if config is None:
         return
@@ -321,7 +329,9 @@ def register_shortcut(resources):
     _shortcut = keymap.keymap_items.new(BLENDERTOOLBAR_OT_viewport_focus.bl_idname,
                                        'SPACE', 'PRESS', head=True)
     prefs = get_preferences(bpy.context)
-    _shortcut.active = prefs.viewport_focus_spacebar if prefs else True
+    saved = current_layout(bpy.context)
+    _shortcut.active = getattr(saved, 'viewport_focus_spacebar', getattr(prefs, 'viewport_focus_spacebar', True))
+    _shortcut.type = getattr(saved, 'viewport_focus_key', getattr(prefs, 'viewport_focus_key', 'SPACE'))
     resources.callback(_remove_shortcut, keymap, _shortcut)
 
 

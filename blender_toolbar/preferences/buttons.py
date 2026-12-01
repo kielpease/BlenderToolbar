@@ -10,7 +10,7 @@ import bpy
 from ..actions.mesh_actions import ACTIONS, action_items
 from ..storage.layout import read_layout, write_layout
 from ..icons import native as native_icons
-from ..core.layout import BUTTON_FIELDS, MAX_BUTTONS, SCHEMA_VERSION, validate_layout
+from ..core.layout import BUTTON_FIELDS, FOCUS_KEYS, MAX_BUTTONS, SCHEMA_VERSION, validate_layout
 from ..actions.mesh_actions import BASE_ACTIONS, configure_custom
 from ..actions.viewport_focus import update_shortcut
 
@@ -24,18 +24,18 @@ ICON_ITEMS = (
     ("SPLINE", "Spline", "Show the curve drawing icon", 4),
     ("MESH", "Mesh", "Show a mesh icon", 5),
     ("MATERIAL", "Material", "Show a material icon", 6),
-    ("RENDER", "Render", "Show a render camera icon", 7),
+    ("RENDER", "Render", "Teapot", 7),
     ("UNDO", "Undo", "Undo arrow", 8),
     ("REDO", "Redo", "Redo arrow", 9),
     ("MOVE", "Translate", "Move arrows", 10),
     ("ROTATE", "Rotate", "Rotation arrow", 11),
     ("SCALE", "Scale", "Scale arrow", 12),
-    ("RENAME", "Rename", "Rename pencil", 13),
+    ("RENAME", "Rename", "Name tag", 13),
     ("LOCK", "Lock", "Closed padlock", 14),
     ("UNLOCK", "Unlock", "Open padlock", 15),
-    ("SPHERE", "Sphere", "Blender sphere tool icon", 16),
-    ("CYLINDER", "Cylinder", "Blender cylinder tool icon", 17),
-    ("PLANE", "Plane", "Blender grid tool icon", 18),
+    ("SPHERE", "Sphere", "Sphere outline", 16),
+    ("CYLINDER", "Cylinder", "Cylinder outline", 17),
+    ("PLANE", "Plane", "Plane outline", 18),
     ("BEVEL", "Bevel", "Blender bevel tool icon", 19),
     ("INSET", "Inset", "Blender inset tool icon", 20),
     ("VIEWPORT", "Viewport", "Blender viewport icon", 21),
@@ -45,12 +45,12 @@ ICON_ITEMS = (
     ("EDITMODE_HLT", "Editmode Hlt", "Blender editmode hlt icon", 25),
     ("TRASH", "Trash", "Blender trash icon", 26),
     ("DUPLICATE", "Duplicate", "Blender duplicate icon", 27),
-    ("FILE_TICK", "File Tick", "Blender file tick icon", 28),
-    ("FILE_FOLDER", "File Folder", "Blender file folder icon", 29),
+    ("FILE_TICK", "Save Confirmed", "Save icon with a checkmark", 28),
+    ("FILE_FOLDER", "Folder", "Folder outline", 29),
     ("RENDER_ANIMATION", "Render Animation", "Blender render animation icon", 30),
     ("MODIFIER", "Modifier", "Blender modifier icon", 31),
     ("NODE_MATERIAL", "Node Material", "Blender node material icon", 32),
-    ("IMAGE_DATA", "Image Data", "Blender image data icon", 33),
+    ("IMAGE_DATA", "Image", "Picture outline", 33),
     ("TEXT", "Text", "Blender text icon", 34),
     ("OUTLINER_COLLECTION", "Outliner Collection", "Blender outliner collection icon", 35),
     ("CURSOR", "Cursor", "Blender cursor icon", 36),
@@ -61,8 +61,25 @@ ICON_ITEMS = (
     ("VIEWZOOM", "Viewzoom", "Blender viewzoom icon", 41),
     ("AREA_LIGHT", "Area Light", "Rectangular Area Light", 42),
     ("RECTANGLE", "Rectangle", "Rectangle curve", 43),
+    ("RENDER_SETTINGS", "Render Settings", "Teapot with a gear", 44),
+    ("PREFERENCES", "Preferences", "Gear", 45),
+    ("LINK", "Link", "Connected chain", 46),
+    ("UNLINK", "Unlink", "Slashed chain", 47),
+    ("BOOLEAN", "Boolean", "Overlapping shapes", 48),
+    ("SAVE", "Save", "Floppy disk", 49),
+    ("JOIN", "Join Objects", "Two objects joining", 50),
+    ("SEPARATE", "Separate", "One object splitting", 51),
+    ("GRID", "Grid", "Grid overlay", 52),
+    ("SNAP", "Snap", "Magnet", 53),
+    ("MIRROR", "Mirror", "Mirrored shapes", 54),
+    ("FACE_SELECT", "Face Select", "Highlighted face", 55),
+    ("EDGE_SELECT", "Edge Select", "Highlighted edge", 56),
+    ("VERTEX_SELECT", "Vertex Select", "Highlighted vertices", 57),
 )
-_SETTINGS = ("button_height", "font_size", "button_color")
+_SETTINGS = (
+    "button_height", "font_size", "button_color", "button_radius",
+    "button_highlight_color", "custom_icon_color", "icon_color", "popup_host",
+)
 _saved = None
 _restored = False
 _load_error = None
@@ -115,10 +132,26 @@ class BLENDERTOOLBAR_AP_preferences(bpy.types.AddonPreferences):
     initialized: bpy.props.BoolProperty()
     reorder_button_id: bpy.props.StringProperty(options={'SKIP_SAVE'})
     custom_data: bpy.props.StringProperty(default='{"commands":[],"menus":[]}', options={'HIDDEN'})
+    button_radius: bpy.props.IntProperty(name='Corner Radius', default=0, min=0, max=24, subtype='PIXEL')
+    button_highlight_color: bpy.props.FloatVectorProperty(
+        name='Button Highlight', subtype='COLOR_GAMMA', size=3,
+        min=0, max=1, default=(0.432, 0.432, 0.432))
+    custom_icon_color: bpy.props.BoolProperty(name='Use Custom Icon Color', default=False)
+    popup_host: bpy.props.EnumProperty(name='Floating Window Layout', items=(
+        ('PROPERTIES', 'Full Width', 'Use most of the window with native Properties panels below'),
+        ('SIDEBAR', 'Clean Sidebar', 'Use a scrollable sidebar with no Output panels; drag its divider to widen it'),
+    ), default='PROPERTIES')
+    icon_color: bpy.props.FloatVectorProperty(
+        name='Icon Color', subtype='COLOR_GAMMA', size=3,
+        min=0, max=1, default=(0.95, 0.95, 0.95))
     auto_setup_workspace: bpy.props.BoolProperty(name='Set Up Top Toolbar on Enable', default=True)
     viewport_focus_spacebar: bpy.props.BoolProperty(
-        name='Space: Expand Only 3D Viewports', default=True, update=update_shortcut,
-        description='Keep the toolbar, Outliner, Properties and Timeline visible; press Space again to restore')
+        name='Viewport Focus Shortcut', default=True, update=update_shortcut,
+        description='Toggle viewport focus while the pointer is over a 3D Viewport')
+    viewport_focus_key: bpy.props.EnumProperty(
+        name='Focus Key', default='SPACE', update=update_shortcut,
+        items=tuple((key, {'SPACE': 'Spacebar', 'TAB': 'Tab', 'ACCENT_GRAVE': 'Backtick'}.get(key, key), '')
+                    for key in FOCUS_KEYS))
     menu_draft_id: bpy.props.StringProperty()
     menu_draft_label: bpy.props.StringProperty(name='Menu Name', maxlen=64)
     menu_draft_items: bpy.props.CollectionProperty(type=BLENDERTOOLBAR_PG_menu_item)
@@ -134,6 +167,9 @@ class BLENDERTOOLBAR_AP_preferences(bpy.types.AddonPreferences):
     def draw(self, context):
         self.layout.prop(self, 'auto_setup_workspace')
         self.layout.prop(self, 'viewport_focus_spacebar')
+        row = self.layout.row()
+        row.enabled = self.viewport_focus_spacebar
+        row.prop(self, 'viewport_focus_key')
         self.layout.operator('blender_toolbar.setup_workspace')
         self.layout.label(text="Configure buttons in the toolbar's BlenderToolbar Setup dialog.")
         self.layout.label(text="Use Add Custom Action and New Menu in Setup to extend the toolbar.")
@@ -175,15 +211,7 @@ def initialize(preferences):
     """Materialize the default layout when the setup dialog is first opened."""
     global _restored
     if _saved is not None and not _restored:
-        preferences.custom_data = json.dumps({'commands': _saved.commands, 'menus': _saved.menus})
-        for key in _SETTINGS:
-            setattr(preferences, key, getattr(_saved, key))
-        preferences.buttons.clear()
-        for saved_button in _saved.buttons:
-            button = preferences.buttons.add()
-            for key, value in vars(saved_button).items():
-                setattr(button, key, value)
-        preferences.initialized = True
+        _apply_layout(preferences, _saved)
     _restored = True
     if not preferences.initialized:
         append_button(preferences)
@@ -192,6 +220,49 @@ def initialize(preferences):
 
 def _layout_path():
     return Path(bpy.utils.user_resource("CONFIG")) / "blender_toolbar" / "layout.json"
+
+
+_SHORTCUT_FIELDS = ('viewport_focus_spacebar', 'viewport_focus_key')
+
+
+def _snapshot_namespace(data):
+    return SimpleNamespace(
+        initialized=True,
+        buttons=[SimpleNamespace(**{key: button[key] for key in BUTTON_FIELDS})
+                 for button in data['buttons']],
+        commands=data['commands'], menus=data['menus'],
+        **{key: data[key] for key in (*_SETTINGS, *_SHORTCUT_FIELDS) if key in data},
+    )
+
+
+def _apply_layout(preferences, saved):
+    preferences.custom_data = json.dumps({'commands': saved.commands, 'menus': saved.menus})
+    for key in (*_SETTINGS, *_SHORTCUT_FIELDS):
+        if hasattr(saved, key):
+            setattr(preferences, key, getattr(saved, key))
+    preferences.buttons.clear()
+    for saved_button in saved.buttons:
+        button = preferences.buttons.add()
+        for key, value in vars(saved_button).items():
+            setattr(button, key, value)
+    preferences.initialized = True
+
+
+def import_layout(preferences, path):
+    """Load a validated layout into Setup. Save Toolbar makes it the startup default."""
+    data = read_layout(path, set(BASE_ACTIONS), {item[0] for item in ICON_ITEMS})
+    if data is None:
+        raise ValueError('Toolbar layout file not found')
+    initialize(preferences)
+    configure_custom(data['commands'], data['menus'])
+    _apply_layout(preferences, _snapshot_namespace(data))
+    preferences.reorder_button_id = ''
+
+
+def export_layout(preferences, path):
+    """Write a standalone copy of the current toolbar setup."""
+    initialize(preferences)
+    write_layout(path, layout_snapshot(preferences), set(BASE_ACTIONS), {item[0] for item in ICON_ITEMS})
 
 
 def current_layout(context):
@@ -209,12 +280,7 @@ def load_saved_layout():
         data = read_layout(_layout_path(), set(BASE_ACTIONS), {item[0] for item in ICON_ITEMS})
         if data is None:
             return
-        entries = [SimpleNamespace(**{key: button[key] for key in BUTTON_FIELDS})
-                   for button in data['buttons']]
-        _saved = SimpleNamespace(
-            initialized=True, buttons=entries, commands=data['commands'], menus=data['menus'],
-            **{key: data[key] for key in _SETTINGS}
-        )
+        _saved = _snapshot_namespace(data)
         configure_custom(data['commands'], data['menus'])
     except (OSError, KeyError, ValueError) as error:
         _load_error = str(error)
@@ -247,6 +313,12 @@ def layout_snapshot(preferences):
         "button_height": preferences.button_height,
         "font_size": preferences.font_size,
         "button_color": list(preferences.button_color),
+        "button_radius": preferences.button_radius,
+        "button_highlight_color": list(preferences.button_highlight_color),
+        "custom_icon_color": preferences.custom_icon_color,
+        "icon_color": list(preferences.icon_color),
+        "popup_host": preferences.popup_host,
+        **{key: getattr(preferences, key) for key in _SHORTCUT_FIELDS},
         "buttons": [
             {key: getattr(button, key) for key in BUTTON_FIELDS}
             for button in preferences.buttons

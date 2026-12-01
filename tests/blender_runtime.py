@@ -10,7 +10,7 @@ import addon_utils
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 module = addon_utils.enable('blender_toolbar', default_set=True)
-assert module.bl_info['version'] == (0, 1, 39)
+assert module.bl_info['version'] == (0, 1, 52)
 from blender_toolbar import registration
 from blender_toolbar.icons import native as native_icons
 from blender_toolbar.actions import viewports, viewport_focus, materials
@@ -50,7 +50,7 @@ for _ in range(3):
     addon_utils.enable('blender_toolbar', default_set=True)
     assert len([handler for handler in bpy.app.handlers.load_post if handler is viewports.clear_targets]) == 1
     assert not native_icons.errors(), native_icons.errors()
-    assert native_icons.resource_counts()[:2] == (10, 33)
+    assert native_icons.resource_counts()[:2] == (0, 57)
     if bpy.context.window_manager.keyconfigs.addon:
         assert len(owned_keymaps()) == 20
         focus = next(item for item in owned_keymaps() if item.idname == 'blender_toolbar.viewport_focus')
@@ -62,10 +62,10 @@ for _ in range(3):
         assert focus.active
 
 addon_utils.disable('blender_toolbar', default_set=True)
-with patch.object(native_icons, 'decode_tool_geometry', side_effect=ValueError('Unknown tool format')):
+with patch.object(native_icons, '_load_svg', side_effect=ValueError('Unreadable SVG')):
     addon_utils.enable('blender_toolbar', default_set=True)
-    assert len(native_icons.errors()) == 10
-    assert native_icons.resource_counts()[:2] == (0, 33)
+    assert len(native_icons.errors()) == len(native_icons.SOURCES)
+    assert native_icons.resource_counts()[:2] == (0, 0)
     addon_utils.disable('blender_toolbar', default_set=True)
 assert native_icons.resource_counts() == (0, 0, 0, 0)
 original = bpy.utils.register_class

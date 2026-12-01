@@ -13,6 +13,9 @@ from .ui import floating as floating_ui
 _resources = None
 _CLASSES = (*PREFERENCE_CLASSES, *floating_ui.CLASSES, *selection.CLASSES, *creation.CLASSES, *popups.CLASSES, *customization.CLASSES, *settings.CLASSES,
             setup.BLENDERTOOLBAR_OT_edit_buttons, setup.BLENDERTOOLBAR_OT_choose_action,
+            setup.BLENDERTOOLBAR_OT_load_layout, setup.BLENDERTOOLBAR_OT_export_layout,
+            setup.BLENDERTOOLBAR_OT_open_config_folder, setup.BLENDERTOOLBAR_OT_choose_splash,
+            setup.BLENDERTOOLBAR_OT_reset_splash,
             text_host.BLENDERTOOLBAR_OT_toggle_host, text_host.BLENDERTOOLBAR_OT_click_button,
             text_host.BLENDERTOOLBAR_OT_setup, text_host.BLENDERTOOLBAR_OT_hover_button,
             viewports.BLENDERTOOLBAR_OT_remember_viewport,

@@ -1,4 +1,4 @@
-"""Load Blender icon artwork once and own cached native previews and GPU resources."""
+"""Load bundled SVG icon artwork once and own cached native previews and GPU resources."""
 
 from array import array
 from pathlib import Path
@@ -8,58 +8,68 @@ import bpy.utils.previews
 import gpu
 from gpu_extras.batch import batch_for_shader
 
-from .tool_geometry import decode_tool_geometry, rasterize_tool_geometry
-
 # These are portable asset names, never user-controlled paths or preview IDs.
 SOURCES = {
-    'AREA_LIGHT': ('SVG', 'light_area'),
-    'RECTANGLE': ('SVG', 'mesh_plane'),
-    'CUBE': ('SVG', 'mesh_cube'),
-    'SPHERE': ('TOOL', 'ops.mesh.primitive_sphere_add_gizmo'),
-    'CYLINDER': ('TOOL', 'ops.mesh.primitive_cylinder_add_gizmo'),
-    'PLANE': ('TOOL', 'ops.mesh.primitive_grid_add_gizmo'),
-    'EXTRUDE': ('TOOL', 'ops.mesh.extrude_region_move'),
-    'BEVEL': ('TOOL', 'ops.mesh.bevel'),
-    'INSET': ('TOOL', 'ops.mesh.inset'),
-    'SPLINE': ('TOOL', 'ops.curve.pen'),
-    'MOVE': ('TOOL', 'ops.transform.translate'),
-    'ROTATE': ('TOOL', 'ops.transform.rotate'),
-    'SCALE': ('TOOL', 'ops.transform.resize'),
-    'UNDO': ('SVG', 'loop_back'),
-    'REDO': ('SVG', 'loop_forwards'),
-    'RENAME': ('SVG', 'greasepencil'),
-    'LOCK': ('SVG', 'locked'),
-    'UNLOCK': ('SVG', 'unlocked'),
-    'MATERIAL': ('SVG', 'material'),
-    'RENDER': ('SVG', 'render_still'),
-    'MESH': ('SVG', 'outliner_ob_mesh'),
-    'VIEWPORT': ('SVG', 'view3d'),
-    'SETUP': ('SVG', 'preferences'),
-    'LIGHT': ('SVG', 'light'),
-    'CAMERA_DATA': ('SVG', 'camera_data'),
-    'OBJECT_DATA': ('SVG', 'object_data'),
-    'EDITMODE_HLT': ('SVG', 'editmode_hlt'),
-    'TRASH': ('SVG', 'trash'),
-    'DUPLICATE': ('SVG', 'duplicate'),
-    'FILE_TICK': ('SVG', 'file_tick'),
-    'FILE_FOLDER': ('SVG', 'file_folder'),
-    'RENDER_ANIMATION': ('SVG', 'render_animation'),
-    'MODIFIER': ('SVG', 'modifier'),
-    'NODE_MATERIAL': ('SVG', 'node_material'),
-    'IMAGE_DATA': ('SVG', 'image_data'),
-    'TEXT': ('SVG', 'text'),
-    'OUTLINER_COLLECTION': ('SVG', 'outliner_collection'),
-    'CURSOR': ('SVG', 'cursor'),
-    'PIVOT_CURSOR': ('SVG', 'pivot_cursor'),
-    'PLAY': ('SVG', 'play'),
-    'PAUSE': ('SVG', 'pause'),
-    'ADD': ('SVG', 'add'),
-    'VIEWZOOM': ('SVG', 'viewzoom'),
+    'AREA_LIGHT': 'toolbar_area_light',
+    'RECTANGLE': 'toolbar_rectangle',
+    'CUBE': 'toolbar_cube',
+    'SPHERE': 'toolbar_sphere',
+    'CYLINDER': 'toolbar_cylinder',
+    'PLANE': 'toolbar_plane',
+    'EXTRUDE': 'toolbar_extrude',
+    'BEVEL': 'toolbar_bevel',
+    'INSET': 'toolbar_inset',
+    'SPLINE': 'toolbar_spline',
+    'MOVE': 'toolbar_move',
+    'ROTATE': 'toolbar_rotate',
+    'SCALE': 'toolbar_scale',
+    'UNDO': 'toolbar_undo',
+    'REDO': 'toolbar_redo',
+    'RENAME': 'toolbar_rename',
+    'LOCK': 'toolbar_lock',
+    'UNLOCK': 'toolbar_unlock',
+    'MATERIAL': 'toolbar_material',
+    'RENDER': 'toolbar_render',
+    'RENDER_SETTINGS': 'toolbar_render_settings',
+    'PREFERENCES': 'toolbar_preferences',
+    'LINK': 'toolbar_link',
+    'UNLINK': 'toolbar_unlink',
+    'BOOLEAN': 'toolbar_boolean',
+    'MESH': 'toolbar_mesh',
+    'VIEWPORT': 'toolbar_viewport',
+    'SETUP': 'preferences',
+    'LIGHT': 'toolbar_light',
+    'CAMERA_DATA': 'toolbar_camera_data',
+    'OBJECT_DATA': 'toolbar_object_data',
+    'EDITMODE_HLT': 'toolbar_editmode_hlt',
+    'TRASH': 'toolbar_trash',
+    'DUPLICATE': 'toolbar_duplicate',
+    'FILE_TICK': 'toolbar_file_tick',
+    'FILE_FOLDER': 'toolbar_file_folder',
+    'RENDER_ANIMATION': 'toolbar_render_animation',
+    'MODIFIER': 'toolbar_modifier',
+    'NODE_MATERIAL': 'toolbar_node_material',
+    'IMAGE_DATA': 'toolbar_image_data',
+    'TEXT': 'toolbar_text',
+    'OUTLINER_COLLECTION': 'toolbar_outliner_collection',
+    'CURSOR': 'toolbar_cursor',
+    'PIVOT_CURSOR': 'toolbar_pivot_cursor',
+    'PLAY': 'toolbar_play',
+    'PAUSE': 'toolbar_pause',
+    'ADD': 'toolbar_add',
+    'VIEWZOOM': 'toolbar_viewzoom',
+    'VERTEX_SELECT': 'toolbar_vertex_select',
+    'EDGE_SELECT': 'toolbar_edge_select',
+    'FACE_SELECT': 'toolbar_face_select',
+    'MIRROR': 'toolbar_mirror',
+    'SNAP': 'toolbar_snap',
+    'GRID': 'toolbar_grid',
+    'SEPARATE': 'toolbar_separate',
+    'JOIN': 'toolbar_join',
+    'SAVE': 'toolbar_save',
 }
-_geometry = {}
 _pixels = {}
 _preview_ids = {}
-_tool_pixels = {}
 _previews = None
 _batches = {}
 _textures = {}
@@ -69,42 +79,16 @@ _loaded = False
 
 
 def load() -> None:
-    """Preload only the fixed Blender/tool asset registry, with no GPU work at startup."""
+    """Preload the fixed SVG asset registry, with no GPU work at startup."""
     global _previews, _loaded
     if _loaded:
         return
     try:
         _previews = bpy.utils.previews.new()
         asset_directory = Path(__file__).parent / 'assets'
-        tool_directory = Path(bpy.utils.system_resource('DATAFILES', path='icons'))
-        for key, (kind, name) in SOURCES.items():
+        for key, name in SOURCES.items():
             try:
-                if kind == 'TOOL':
-                    path = tool_directory / f'{name}.dat'
-                    geometry = decode_tool_geometry(path.read_bytes())
-                    sizes = {size: rasterize_tool_geometry(geometry, size) for size in (32, 64)}
-                    preview = _previews.new(key)
-                    preview.icon_size = (32, 32)
-                    preview.icon_pixels_float = sizes[32]
-                    preview.image_size = (64, 64)
-                    preview.image_pixels_float = sizes[64]
-                    _preview_ids[key] = preview.icon_id
-                    _geometry[key] = geometry
-                    _tool_pixels[key] = sizes
-                else:
-                    preview = _previews.load(key, str(asset_directory / f'{name}.svg'), 'IMAGE')
-                    width, height = preview.image_size
-                    if width <= 0 or height <= 0 or width > 512 or height > 512:
-                        raise ValueError('Blender could not rasterize this SVG icon')
-                    rgba = array('f', preview.image_pixels_float)
-                    if len(rgba) != width * height * 4:
-                        raise ValueError('Unexpected SVG preview pixel count')
-                    # UI SVGs are monochrome: preserve their antialiased alpha,
-                    # and tint with the toolbar foreground for either theme.
-                    for index in range(0, len(rgba), 4):
-                        rgba[index:index + 3] = array('f', (1, 1, 1))
-                    _pixels[key] = (width, height, rgba)
-                    _preview_ids[key] = preview.icon_id
+                _load_svg(key, asset_directory / f'{name}.svg')
             except (OSError, RuntimeError, ValueError) as error:
                 _errors[key] = str(error)
         _loaded = True
@@ -114,17 +98,31 @@ def load() -> None:
         raise
 
 
+
+def _load_svg(key, path):
+    preview = _previews.load(key, str(path), 'IMAGE')
+    width, height = preview.image_size
+    if width <= 0 or height <= 0 or width > 512 or height > 512:
+        raise ValueError('Blender could not rasterize this SVG icon')
+    rgba = array('f', preview.image_pixels_float)
+    if len(rgba) != width * height * 4:
+        raise ValueError('Unexpected SVG preview pixel count')
+    # Preserve antialiased alpha and let the toolbar set the foreground color.
+    white = array('f', (1, 1, 1))
+    for index in range(0, len(rgba), 4):
+        rgba[index:index + 3] = white
+    _pixels[key] = (width, height, rgba)
+    _preview_ids[key] = preview.icon_id
+
 def unload() -> None:
     """Drop GPU caches and release only previews and icon IDs owned by this add-on."""
     global _previews, _loaded
     _textures.clear()
     _batches.clear()
     _shaders.clear()
-    _tool_pixels.clear()
     if _previews is not None:
         bpy.utils.previews.remove(_previews)
         _previews = None
-    _geometry.clear()
     _pixels.clear()
     _preview_ids.clear()
     _errors.clear()
@@ -143,40 +141,23 @@ def errors() -> dict[str, str]:
 
 def resource_counts() -> tuple[int, int, int, int]:
     """Report owned tool icons, SVG previews, GPU batches and GPU textures."""
-    return len(_geometry), len(_pixels), len(_batches), len(_textures)
+    return 0, len(_pixels), len(_batches), len(_textures)
 
 
 def draw(name: str, left: float, center_y: float, size: float, foreground: tuple) -> bool:
     """Draw cached Blender artwork; upload a bounded GPU cache on first use, never read disk."""
-    if name not in _geometry and name not in _pixels:
+    if name not in _pixels:
         return False
     previous_blend = gpu.state.blend_get()
     try:
         gpu.state.blend_set('ALPHA')
-        is_tool = name in _geometry
-        light = foreground[0] < 0.5
-        if is_tool:
-            side = 32 if size <= 36 else 64
-            width, height = side, side
-            rgba = _tool_pixels[name][side]
-            key = (name, light, side)
-            tint = (1, 1, 1, 1)
-        else:
-            width, height, rgba = _pixels[name]
-            key = name
-            tint = foreground
+        width, height, rgba = _pixels[name]
         shader = _shaders.get('image')
         if shader is None:
             shader = _shaders['image'] = gpu.shader.from_builtin('IMAGE_COLOR')
-        texture = _textures.get(key)
+        texture = _textures.get(name)
         if texture is None:
-            if is_tool and light:
-                rgba = array('f', rgba)
-                for index in range(0, len(rgba), 4):
-                    if rgba[index] == rgba[index + 1] == rgba[index + 2]:
-                        value = 1 - rgba[index]
-                        rgba[index:index + 3] = array('f', (value, value, value))
-            texture = _textures[key] = gpu.types.GPUTexture(
+            texture = _textures[name] = gpu.types.GPUTexture(
                 (width, height), format='RGBA16F',
                 data=gpu.types.Buffer('FLOAT', len(rgba), rgba))
             texture.filter_mode(True)
@@ -193,7 +174,7 @@ def draw(name: str, left: float, center_y: float, size: float, foreground: tuple
             gpu.matrix.scale((draw_width, draw_height, 1))
             shader.bind()
             shader.uniform_sampler('image', texture)
-            shader.uniform_float('color', tint)
+            shader.uniform_float('color', foreground)
             batch.draw(shader)
         return True
     except (RuntimeError, ValueError) as error:

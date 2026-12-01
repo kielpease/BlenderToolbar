@@ -13,7 +13,7 @@ def preferred_size(context, identifier, properties):
     preferences = get_preferences(context)
     initialize(preferences)
     width, height = {
-        'setup': (960, 385 + 25 * len(preferences.buttons)),
+        'setup': (960, min(600, 385 + 25 * len(preferences.buttons))),
         'render_controls': (480, 600),
         'scene_materials': (640, 354),
         'rename_selected': (360, 180),
@@ -68,22 +68,48 @@ class BLENDERTOOLBAR_PT_window(bpy.types.Panel):
         return context.area.type == 'PROPERTIES' and is_panel(context)
 
     def draw(self, context):
-        entry = floating._windows.get(context.window.as_pointer())
-        if not entry or 'owner' not in entry:
-            return
-        owner, layout = entry['owner'], self.layout
-        layout.label(text=owner.bl_label)
+        _draw_controls(self.layout, context)
+
+
+class BLENDERTOOLBAR_PT_sidebar_window(bpy.types.Panel):
+    bl_label = 'BlenderToolbar'
+    bl_space_type = 'TEXT_EDITOR'
+    bl_region_type = 'UI'
+    bl_category = 'Toolbar'
+    bl_options = {'HIDE_HEADER'}
+
+    @classmethod
+    def poll(cls, context):
+        entry = floating._windows.get(context.window.as_pointer()) if context.window else None
+        return entry is not None and entry.get('host') == 'SIDEBAR'
+
+    def draw(self, context):
+        _draw_controls(self.layout, context)
+
+
+def _draw_controls(layout, context):
+    entry = floating._windows.get(context.window.as_pointer())
+    if not entry or 'owner' not in entry:
+        return
+    owner = entry['owner']
+    layout.label(text=owner.bl_label)
+    layout.separator()
+    is_setup = entry['operator'] == 'blender_toolbar.setup'
+    if is_setup:
+        save = layout.row()
+        save.scale_y = 1.7
+        save.operator('blender_toolbar.apply_panel', text='Save Toolbar', icon='FILE_TICK')
         layout.separator()
-        is_setup = entry['operator'] == 'blender_toolbar.setup'
-        if is_setup:
-            save = layout.row()
-            save.scale_y = 1.7
-            save.operator('blender_toolbar.apply_panel', text='Save Toolbar', icon='FILE_TICK')
-            layout.separator()
-        type(owner).draw(_PanelDraw(owner, layout), context)
-        if entry['confirm_text'] and not is_setup:
+    type(owner).draw(_PanelDraw(owner, layout), context)
+    if entry['confirm_text'] and not is_setup:
+        if entry['operator'] == 'blender_toolbar.rename_selected':
+            layout.separator(factor=1.5)
+            rename = layout.row()
+            rename.scale_y = 1.8
+            rename.operator('blender_toolbar.apply_panel', text='Rename Objects', icon='FONT_DATA')
+        else:
             layout.separator()
             layout.operator('blender_toolbar.apply_panel', text=entry['confirm_text'])
 
 
-CLASSES = (BLENDERTOOLBAR_OT_apply_panel, BLENDERTOOLBAR_PT_window)
+CLASSES = (BLENDERTOOLBAR_OT_apply_panel, BLENDERTOOLBAR_PT_window, BLENDERTOOLBAR_PT_sidebar_window)
