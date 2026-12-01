@@ -10,10 +10,10 @@ import addon_utils
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 module = addon_utils.enable('blender_toolbar', default_set=True)
-assert module.bl_info['version'] == (0, 1, 38)
+assert module.bl_info['version'] == (0, 1, 39)
 from blender_toolbar import registration
 from blender_toolbar.icons import native as native_icons
-from blender_toolbar.actions import viewports, materials
+from blender_toolbar.actions import viewports, viewport_focus, materials
 from blender_toolbar.ui import settings
 from blender_toolbar.actions.mesh_actions import ACTIONS, resolve_operator, run_action, run_in_viewport
 from blender_toolbar.preferences.buttons import get_preferences, initialize
@@ -46,12 +46,20 @@ for _ in range(3):
     assert not bpy.app.timers.is_registered(materials._frame_graphs)
     assert settings.draw_material_header not in getattr(bpy.types.NODE_HT_header.draw, '_draw_funcs', ())
     assert viewports.clear_targets not in bpy.app.handlers.load_post
+    assert viewport_focus.on_load not in bpy.app.handlers.load_pre
     addon_utils.enable('blender_toolbar', default_set=True)
     assert len([handler for handler in bpy.app.handlers.load_post if handler is viewports.clear_targets]) == 1
     assert not native_icons.errors(), native_icons.errors()
     assert native_icons.resource_counts()[:2] == (10, 33)
     if bpy.context.window_manager.keyconfigs.addon:
-        assert len(owned_keymaps()) == 19
+        assert len(owned_keymaps()) == 20
+        focus = next(item for item in owned_keymaps() if item.idname == 'blender_toolbar.viewport_focus')
+        preferences = get_preferences(bpy.context)
+        assert focus.type == 'SPACE' and focus.active
+        preferences.viewport_focus_spacebar = False
+        assert not focus.active
+        preferences.viewport_focus_spacebar = True
+        assert focus.active
 
 addon_utils.disable('blender_toolbar', default_set=True)
 with patch.object(native_icons, 'decode_tool_geometry', side_effect=ValueError('Unknown tool format')):

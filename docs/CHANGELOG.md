@@ -237,3 +237,10 @@ exact 5.2.4 verification is open. See stable/manifest.json for the snapshot.
 - Keep native scrolling in the floating controls and remove the previous
   active-tool strip by hosting them in the Properties Output tab.
 - Publish the companion archives in their respective private repositories.
+
+## Development 0.1.39
+
+- Press Space over a 3D Viewport to expand a rectangular viewport group while
+  keeping the toolbar and other editors visible. Press Space again to restore
+  the original workspace layout.
+- The shortcut can be disabled in BlenderToolbar's add-on preferences.

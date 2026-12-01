@@ -4,7 +4,7 @@ from contextlib import ExitStack
 
 import bpy
 
-from .actions import selection, viewports, catalog, materials, floating as floating_windows, creation
+from .actions import selection, viewports, viewport_focus, catalog, materials, floating as floating_windows, creation
 from .icons import native as native_icons
 from .preferences.buttons import CLASSES as PREFERENCE_CLASSES, load_saved_layout
 from .ui import popups, setup, text_host, tooltips, customization, settings, workspace
@@ -16,6 +16,7 @@ _CLASSES = (*PREFERENCE_CLASSES, *floating_ui.CLASSES, *selection.CLASSES, *crea
             text_host.BLENDERTOOLBAR_OT_toggle_host, text_host.BLENDERTOOLBAR_OT_click_button,
             text_host.BLENDERTOOLBAR_OT_setup, text_host.BLENDERTOOLBAR_OT_hover_button,
             viewports.BLENDERTOOLBAR_OT_remember_viewport,
+            viewport_focus.BLENDERTOOLBAR_OT_viewport_focus,
             workspace.BLENDERTOOLBAR_OT_setup_workspace,
             tooltips.BLENDERTOOLBAR_OT_dismiss_help)
 
@@ -72,6 +73,10 @@ def register():
                 item = keymap.keymap_items.new(viewports.BLENDERTOOLBAR_OT_remember_viewport.bl_idname,
                                               event_type, value, any=True, head=True)
                 resources.callback(keymap.keymap_items.remove, item)
+        viewport_focus.register_shortcut(resources)
+        bpy.app.handlers.load_pre.append(viewport_focus.on_load)
+        resources.callback(bpy.app.handlers.load_pre.remove, viewport_focus.on_load)
+        resources.callback(viewport_focus.cleanup)
         bpy.app.handlers.load_post.append(viewports.clear_targets)
         resources.callback(bpy.app.handlers.load_post.remove, viewports.clear_targets)
         resources.callback(viewports.clear_targets)

@@ -12,6 +12,7 @@ from ..storage.layout import read_layout, write_layout
 from ..icons import native as native_icons
 from ..core.layout import BUTTON_FIELDS, MAX_BUTTONS, SCHEMA_VERSION, validate_layout
 from ..actions.mesh_actions import BASE_ACTIONS, configure_custom
+from ..actions.viewport_focus import update_shortcut
 
 
 _PACKAGE = __package__.rsplit(".", 1)[0]
@@ -115,6 +116,9 @@ class BLENDERTOOLBAR_AP_preferences(bpy.types.AddonPreferences):
     reorder_button_id: bpy.props.StringProperty(options={'SKIP_SAVE'})
     custom_data: bpy.props.StringProperty(default='{"commands":[],"menus":[]}', options={'HIDDEN'})
     auto_setup_workspace: bpy.props.BoolProperty(name='Set Up Top Toolbar on Enable', default=True)
+    viewport_focus_spacebar: bpy.props.BoolProperty(
+        name='Space: Expand Only 3D Viewports', default=True, update=update_shortcut,
+        description='Keep the toolbar, Outliner, Properties and Timeline visible; press Space again to restore')
     menu_draft_id: bpy.props.StringProperty()
     menu_draft_label: bpy.props.StringProperty(name='Menu Name', maxlen=64)
     menu_draft_items: bpy.props.CollectionProperty(type=BLENDERTOOLBAR_PG_menu_item)
@@ -129,6 +133,7 @@ class BLENDERTOOLBAR_AP_preferences(bpy.types.AddonPreferences):
 
     def draw(self, context):
         self.layout.prop(self, 'auto_setup_workspace')
+        self.layout.prop(self, 'viewport_focus_spacebar')
         self.layout.operator('blender_toolbar.setup_workspace')
         self.layout.label(text="Configure buttons in the toolbar's BlenderToolbar Setup dialog.")
         self.layout.label(text="Use Add Custom Action and New Menu in Setup to extend the toolbar.")
