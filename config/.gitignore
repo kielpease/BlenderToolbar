@@ -1,0 +1,8 @@
+# Track only the portable configuration and explicitly shared splash asset.
+*
+!.gitignore
+!README.md
+!SSI_Splash.png
+!blender_toolbar/
+blender_toolbar/*
+!blender_toolbar/layout.json

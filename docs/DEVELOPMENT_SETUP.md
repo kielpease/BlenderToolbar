@@ -380,3 +380,19 @@ Public integration build tooling reads authorized local private checkouts; it
 does not publish extraction copies. No raw preferences, startup blend files or
 new personal layouts are included. Actual tested Blender remains 5.2.5 LTS;
 exact 5.2.4 verification is open. See stable/manifest.json for the snapshot.
+
+## Shared home/laptop configuration ? 2026-12-02
+
+The user copied the home desktop config to the laptop and requested a tracked
+sync folder. config/ captures that supplied schema-4 layout (37 entries,
+36-pixel buttons) and the original 501x250 SSI_Splash PNG. Both files were copied
+byte-for-byte. Layout validation and an in-memory Import Layout/snapshot roundtrip
+passed in installed BlenderToolbar 0.1.52 on Blender 5.2.5 LTS. The existing
+profile JSON was unchanged by verification. No startup or full-preference file
+was saved by this check.
+
+The shared folder is explicitly allowlisted and excludes raw preferences,
+startup scenes and histories. The README documents source Export Layout, Git
+push/pull and destination Import Layout/Save Toolbar. The per-user Windows splash
+path still needs Choose Startup Splash on each destination computer. The old
+presets/development-layout.json snapshot is retained for historical reference.

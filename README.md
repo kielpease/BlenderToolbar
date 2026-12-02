@@ -54,6 +54,11 @@ optional operators are reported without removing their buttons.
 
 ## Layout portability
 
+The current home/laptop settings and SSI splash are in
+[config/](config/README.md). After pulling, import its layout in Toolbar Setup
+and click **Save Toolbar**. Choose the shared splash image once on each Windows
+account. Git does not automatically apply the files to a running Blender session.
+
 The approved [development preset](presets/development-layout.json) is separate
 from raw Blender preferences and startup workspaces, which stay local.
 See [development setup](docs/DEVELOPMENT_SETUP.md) for restoration instructions.

@@ -533,3 +533,12 @@ contains setup/download links only. scripts/build_tools.py builds authorized
 private checkouts without importing their Blender packages. The public stable
 folder contains toolbar ZIPs and a manifest referencing private tool releases;
 the private tool repos each contain their own approved stable ZIP/checksum.
+
+## Shared home/laptop config snapshot (2026-12-02)
+
+The user explicitly requested a repo folder for the copied home config and
+SSI_Splash logo. config/ contains only the canonical toolbar JSON and supplied
+PNG, plus instructions and an allowlist. Blender preferences, startup blend
+files, bookmarks, histories and machine-specific splash paths remain local.
+Existing Import/Export Layout and Choose Startup Splash actions apply the
+snapshot; there is no new settings service or automatic filesystem watcher.

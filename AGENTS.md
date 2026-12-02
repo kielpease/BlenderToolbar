@@ -70,5 +70,7 @@
   The user approved stable/BlenderToolbar-prototype-0.1.17.zip, the 0.1.31 stable
   promotion on 2026-11-30, and the portable presets/development-layout.json
   snapshot. Independent tool stable archives belong in their private repos.
+  The user also approved the shared config/blender_toolbar/layout.json and
+  config/SSI_Splash.png snapshot on 2026-12-02 for home/laptop synchronization.
   Raw Blender preferences and startup
   workspaces remain local and must not be committed.
