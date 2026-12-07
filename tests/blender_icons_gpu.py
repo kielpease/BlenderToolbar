@@ -120,7 +120,7 @@ def advance():
             addon_utils.disable('blender_toolbar', default_set=False)
             assert native.resource_counts() == (0, 0, 0, 0)
             addon_utils.enable('blender_toolbar', default_set=False)
-            assert native.resource_counts()[:2] == (0, 58)
+            assert native.resource_counts()[:2] == (0, 60)
             _phase = 1
             for window in bpy.context.window_manager.windows:
                 for area in window.screen.areas:

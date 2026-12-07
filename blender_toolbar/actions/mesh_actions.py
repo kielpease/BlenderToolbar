@@ -97,7 +97,7 @@ ACTIONS = {
     'LINK_PARENT': Action(32, 'Link Objects (Set Parent)', 'Parent the other selected objects to the active object',
                           'object.parent_set', 'LINK', 'OBJECT', properties={'type': 'OBJECT', 'keep_transform': True},
                           native_icon='LINKED', undo_step=True, context='CURRENT_EDITOR'),
-    'UNLINK_PARENT': Action(33, 'Unlink Objects (Clear Parent)', 'Clear selected objects’ parents and keep world transforms',
+    'UNLINK_PARENT': Action(33, 'Unlink Objects (Clear Parent)', 'Clear selected objectsÃ¢â‚¬â„¢ parents and keep world transforms',
                             'object.parent_clear', 'UNLINK', 'OBJECT', properties={'type': 'CLEAR_KEEP_TRANSFORM'},
                             native_icon='UNLINKED', undo_step=True, context='CURRENT_EDITOR'),
     'ADD_BOX_TOOL': Action(34, 'Add Box Tool', 'Drag a base, then set its height in the viewport',
@@ -143,14 +143,22 @@ ACTIONS = {
 for number, (shape, label, icon) in enumerate((
     ('CUBE', 'Box', 'CUBE'), ('UV_SPHERE', 'UV Sphere', 'SPHERE'),
     ('CYLINDER', 'Cylinder', 'CYLINDER'), ('PLANE', 'Plane', 'PLANE'),
-    ('RECTANGLE', 'Rectangle Curve', 'RECTANGLE'), ('CONE', 'Cone', 'CYLINDER'),
+    ('RECTANGLE', 'Rectangle Curve', 'RECTANGLE'), ('CONE', 'Cone', 'CONE'),
     ('ICO_SPHERE', 'Icosphere', 'SPHERE'), ('MESH_CIRCLE', 'Mesh Circle', 'SPHERE'),
-    ('CURVE_CIRCLE', 'Curve Circle', 'SPLINE'),
+    ('CURVE_CIRCLE', 'Curve Circle', 'SPLINE'), ('TUBE', 'Tube', 'TUBE'),
 ), start=48):
+    drag = shape in {'CUBE', 'UV_SPHERE', 'PLANE', 'CYLINDER', 'CONE', 'TUBE'}
     ACTIONS[f'ADD_PARAMETRIC_{shape}'] = Action(
         number, f'Add Parametric {label}', 'Create with editable Geometry Nodes modifier settings',
-        'blender_toolbar.add_parametric_primitive', icon, 'OBJECT',
-        properties={'shape': shape}, undo_step=True, context='CURRENT_EDITOR')
+        'blender_parametric_primitives.draw' if drag else 'blender_parametric_primitives.add',
+        icon, 'OBJECT', 'INVOKE_DEFAULT' if drag else 'EXEC_DEFAULT',
+        properties={'shape': shape}, provider='parametric_primitives',
+        undo_step=not drag, context='VIEW_3D' if drag else 'CURRENT_EDITOR')
+ACTIONS['ORIGIN_CENTER_OF_MASS'] = Action(
+    58, 'Origin to Center of Mass', 'Move the origin to the surface center of mass and keep the geometry in place',
+    'object.origin_set', 'PIVOT_CURSOR', 'OBJECT', properties={'type': 'ORIGIN_CENTER_OF_MASS'},
+    native_icon='PIVOT_CURSOR', undo_step=True, context='CURRENT_EDITOR')
+
 _MESH_SELECTION_MODES = {'SELECT_VERTICES': (True, False, False),
                          'SELECT_EDGES': (False, True, False),
                          'SELECT_FACES': (False, False, True)}
@@ -237,7 +245,7 @@ def operator_properties_error(rna, properties):
 
 def resolve_operator(entry: Action):
     """Resolve and inspect an operator lazily without importing external add-ons."""
-    if entry.provider:
+    if entry.provider == "spline_maker":
         reason = unavailable_reason()
         if reason:
             return None, reason
@@ -249,6 +257,8 @@ def resolve_operator(entry: Action):
     try:
         rna = operator.get_rna_type()
     except (AttributeError, KeyError, RuntimeError):
+        if entry.provider == 'parametric_primitives':
+            return None, 'Install and enable Parametric Primitives to use this toolbar action'
         return None, f"{entry.label} is unavailable; its operator is not registered"
     error = operator_properties_error(rna, entry.properties)
     if error:
@@ -341,23 +351,36 @@ def execute_command(context, entry: Action, record_undo: bool):
     if (record_undo and entry.undo_step and 'FINISHED' in result
             and context.preferences.edit.use_global_undo and bpy.ops.ed.undo_push.poll()):
         bpy.ops.ed.undo_push(message=entry.label)
-    if (entry.operator in {'object.modifier_add', 'blender_toolbar.add_parametric_primitive'}
-            and 'FINISHED' in result and not bpy.app.background):
-        obj = context.active_object
-        if obj is not None and obj.modifiers:
-            modifier = obj.modifiers[-1]
-            obj.modifiers.active = modifier
-            modifier.show_expanded = True
-            area = next((area for area in context.screen.areas if area.type == 'PROPERTIES'
-                         and area.spaces.active.pin_id in (None, obj)), None)
-            if area is None:
-                error = open_editor(context, 'MODIFIER')
+    if entry.operator == 'object.modifier_add' and 'FINISHED' in result:
+        show_active_modifier(context)
+    return result
+
+
+def show_active_modifier(context):
+    """Reveal the newly added modifier in local or floating Properties."""
+    obj = context.active_object
+    if bpy.app.background or obj is None or not obj.modifiers:
+        return
+    modifier = obj.modifiers[-1]
+    obj.modifiers.active = modifier
+    modifier.show_expanded = True
+    area = next((area for area in context.screen.areas if area.type == 'PROPERTIES'
+                 and area.spaces.active.pin_id in (None, obj)), None)
+    if area is not None:
+        area.spaces.active.context = 'MODIFIER'
+        area.tag_redraw()
+    else:
+        source = next((a for a in context.screen.areas
+                       if a.type == 'VIEW_3D' and any(r.type == 'WINDOW' for r in a.regions)), None)
+        if source is None:
+            source = context.area
+        if source is not None:
+            region = next((r for r in source.regions if r.type == 'WINDOW'), None)
+            if region is not None:
+                with context.temp_override(area=source, region=region):
+                    error = open_editor(context, 'MODIFIER')
                 if error:
                     print(f'BlenderToolbar: {error}')
-            else:
-                area.spaces.active.context = 'MODIFIER'
-                area.tag_redraw()
-    return result
 
 
 def run_action(context, window_x: int, action: str, popup: bool = False, record_undo: bool = False) -> str | None:
@@ -378,7 +401,7 @@ def run_action(context, window_x: int, action: str, popup: bool = False, record_
         area, region = max(areas, key=lambda pair: pair[0].width * pair[0].height)
         with context.temp_override(area=area, region=region):
             return dispatch_action(context, action, popup, record_undo)
-    target, error = resolve_viewport(context, startup_default=action in {'ADD_BOX_TOOL', 'ADD_PLANE', 'ADD_RECTANGLE_CURVE'})
+    target, error = resolve_viewport(context)
     if error:
         return error
     viewport, region = target

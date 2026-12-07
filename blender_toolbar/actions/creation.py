@@ -154,22 +154,27 @@ class BLENDERTOOLBAR_OT_drag_surface(bpy.types.Operator):
             return {'RUNNING_MODAL'}
         if event.value == 'RELEASE' and self.start is not None:
             valid = self.update_corner(context.region_data, event)
-            self.finish()
-            center, width, height = self.dimensions()
-            if not valid or min(width, height) < 1e-5:
+            center, width, length = self.dimensions()
+            if not valid or min(width, length) < 1e-5:
+                self.finish()
                 return {'CANCELLED'}
-            if self.shape == 'RECTANGLE':
-                _create_rectangle(context, width, height, center)
-            else:
-                mesh = bpy.data.meshes.new('Plane')
-                mesh.from_pydata([(x * width / 2, y * height / 2, 0) for x, y in _CORNERS],
-                                 [], [(0, 1, 2, 3)])
-                uv = mesh.uv_layers.new(name='UVMap')
-                for loop, (x, y) in zip(uv.uv, _CORNERS):
-                    loop.vector = ((x + 1) / 2, (y + 1) / 2)
-                _link_selected(context, 'Plane', mesh, center)
-            return {'FINISHED'}
+            return self.commit(context)
         return {'RUNNING_MODAL'}
+
+    def commit(self, context):
+        self.finish()
+        center, length, width = self.dimensions()
+        if self.shape == 'RECTANGLE':
+            _create_rectangle(context, length, width, center)
+        else:
+            mesh = bpy.data.meshes.new('Plane')
+            mesh.from_pydata([(x * length / 2, y * width / 2, 0) for x, y in _CORNERS],
+                             [], [(0, 1, 2, 3)])
+            uv = mesh.uv_layers.new(name='UVMap')
+            for loop, (x, y) in zip(uv.uv, _CORNERS):
+                loop.vector = ((x + 1) / 2, (y + 1) / 2)
+            _link_selected(context, 'Plane', mesh, center)
+        return {'FINISHED'}
 
     def mouse(self, event):
         return (event.mouse_x - self.region.x, event.mouse_y - self.region.y)
@@ -208,12 +213,13 @@ class BLENDERTOOLBAR_OT_drag_surface(bpy.types.Operator):
         if context.window != self.window or context.area != self.area or self.start is None:
             return
         center, width, height = self.dimensions()
-        coords = [center + Vector((x * width / 2, y * height / 2, 0))
-                  for x, y in (*_CORNERS, _CORNERS[0])]
+        outline = [center + Vector((x * width / 2, y * height / 2, 0))
+                   for x, y in (*_CORNERS, _CORNERS[0])]
         shader = gpu.shader.from_builtin('UNIFORM_COLOR')
         shader.bind()
         shader.uniform_float('color', (0.42, 1.0, 0.74, 1.0))
-        batch_for_shader(shader, 'LINE_STRIP', {'pos': coords}).draw(shader)
+        batch_for_shader(shader, 'LINE_STRIP', {'pos': outline}).draw(shader)
+
 
 
 CLASSES = (BLENDERTOOLBAR_OT_add_area_light, BLENDERTOOLBAR_OT_add_rectangle_curve,

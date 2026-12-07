@@ -12,16 +12,20 @@ def preferred_size(context, identifier, properties):
     from ..actions.mesh_actions import MENUS
     preferences = get_preferences(context)
     initialize(preferences)
+    parameter_count = 0
+    if identifier == 'blender_toolbar.custom_command' and properties.get('identifier'):
+        parameter_count = next((len(command['properties']) for command in extension_data(preferences)['commands']
+                                if command['id'] == properties['identifier']), 0)
     width, height = {
         'setup': (960, min(600, 385 + 25 * len(preferences.buttons))),
         'render_controls': (480, 600),
         'scene_materials': (640, 354),
         'rename_selected': (360, 265),
         'action_popup': (300, 180),
-        'custom_command': (640, 480),
-        'custom_menu_editor': (760, 240 + 25 * len(MENUS.get(properties.get('identifier'), {}).get('items', []))),
+        'custom_command': (640, min(560, 390 + 27 * max(2, parameter_count))),
+        'custom_menu_editor': (760, min(560, 270 + 25 * len(MENUS.get(properties.get('identifier'), {}).get('items', [])))),
         'custom_menu': (340, 90 + 25 * len(MENUS.get(properties.get('menu_id'), {}).get('items', []))),
-        'manage_custom': (600, 160 + 25 * sum(len(v) for v in extension_data(preferences).values())),
+        'manage_custom': (600, min(550, 230 + 25 * sum(len(v) for v in extension_data(preferences).values()))),
     }.get(identifier.split('.')[-1], (640, 480))
     scale = context.preferences.system.ui_scale or 1
     source = floating._windows.get(context.window.as_pointer(), {})
@@ -45,10 +49,17 @@ class BLENDERTOOLBAR_OT_apply_panel(bpy.types.Operator):
     bl_options = {'INTERNAL'}
 
     def execute(self, context):
-        entry = floating._windows.get(context.window.as_pointer())
-        if entry is None:
+        key = context.window.as_pointer()
+        entry = floating._windows.get(key)
+        if entry is None or key in floating._closing:
             return {'CANCELLED'}
-        owner = entry['owner']
+        owner = entry.get('owner')
+        if owner is None:
+            return {'CANCELLED'}
+        if entry['operator'] == 'blender_toolbar.custom_command':
+            # Use the edited operator itself. Copying its RNA into a second
+            # invocation can rerun the format switch and overwrite draft JSON.
+            return owner.execute(context)
         namespace, name = entry['operator'].split('.')
         kwargs = owner.as_keywords(ignore=tuple(p.identifier for p in owner.rna_type.properties
                                                 if p.type == 'COLLECTION' or p.identifier == 'rna_type'))
@@ -88,8 +99,9 @@ class BLENDERTOOLBAR_PT_sidebar_window(bpy.types.Panel):
 
 
 def _draw_controls(layout, context):
-    entry = floating._windows.get(context.window.as_pointer())
-    if not entry or 'owner' not in entry:
+    key = context.window.as_pointer()
+    entry = floating._windows.get(key)
+    if not entry or 'owner' not in entry or key in floating._closing:
         return
     owner = entry['owner']
     layout.label(text=owner.bl_label)

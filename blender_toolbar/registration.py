@@ -4,20 +4,21 @@ from contextlib import ExitStack
 
 import bpy
 
-from .actions import selection, viewports, viewport_focus, catalog, materials, floating as floating_windows, creation, primitives
+from .actions import selection, viewports, viewport_focus, catalog, materials, floating as floating_windows, creation
 from .icons import native as native_icons
 from .preferences.buttons import CLASSES as PREFERENCE_CLASSES, load_saved_layout
 from .ui import popups, setup, text_host, tooltips, customization, settings, workspace
 from .ui import floating as floating_ui
 
 _resources = None
-_CLASSES = (*PREFERENCE_CLASSES, *floating_ui.CLASSES, *selection.CLASSES, *creation.CLASSES, *primitives.CLASSES, *popups.CLASSES, *customization.CLASSES, *settings.CLASSES,
+_CLASSES = (*PREFERENCE_CLASSES, *floating_ui.CLASSES, *selection.CLASSES, *creation.CLASSES, *popups.CLASSES, *customization.CLASSES, *settings.CLASSES,
             setup.BLENDERTOOLBAR_OT_edit_buttons, setup.BLENDERTOOLBAR_OT_choose_action,
             setup.BLENDERTOOLBAR_OT_load_layout, setup.BLENDERTOOLBAR_OT_export_layout,
             setup.BLENDERTOOLBAR_OT_open_config_folder, setup.BLENDERTOOLBAR_OT_choose_splash,
             setup.BLENDERTOOLBAR_OT_reset_splash,
             text_host.BLENDERTOOLBAR_OT_toggle_host, text_host.BLENDERTOOLBAR_OT_click_button,
             text_host.BLENDERTOOLBAR_OT_setup, text_host.BLENDERTOOLBAR_OT_hover_button,
+            text_host.BLENDERTOOLBAR_OT_overflow_action,
             viewports.BLENDERTOOLBAR_OT_remember_viewport,
             viewport_focus.BLENDERTOOLBAR_OT_viewport_focus,
             workspace.BLENDERTOOLBAR_OT_setup_workspace,

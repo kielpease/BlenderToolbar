@@ -74,21 +74,26 @@ def scene_materials(scene, include_unused=False):
     return sorted(uses.items(), key=lambda pair: (pair[0].name.casefold(), pair[0].as_pointer()))
 
 
-def open_material_graph(context, material_id, viewport_id):
-    """Open the exact material tree pinned in a new Shader Editor window."""
+def open_material_graph(context, material_id, viewport_id, *, is_world=False):
+    """Open the exact shader tree pinned in a new Shader Editor window."""
     try:
         from_panel = floating.is_panel(context)
         with floating.invocation_context(context, viewport_id) as source:
             area_id = str(source.area.as_pointer()) if from_panel else viewport_id
-            return _open_material_graph(source, material_id, area_id)
+            return _open_material_graph(source, material_id, area_id, is_world=is_world)
     except ValueError as error:
         return str(error)
 
 
-def _open_material_graph(context, material_id, viewport_id):
-    material = next((mat for mat in bpy.data.materials if str(mat.as_pointer()) == material_id), None)
-    if material is None or material.node_tree is None:
-        return 'The material is unavailable or does not have a node graph'
+def _open_material_graph(context, material_id, viewport_id, *, is_world=False):
+    if is_world:
+        shader = context.scene.world
+        if shader is None or str(shader.as_pointer()) != material_id or shader.node_tree is None:
+            return 'The scene World changed or does not have a node graph. Reopen the browser.'
+    else:
+        shader = next((mat for mat in bpy.data.materials if str(mat.as_pointer()) == material_id), None)
+        if shader is None or shader.node_tree is None:
+            return 'The material is unavailable or does not have a node graph'
     viewport = next((a for a in context.screen.areas
                      if str(a.as_pointer()) == viewport_id), None)
     if viewport is None or bpy.app.background:
@@ -109,14 +114,14 @@ def _open_material_graph(context, material_id, viewport_id):
         area.ui_type = 'ShaderNodeTree'
         space = area.spaces.active
         space.tree_type = 'ShaderNodeTree'
-        space.shader_type = 'OBJECT'
+        space.shader_type = 'WORLD' if is_world else 'OBJECT'
         space.pin = True
-        space.node_tree = material.node_tree
+        space.node_tree = shader.node_tree
         space.show_region_ui = False
         space.show_region_toolbar = False
-    _fit_jobs[window.as_pointer()] = {'area': area.as_pointer(), 'tree': material.node_tree.as_pointer(), 'attempts': 0}
-    _graph_labels[window.as_pointer()] = {'area': area.as_pointer(), 'tree': material.node_tree.as_pointer(),
-                                         'name': material.name}
+    _fit_jobs[window.as_pointer()] = {'area': area.as_pointer(), 'tree': shader.node_tree.as_pointer(), 'attempts': 0}
+    _graph_labels[window.as_pointer()] = {'area': area.as_pointer(), 'tree': shader.node_tree.as_pointer(),
+                                         'name': f'World: {shader.name}' if is_world else shader.name}
     if not bpy.app.timers.is_registered(_frame_graphs):
         bpy.app.timers.register(_frame_graphs, first_interval=0.25)
     area.tag_redraw()

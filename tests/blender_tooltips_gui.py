@@ -53,7 +53,7 @@ def verify_clearance():
 
 def move(action):
     with bpy.context.temp_override(window=window,area=host,region=region):
-        bounds=next(b for a,_,_,_,b in text_host._button_bounds(bpy.context) if a==action)
+        bounds=next(b for a,_,_,_,b in text_host._toolbar_layout(bpy.context)[0] if a==action)
     x=int(region.x+(bounds[0]+bounds[2])/2)
     y=int(region.y+(bounds[1]+bounds[3])/2)
     window.event_simulate(type='MOUSEMOVE',value='NOTHING',x=x,y=y)

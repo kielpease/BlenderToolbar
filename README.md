@@ -1,13 +1,13 @@
 # BlenderToolbar
 
 A customizable horizontal Blender toolbar hosted in a Text Editor area.
-The first stable release is **1.0.0**, promoted on **2026-12-06**.
+The current stable release is **1.0.9**, promoted on **2026-12-07**.
 
 Verified on Windows in **Blender 5.2.5 LTS**, build `5f2fd03c4701`. Install the add-on from its ZIP.
 
 ## Install stable
 
-Download [BlenderToolbar-1.0.0.zip](stable/BlenderToolbar-1.0.0.zip).
+Download [BlenderToolbar-1.0.9.zip](stable/BlenderToolbar-1.0.9.zip).
 Install through Preferences > Add-ons > Install from Disk and enable BlenderToolbar.
 Save your work and restart Blender after upgrading. Existing toolbar layouts are
 preserved. See the [stable folder](stable/README.md) for checksums and rollback notes.
@@ -17,9 +17,12 @@ ZIPs. Install/enable them separately to get the latest tool windows:
 
 | Tool | Stable version | Private stable download |
 | --- | --- | --- |
-| Scene Materials | 0.1.5 | [BlenderMaterialBrowser](https://github.com/kielpease/BlenderMaterialBrowser/tree/main/stable) |
-| Render Settings | 0.1.11 | [BlenderRenderControls](https://github.com/kielpease/BlenderRenderControls/tree/main/stable) |
-| Object Renamer | 0.1.11 | [BlenderObjectRenamer](https://github.com/kielpease/BlenderObjectRenamer/tree/main/stable) |
+| Scene Materials | 0.1.6 | [BlenderMaterialBrowser](https://github.com/kielpease/BlenderMaterialBrowser/tree/main/stable) |
+| Render Settings | 0.1.14 | [BlenderRenderControls](https://github.com/kielpease/BlenderRenderControls/tree/main/stable) |
+| Object Renamer | 0.1.16 | [BlenderObjectRenamer](https://github.com/kielpease/BlenderObjectRenamer/tree/main/stable) |
+
+Parametric Primitives 0.1.5 is available in this workspace under stable/tools.
+The [splash folder](splash/) contains an optional startup image.
 
 Your existing Materials/Render/Rename buttons prefer enabled standalone tools.
 Without them, the toolbar retains its earlier compatibility panels. It never
@@ -50,10 +53,12 @@ rectangle curves, transforms, Undo/Redo, selection rename, transform locks,
 scene panels and a Spline Maker launcher. The action picker also includes native
 Open and Save, Local View isolation, mesh selection modes and modifier commands.
 Plane and Rectangle can be dragged along world X/Y. **Add Parametric** actions
-create mesh or curve geometry with editable Geometry Nodes controls.
-Click or navigate in the desired viewport before running view-dependent commands
-if you have multiple viewports. Add Box Tool, Add Plane and Add Rectangle Curve
-can start in the main non-camera viewport before your first viewport interaction.
+launch the optional standalone Parametric Primitives add-on, which creates mesh
+or curve geometry with editable Geometry Nodes controls.
+View-dependent commands use the last viewport you interacted with. After loading
+a file, they use the largest non-camera viewport until you choose another.
+For a parametric box, cylinder or cone, drag the footprint, move to adjust
+height and click to finish. Parametric planes and UV spheres finish on release.
 
 ## Layout portability
 
@@ -67,7 +72,7 @@ from raw Blender preferences and startup workspaces, which stay local.
 See [development setup](docs/DEVELOPMENT_SETUP.md) for restoration instructions.
 
 The toolbar reads `blender_toolbar/layout.json` in Blender's user configuration
-folder. Stable 1.0.0 writes schema 4; versions 1-3 migrate in memory with stable
+folder. Stable 1.0.9 writes schema 4; versions 1-3 migrate in memory with stable
 button identities. Invalid/future versions preserve the current layout. To roll
 back to 0.1.17 (schema 3), restore a compatible layout backup. Open Blender
 instances do not automatically refresh files saved by another instance.

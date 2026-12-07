@@ -1,33 +1,44 @@
 {
-  "promoted": "2026-12-06",
+  "promoted": "2026-12-07",
   "blender_verified": "5.2.5 LTS",
   "build": "5f2fd03c4701",
   "toolbar": {
-    "version": "1.0.0",
-    "archive": "BlenderToolbar-1.0.0.zip",
-    "sha256": "e4f951c71be89cae84893dd2cbed797f662209d6c4137a865e85cadae85c0968"
+    "version": "1.0.9",
+    "archive": "BlenderToolbar-1.0.9.zip",
+    "sha256": "f1bebf10785aeaa14d5178d481aeb8a1ebd22529fd13f0fdebe4353270f75381"
   },
   "optional_tools": [
     {
       "name": "BlenderMaterialBrowser",
-      "version": "0.1.5",
-      "sha256": "7cca994580167a6663cf7b1c8d5a474f419f486cd82a7868cab9ac383931366d",
-      "url": "https://github.com/kielpease/BlenderMaterialBrowser/blob/main/stable/blender_material_browser-0.1.5.zip",
-      "private": true
+      "version": "0.1.6",
+      "archive": "blender_material_browser-0.1.6.zip",
+      "sha256": "38a7d499c2f43883ac8e9ff6824dcdc66557e94b7b1debd6187fc320bd72009c",
+      "private": true,
+      "url": "https://github.com/kielpease/BlenderMaterialBrowser/blob/main/stable/blender_material_browser-0.1.6.zip"
     },
     {
       "name": "BlenderRenderControls",
-      "version": "0.1.11",
-      "sha256": "28c05318adb04f9cea3c04d1f6aad7fe0cb5e16ad4c39e834fc4b37aaea56af0",
-      "url": "https://github.com/kielpease/BlenderRenderControls/blob/main/stable/blender_render_controls-0.1.11.zip",
-      "private": true
+      "version": "0.1.14",
+      "archive": "blender_render_controls-0.1.14.zip",
+      "sha256": "f7b54d32c79a49aa1a307949b2d1200462c8cd952d355fdb3f67e771662313df",
+      "private": true,
+      "url": "https://github.com/kielpease/BlenderRenderControls/blob/main/stable/blender_render_controls-0.1.14.zip"
     },
     {
       "name": "BlenderObjectRenamer",
-      "version": "0.1.11",
-      "sha256": "14d266ef0100605330b686c635f6b586169a658275e09fec08e5088ffc168223",
-      "url": "https://github.com/kielpease/BlenderObjectRenamer/blob/main/stable/blender_object_renamer-0.1.11.zip",
-      "private": true
+      "version": "0.1.16",
+      "archive": "blender_object_renamer-0.1.16.zip",
+      "sha256": "1ff8d75cd3049181b27bd6b9517ad2eb5e91bf55f3849a0fc328cfaa67786c61",
+      "private": true,
+      "url": "https://github.com/kielpease/BlenderObjectRenamer/blob/main/stable/blender_object_renamer-0.1.16.zip"
+    },
+    {
+      "name": "BlenderParametricPrimitives",
+      "version": "0.1.5",
+      "archive": "blender_parametric_primitives-0.1.5.zip",
+      "sha256": "36c41bb7fe3781d5d0c4e54012a3e95cbe1bb504916cc12b4d237592baa853b8",
+      "private": true,
+      "local_only": true
     }
   ]
 }

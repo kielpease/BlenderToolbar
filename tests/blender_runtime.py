@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import sys
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import bpy
@@ -10,7 +11,7 @@ import addon_utils
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 module = addon_utils.enable('blender_toolbar', default_set=True)
-assert module.bl_info['version'] == (1, 0, 0)
+assert module.bl_info['version'] == (1, 0, 9)
 from blender_toolbar import registration
 from blender_toolbar.icons import native as native_icons
 from blender_toolbar.actions import viewports, viewport_focus, materials
@@ -18,7 +19,33 @@ from blender_toolbar.ui import settings
 from blender_toolbar.actions.mesh_actions import ACTIONS, resolve_operator, run_action, run_in_viewport
 from blender_toolbar.preferences.buttons import get_preferences, initialize
 from blender_toolbar.ui.text_host import is_toolbar
-from blender_toolbar.ui import tooltips
+from blender_toolbar.ui import text_host, tooltips
+
+
+# The reserved overflow control must never overlap a visible button.
+buttons = (
+    ("", "ADD_CUBE", "CUBE", False, "BUTTON"),
+    ("Group", "", "", False, "SEPARATOR"),
+    ("", "ADD_CUBE", "CUBE", True, "BUTTON"),
+)
+region = SimpleNamespace(width=120, height=40)
+layout_context = SimpleNamespace(region=region, preferences=SimpleNamespace(
+    system=SimpleNamespace(ui_scale=1.0)))
+with patch.object(text_host, 'configured_buttons', return_value=buttons), \
+        patch.object(text_host, 'current_layout', return_value=None):
+    visible, hidden = text_host._toolbar_layout(layout_context)
+    assert [item[0] for item in visible] == [None, 'ADD_CUBE', 'OVERFLOW']
+    assert hidden == buttons[1:]
+    assert visible[-2][4][2] < visible[-1][4][0]
+    region.width = 250
+    visible, hidden = text_host._toolbar_layout(layout_context)
+    assert [item[0] for item in visible] == [None, 'ADD_CUBE', 'SEPARATOR', 'ADD_CUBE']
+    assert not hidden
+
+with patch.object(text_host, 'run_action', return_value=None) as dispatch:
+    assert bpy.ops.blender_toolbar.overflow_action(action='ADD_CUBE', popup=True) == {'FINISHED'}
+    assert dispatch.call_args.args[2:] == ('ADD_CUBE', True)
+    assert dispatch.call_args.kwargs == {'record_undo': True}
 
 
 def owned_keymaps():
@@ -50,7 +77,7 @@ for _ in range(3):
     addon_utils.enable('blender_toolbar', default_set=True)
     assert len([handler for handler in bpy.app.handlers.load_post if handler is viewports.clear_targets]) == 1
     assert not native_icons.errors(), native_icons.errors()
-    assert native_icons.resource_counts()[:2] == (0, 58)
+    assert native_icons.resource_counts()[:2] == (0, 60)
     if bpy.context.window_manager.keyconfigs.addon:
         assert len(owned_keymaps()) == 20
         focus = next(item for item in owned_keymaps() if item.idname == 'blender_toolbar.viewport_focus')
@@ -109,22 +136,18 @@ with context.temp_override(area=host):
     assert bpy.ops.blender_toolbar.toggle_host() == {'FINISHED'}
     assert is_toolbar(host.spaces.active)
     target, error = viewports.resolve_viewport(context)
-    assert target is None and 'Click' in error
-    if not bpy.app.background:
-        assert run_action(context, 0, 'ADD_BOX_TOOL') is None
-        assert not viewports._targets
-    startup_target, error = viewports.resolve_viewport(context, startup_default=True)
-    assert error is None and startup_target[0] == perspective_view
+    assert error is None and target[0] == perspective_view
+    assert not viewports._targets
 region = next(region for region in perspective_view.regions if region.type == 'WINDOW')
 with context.temp_override(area=perspective_view, region=region):
     assert viewports.BLENDERTOOLBAR_OT_remember_viewport.invoke(None, context, None) == {'PASS_THROUGH'}
 with context.temp_override(area=host):
     target, error = viewports.resolve_viewport(context)
     assert error is None and target[0] == perspective_view
-# A stale area id or another screen must never select the camera viewport instead.
+# A stale target falls back to the non-camera viewport.
 viewports._targets[window.as_pointer()] = (screen.as_pointer(), 0)
 with context.temp_override(area=host):
-    assert viewports.resolve_viewport(context)[0] is None
+    assert viewports.resolve_viewport(context)[0][0] == perspective_view
 with context.temp_override(area=perspective_view, region=region):
     viewports.remember_viewport(context)
 

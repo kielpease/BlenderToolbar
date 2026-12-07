@@ -15,6 +15,8 @@ SOURCES = {
     'CUBE': 'toolbar_cube',
     'SPHERE': 'toolbar_sphere',
     'CYLINDER': 'toolbar_cylinder',
+    'CONE': 'toolbar_cone',
+    'TUBE': 'toolbar_tube',
     'PLANE': 'toolbar_plane',
     'EXTRUDE': 'toolbar_extrude',
     'BEVEL': 'toolbar_bevel',

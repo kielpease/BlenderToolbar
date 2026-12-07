@@ -7,7 +7,7 @@ import gpu
 from math import ceil, cos, sin, tau
 from gpu_extras.batch import batch_for_shader
 
-from ..actions.mesh_actions import run_action
+from ..actions.mesh_actions import ACTIONS, run_action
 from ..icons.geometry import ICON_LINES
 from ..icons import native as native_icons
 from ..preferences.buttons import (
@@ -118,18 +118,22 @@ class BLENDERTOOLBAR_OT_setup(bpy.types.Operator):
         return {"FINISHED"}
 
 
-def _button_bounds(context):
+def _toolbar_layout(context):
     scale = context.preferences.system.ui_scale or 1.0
     region_height = context.region.height
     preferences = current_layout(context)
     button_height = preferences.button_height if preferences else 24
     height = min(button_height * scale, region_height - 8 * scale)
-    if context.region.width < 38 * scale or height < 16 * scale:
-        return
+    right = context.region.width - 6 * scale
+    if right <= 6 * scale or height < 16 * scale:
+        return [], ()
     bottom = (region_height - height) / 2
-    yield None, "", "SETUP", False, (6 * scale, bottom, 32 * scale, bottom + height)
+    top = bottom + height
+    visible = [(None, "", "SETUP", False, (6 * scale, bottom, 32 * scale, top))] if right >= 32 * scale else []
+    buttons = configured_buttons(context)
+    laid_out = []
     left = 44 * scale
-    for label, action, icon, popup, kind in configured_buttons(context):
+    for label, action, icon, popup, kind in buttons:
         if kind == 'SEPARATOR':
             action, icon = 'SEPARATOR', 'SEPARATOR'
             width = (max(24, 16 + len(label) * 7) if label else 16) * scale
@@ -140,10 +144,65 @@ def _button_bounds(context):
                 width = max(height, 28 * scale, ceil(blf.dimensions(0, label)[0] + icon_width + 8 * scale))
             else:
                 width = max(28 * scale, height)
-        if left + width > context.region.width - 6 * scale:
-            break
-        yield action, label, icon, popup, (left, bottom, left + width, bottom + height)
+        laid_out.append((action, label, icon, popup, (left, bottom, left + width, top)))
         left += width + 6 * scale
+
+    actionable = [index for index, button in enumerate(buttons) if button[4] != 'SEPARATOR']
+    needs_overflow = actionable and laid_out[actionable[-1]][4][2] > right
+    limit = right
+    if needs_overflow:
+        overflow_left = max(6 * scale, right - 28 * scale)
+        limit = overflow_left - 6 * scale
+        if limit < 32 * scale:
+            visible.clear()
+    split = next((index for index, item in enumerate(laid_out) if item[4][2] > limit), len(laid_out))
+    if needs_overflow:
+        while split and buttons[split - 1][4] == 'SEPARATOR':
+            split -= 1
+    visible.extend(laid_out[:split])
+    if needs_overflow:
+        visible.append(('OVERFLOW', '?', 'NONE', False, (overflow_left, bottom, right, top)))
+        return visible, buttons[split:]
+    return visible, ()
+
+
+def _open_overflow(context, hidden):
+    def draw(menu, _context):
+        for label, action, icon, popup, kind in hidden:
+            if kind == 'SEPARATOR':
+                menu.layout.separator()
+                if label:
+                    menu.layout.label(text=label)
+                continue
+            entry = ACTIONS.get(action)
+            text = label or (entry.label if entry else action)
+            artwork = native_icons.icon_value(icon)
+            arguments = {'icon_value': artwork} if artwork else {}
+            row = menu.layout.row()
+            row.enabled = entry is not None
+            operator = row.operator(BLENDERTOOLBAR_OT_overflow_action.bl_idname, text=text, **arguments)
+            operator.action = action
+            operator.popup = popup
+
+    context.window_manager.popup_menu(draw, title="More Toolbar Actions")
+
+
+class BLENDERTOOLBAR_OT_overflow_action(bpy.types.Operator):
+    """Run a hidden toolbar button with its configured popup behavior."""
+
+    bl_idname = "blender_toolbar.overflow_action"
+    bl_label = "Run Toolbar Action"
+    bl_options = {"INTERNAL"}
+
+    action: bpy.props.StringProperty(options={'SKIP_SAVE'})
+    popup: bpy.props.BoolProperty(options={'SKIP_SAVE'})
+
+    def execute(self, context):
+        error = run_action(context, 0, self.action, self.popup, record_undo=True)
+        if error is not None:
+            self.report({'WARNING'}, error)
+            return {'CANCELLED'}
+        return {'FINISHED'}
 
 
 class BLENDERTOOLBAR_OT_click_button(bpy.types.Operator):
@@ -163,9 +222,13 @@ class BLENDERTOOLBAR_OT_click_button(bpy.types.Operator):
 
     def invoke(self, context, event):
         tooltips.clear()
-        for action, _, _, popup, (left, bottom, right, top) in _button_bounds(context):
+        visible, hidden = _toolbar_layout(context)
+        for action, _, _, popup, (left, bottom, right, top) in visible:
             if left <= event.mouse_region_x < right and bottom <= event.mouse_region_y < top:
                 if event.value == 'PRESS':
+                    return {'FINISHED'}
+                if action == 'OVERFLOW':
+                    _open_overflow(context, hidden)
                     return {'FINISHED'}
                 if action == 'SEPARATOR':
                     return {'FINISHED'}
@@ -192,8 +255,9 @@ class BLENDERTOOLBAR_OT_hover_button(bpy.types.Operator):
         key = context.window.as_pointer()
         area = context.area.as_pointer()
         x, y = event.mouse_region_x, event.mouse_region_y
+        visible, _ = _toolbar_layout(context)
         index = next(
-            (index for index, (_, _, _, _, (left, bottom, right, top)) in enumerate(_button_bounds(context))
+            (index for index, (_, _, _, _, (left, bottom, right, top)) in enumerate(visible)
              if left <= x < right and bottom <= y < top),
             None,
         )
@@ -202,8 +266,8 @@ class BLENDERTOOLBAR_OT_hover_button(bpy.types.Operator):
             _hover[key] = state
             context.area.tag_redraw()
         context.window.cursor_set("DEFAULT")
-        if index is not None:
-            action, _, _, popup, bounds = tuple(_button_bounds(context))[index]
+        if index is not None and visible[index][0] != 'OVERFLOW':
+            action, _, _, popup, bounds = visible[index]
             tooltips.request(context, event, action, popup, bounds)
         else:
             tooltips.clear()
@@ -282,7 +346,8 @@ def _draw_toolbar():
     font_size = preferences.font_size if preferences else 11
     hovered = _hover.get(context.window.as_pointer())
     area = context.area.as_pointer()
-    for index, (_, label, icon, _, bounds) in enumerate(_button_bounds(context)):
+    visible, _ = _toolbar_layout(context)
+    for index, (_, label, icon, _, bounds) in enumerate(visible):
         if icon == 'SEPARATOR':
             left, bottom, right, top = bounds
             _draw_rectangle(shader, (left + 3 * scale, bottom + 2 * scale, left + 4 * scale, top - 2 * scale), (0.55, 0.55, 0.55, 1))

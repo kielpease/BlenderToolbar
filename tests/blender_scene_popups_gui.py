@@ -95,7 +95,7 @@ def tick():
             report['checks'].append('all seven built-in Add commands create at the 3D cursor after file reload without a viewport click')
             before = len(window.scene.objects)
             with bpy.context.temp_override(window=window, area=host, region=region):
-                assert 'Click or navigate' in run_action(bpy.context, 0, 'MOVE_TOOL')
+                assert run_action(bpy.context, 0, 'MOVE_TOOL') is None
             assert len(window.scene.objects) == before
             for name in PACKAGES:
                 addon_utils.disable(name, default_set=False)
@@ -156,7 +156,7 @@ def tick():
             with bpy.context.temp_override(window=window, area=host, region=region):
                 assert run_action(bpy.context, 0, 'ADD_CUBE') is None
             assert len(window.scene.objects) == before + 1
-            report['checks'].append('view-based tools require an explicit viewport; scene creation works after scene reload')
+            report['checks'].append('view-based tools fall back to the main viewport after scene reload')
             addon_utils.disable('blender_toolbar', default_set=True)
             for other in list(bpy.context.window_manager.windows):
                 if other != window:

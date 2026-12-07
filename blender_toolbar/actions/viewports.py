@@ -20,24 +20,20 @@ def remember_viewport(context) -> None:
     )
 
 
-def resolve_viewport(context, *, startup_default=False):
-    """Resolve the last interacted viewport, with an optional startup default."""
-    viewports = [area for area in context.screen.areas if area.type == 'VIEW_3D']
+def resolve_viewport(context):
+    """Prefer recent input, otherwise choose the main viewport on this screen."""
+    viewports = [(area, region) for area in context.screen.areas if area.type == 'VIEW_3D'
+                 for region in area.regions if region.type == 'WINDOW']
     target = _targets.get(context.window.as_pointer())
-    viewport = next((area for area in viewports if target == (
-        context.screen.as_pointer(), area.as_pointer())), None)
-    if viewport is None and len(viewports) == 1:
-        viewport = viewports[0]
-    if viewport is None and startup_default and target is None:
-        viewport = max(viewports, key=lambda area: (
-            area.spaces.active.region_3d.view_perspective != 'CAMERA',
-            area.width * area.height, -area.x, area.y), default=None)
+    viewport = next((pair for pair in viewports if target == (
+        context.screen.as_pointer(), pair[0].as_pointer())), None)
     if viewport is None:
-        return None, 'Click or navigate in the 3D Viewport you want to use, then click the toolbar'
-    region = next((region for region in viewport.regions if region.type == 'WINDOW'), None)
-    if region is None:
-        return None, 'The target viewport has no window region'
-    return (viewport, region), None
+        viewport = max(viewports, key=lambda pair: (
+            pair[0].spaces.active.region_3d.view_perspective != 'CAMERA',
+            pair[0].width * pair[0].height, -pair[0].x, pair[0].y), default=None)
+    if viewport is None:
+        return None, 'This action needs a 3D Viewport in the current workspace'
+    return viewport, None
 
 
 class BLENDERTOOLBAR_OT_remember_viewport(bpy.types.Operator):

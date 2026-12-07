@@ -61,6 +61,8 @@ class BLENDERTOOLBAR_OT_command_parameters(bpy.types.Operator):
                 parameters.remove(self.remove)
         elif len(parameters) < 128:
             parameters.add()
+        if context.area is not None:
+            context.area.tag_redraw()
         return {'FINISHED'}
 
 
@@ -126,6 +128,7 @@ class BLENDERTOOLBAR_OT_custom_command(bpy.types.Operator):
         if self.use_json:
             layout.prop(self.properties, 'parameters_json')
         else:
+            layout.operator_context = 'EXEC_DEFAULT'
             layout.label(text='Parameter (search by name)                 Value (JSON)')
             for index, parameter in enumerate(get_preferences(context).command_draft_parameters):
                 row = layout.row()
@@ -140,18 +143,20 @@ class BLENDERTOOLBAR_OT_custom_command(bpy.types.Operator):
         layout.label(text='Search by action name or operator ID. No pasted Python scripts.')
         layout.label(text='Apply edits here, then Save Toolbar in Setup to keep them.')
 
-    @floating.close_on_finish
     def execute(self, context):
         preferences = get_preferences(context)
         data = extension_data(preferences)
         identifier = self.identifier or 'CUSTOM_' + uuid4().hex
         try:
-            props = json.loads(self.parameters_json)
             if self.dialog_edit and not self.use_json:
                 parameters = preferences.command_draft_parameters
+                if any(not p.key.strip() for p in parameters):
+                    raise ValueError('Give each parameter a name or remove the empty row')
                 if len({p.key for p in parameters}) != len(parameters):
                     raise ValueError('Duplicate parameter names')
                 props = {p.key: json.loads(p.value) for p in parameters}
+            else:
+                props = json.loads(self.parameters_json)
             if type(props) is not dict:
                 raise ValueError('Parameters must be a JSON object')
             if self.icon in {'AUTO', 'NONE'}:
@@ -170,8 +175,12 @@ class BLENDERTOOLBAR_OT_custom_command(bpy.types.Operator):
             if not self.identifier:
                 _add_reference(preferences, identifier, self.name)
         except (ValueError, TypeError) as error:
+            self.parameter_error = str(error)
+            if context.area is not None:
+                context.area.tag_redraw()
             self.report({'ERROR'}, str(error))
             return {'CANCELLED'}
+        floating.cancel_window(self, context)
         if context.area is not None:
             context.area.tag_redraw()
         return {'FINISHED'}

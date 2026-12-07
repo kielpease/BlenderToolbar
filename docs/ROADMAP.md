@@ -333,3 +333,8 @@ Public integration build tooling reads authorized local private checkouts; it
 does not publish extraction copies. No raw preferences, startup blend files or
 new personal layouts are included. Actual tested Blender remains 5.2.5 LTS;
 exact 5.2.4 verification is open. See stable/manifest.json for the snapshot.
+
+## Future light properties panel
+
+Show ray visibility and light linking controls for the selected light object
+in the same Light Data Properties panel.

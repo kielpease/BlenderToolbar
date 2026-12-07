@@ -1,5 +1,47 @@
 # Changelog
 
+## 1.0.9 - Stable
+
+- Show the current scene World above object materials in the built-in Materials browser and open its shader graph in World mode.
+
+## 1.0.8 - Development
+
+- Show a right-edge overflow menu for toolbar actions that do not fit. Hidden actions keep their configured order and popup behavior.
+
+## 1.0.7 - Development
+
+- Register the Tube icon and use it for Add Parametric Tube.
+
+## 1.0.6 - Development
+
+- Preserve custom operator parameters when applying row or JSON edits.
+- Use full-width Properties windows for custom action and menu editors.
+- Add Origin to Center of Mass with the Pivot Cursor icon.
+
+## 1.0.5 - Development
+
+- Add a toolbar action for the standalone Parametric Tube.
+
+## 1.0.4 - Development
+
+- Give the Add Parametric Cone action its own icon.
+
+## 1.0.3 - Development
+
+- Move parametric primitive generation and drag placement into the optional standalone Parametric Primitives add-on.
+- Preserve existing toolbar action IDs and launch the add-on lazily.
+
+## 1.0.2 - Development
+
+- Add an optional Beveled Edges section to parametric boxes, cylinders, and cones, with Width, Segments, and Profile.
+- Label cylinder and cone dimensions and segments explicitly in the modifier.
+
+## 1.0.1 - Development
+
+- Use the main 3D Viewport when no valid recent viewport is available after loading a file.
+- Drag parametric Box, Plane, UV Sphere, Cylinder and Cone on world X/Y and edit the generated modifier.
+- Add length, width and segment controls for planes and boxes. Smooth curved faces on spheres, cones and cylinders.
+
 ## 1.0.0 - Stable - 2026-12-06
 
 - First stable BlenderToolbar release. Drops the prototype label and warning while retaining the existing add-on identity and layout format.
@@ -122,7 +164,7 @@ add-on prototype; broader distribution/license decisions remain pending.
 The user approved replacing the single stable 0.1.14 ZIP with 0.1.17. Improved
 icons and icon-only usability are priorities for the next builds.
 
-## 0.1.19 development — Hover help
+## 0.1.19 development â€” Hover help
 
 - Add delayed dark hover boxes with command names, descriptions, mode
   requirements and popup behavior; include Setup and skip separators.
@@ -304,14 +346,14 @@ exact 5.2.4 verification is open. See stable/manifest.json for the snapshot.
 - Add Open Blender Preferences, Link Objects (Set Parent), and Unlink Objects
   (Clear Parent) to the toolbar Action picker.
 - Linking uses the active selected object as parent. Linking and unlinking use
-  Blender’s keep-transform options.
+  Blenderâ€™s keep-transform options.
 
 ## Development 0.1.41
 
 - Raise the combined button and separator limit from 32 to 128.
 - Explain in Setup when a layout reaches the limit.
 
-## Development 0.1.42–0.1.43
+## Development 0.1.42â€“0.1.43
 
 - Add a configurable viewport-focus shortcut and portable layout import/export.
 - Add native Box, UV Sphere, Inset Faces, and Bevel tools to the action picker.

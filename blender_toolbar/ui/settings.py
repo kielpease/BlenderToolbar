@@ -96,6 +96,7 @@ class BLENDERTOOLBAR_OT_render_controls(bpy.types.Operator):
 
 
 class BLENDERTOOLBAR_PG_material_entry(bpy.types.PropertyGroup):
+    is_world: bpy.props.BoolProperty()
     material_id: bpy.props.StringProperty()
     linked: bpy.props.BoolProperty()
     has_nodes: bpy.props.BoolProperty()
@@ -104,8 +105,9 @@ class BLENDERTOOLBAR_PG_material_entry(bpy.types.PropertyGroup):
 
 class BLENDERTOOLBAR_UL_scene_materials(bpy.types.UIList):
     def draw_item(self, context, layout, data, item, icon, active_data, active_propname, index):
-        layout.label(text=item.name, icon='MATERIAL')
-        layout.label(text=f'{item.object_count} ' + ('object' if item.object_count == 1 else 'objects'))
+        layout.label(text=item.name, icon='WORLD' if item.is_world else 'MATERIAL')
+        usage = 'Scene' if item.is_world else f'{item.object_count} ' + ('object' if item.object_count == 1 else 'objects')
+        layout.label(text=usage)
         layout.label(text='Linked' if item.linked else 'Local')
         layout.label(text='Nodes' if item.has_nodes else 'No node graph')
 
@@ -119,6 +121,12 @@ class BLENDERTOOLBAR_UL_scene_materials(bpy.types.UIList):
 
 def _refresh_materials(self, context):
     self.entries.clear()
+    world = context.scene.world
+    if world is not None:
+        item = self.entries.add()
+        item.name, item.material_id = f'World: {world.name}', str(world.as_pointer())
+        item.is_world = True
+        item.linked, item.has_nodes = world.library is not None, world.node_tree is not None
     for material, count in scene_materials(context.scene, self.include_unused):
         item = self.entries.add()
         item.name, item.material_id, item.object_count = material.name, str(material.as_pointer()), count
@@ -128,13 +136,14 @@ def _refresh_materials(self, context):
 
 class BLENDERTOOLBAR_OT_open_material_nodes(bpy.types.Operator):
     bl_idname = 'blender_toolbar.open_material_nodes'
-    bl_label = 'Open Material Nodes'
+    bl_label = 'Open Shader Nodes'
+    is_world: bpy.props.BoolProperty()
     material_id: bpy.props.StringProperty()
     viewport_id: bpy.props.StringProperty()
 
     def execute(self, context):
         try:
-            error = open_material_graph(context, self.material_id, self.viewport_id)
+            error = open_material_graph(context, self.material_id, self.viewport_id, is_world=self.is_world)
         except (RuntimeError, TypeError, ValueError) as failure:
             error = str(failure)
         if error:
@@ -167,18 +176,22 @@ class BLENDERTOOLBAR_OT_scene_materials(bpy.types.Operator):
         layout.prop(self.properties, 'include_unused')
         layout.template_list('BLENDERTOOLBAR_UL_scene_materials', '', self.properties, 'entries', self.properties, 'selected', rows=8)
         if not self.entries:
-            layout.label(text='No materials are assigned to objects in this scene.')
+            layout.label(text='No World or object materials in this scene.')
         if 0 <= self.selected < len(self.entries):
             material = self.entries[self.selected]
             if material is not None:
                 row = layout.row()
                 row.enabled = material.has_nodes
-                command = row.operator('blender_toolbar.open_material_nodes', text='Open Selected Material Node Graph', icon='NODE_MATERIAL')
+                shader_type = 'World' if material.is_world else 'Material'
+                command = row.operator('blender_toolbar.open_material_nodes',
+                                       text=f'Open Selected {shader_type} Node Graph',
+                                       icon='WORLD' if material.is_world else 'NODE_MATERIAL')
+                command.is_world = material.is_world
                 command.material_id, command.viewport_id = material.material_id, self.viewport_id
                 if material.linked:
-                    layout.label(text='Linked material: inspect the graph; editing may be restricted.')
+                    layout.label(text=f'Linked {shader_type.lower()}. Editing may be restricted.')
                 if not material.has_nodes:
-                    layout.label(text='This material has no node graph. Enable nodes in Material Properties.')
+                    layout.label(text=f'This {shader_type.lower()} has no node graph. Enable nodes in {shader_type} Properties.')
         row = layout.row()
         row.enabled = context.active_object is not None
         command = row.operator('blender_toolbar.run_popup_action', text='Active Object Material Properties')

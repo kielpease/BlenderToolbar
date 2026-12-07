@@ -3,7 +3,7 @@
 bl_info = {
     "name": "BlenderToolbar",
     "description": "Customizable horizontal toolbar for Blender",
-    "version": (1, 0, 0),
+    "version": (1, 0, 9),
     "blender": (5, 2, 0),
     "category": "Interface",
 }

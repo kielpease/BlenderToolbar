@@ -14,3 +14,6 @@ tools/shared/
 scripts/export_tool_projects.py
 *.blend
 *.blend[0-9]
+
+# Local stable copies of independent tool ZIPs.
+/stable/tools/
