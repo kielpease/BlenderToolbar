@@ -60,7 +60,7 @@ def tick():
                 scene.cursor.location = (3, 4, 5)
                 command = next(w for w in panels if floating._windows[w.as_pointer()]['operator'].endswith('action_popup'))
                 with panel_context(command):
-                    for action, kind in [('ADD_CAMERA', 'CAMERA'), ('ADD_AREA_LIGHT', 'LIGHT'), ('ADD_RECTANGLE_CURVE', 'CURVE')]:
+                    for action, kind in [('ADD_CAMERA', 'CAMERA'), ('ADD_AREA_LIGHT', 'LIGHT'), ('ADD_RECTANGLE_AT_CURSOR', 'CURVE')]:
                         assert run_in_viewport(bpy.context, str(viewport.as_pointer()), action) is None
                         obj = source.view_layer.objects.active
                         assert obj.type == kind and tuple(obj.location) == (3, 4, 5)

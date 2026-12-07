@@ -62,6 +62,7 @@ SOURCES = {
     'EDGE_SELECT': 'toolbar_edge_select',
     'FACE_SELECT': 'toolbar_face_select',
     'MIRROR': 'toolbar_mirror',
+    'ISOLATE': 'toolbar_isolate',
     'SNAP': 'toolbar_snap',
     'GRID': 'toolbar_grid',
     'SEPARATE': 'toolbar_separate',

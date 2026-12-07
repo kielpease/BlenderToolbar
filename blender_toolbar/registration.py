@@ -4,14 +4,14 @@ from contextlib import ExitStack
 
 import bpy
 
-from .actions import selection, viewports, viewport_focus, catalog, materials, floating as floating_windows, creation
+from .actions import selection, viewports, viewport_focus, catalog, materials, floating as floating_windows, creation, primitives
 from .icons import native as native_icons
 from .preferences.buttons import CLASSES as PREFERENCE_CLASSES, load_saved_layout
 from .ui import popups, setup, text_host, tooltips, customization, settings, workspace
 from .ui import floating as floating_ui
 
 _resources = None
-_CLASSES = (*PREFERENCE_CLASSES, *floating_ui.CLASSES, *selection.CLASSES, *creation.CLASSES, *popups.CLASSES, *customization.CLASSES, *settings.CLASSES,
+_CLASSES = (*PREFERENCE_CLASSES, *floating_ui.CLASSES, *selection.CLASSES, *creation.CLASSES, *primitives.CLASSES, *popups.CLASSES, *customization.CLASSES, *settings.CLASSES,
             setup.BLENDERTOOLBAR_OT_edit_buttons, setup.BLENDERTOOLBAR_OT_choose_action,
             setup.BLENDERTOOLBAR_OT_load_layout, setup.BLENDERTOOLBAR_OT_export_layout,
             setup.BLENDERTOOLBAR_OT_open_config_folder, setup.BLENDERTOOLBAR_OT_choose_splash,
@@ -36,6 +36,7 @@ def register():
         for cls in _CLASSES:
             bpy.utils.register_class(cls)
             resources.callback(bpy.utils.unregister_class, cls)
+        resources.callback(creation.close_placements)
         bpy.types.TEXT_HT_header.append(text_host._draw_header)
         resources.callback(bpy.types.TEXT_HT_header.remove, text_host._draw_header)
         bpy.types.NODE_HT_header.append(settings.draw_material_header)
@@ -77,6 +78,9 @@ def register():
                                               event_type, value, any=True, head=True)
                 resources.callback(keymap.keymap_items.remove, item)
         viewport_focus.register_shortcut(resources)
+        for handlers in (bpy.app.handlers.load_pre, bpy.app.handlers.undo_pre, bpy.app.handlers.redo_pre):
+            handlers.append(creation.close_placements)
+            resources.callback(handlers.remove, creation.close_placements)
         bpy.app.handlers.load_pre.append(viewport_focus.on_load)
         resources.callback(bpy.app.handlers.load_pre.remove, viewport_focus.on_load)
         resources.callback(viewport_focus.cleanup)

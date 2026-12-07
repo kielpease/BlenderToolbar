@@ -25,7 +25,7 @@ def build(output_directory: Path) -> Path:
         raise ValueError('The package must define literal bl_info metadata')
     version = '.'.join(str(number) for number in metadata['version'])
     output_directory.mkdir(parents=True, exist_ok=True)
-    archive = output_directory / f'BlenderToolbar-prototype-{version}.zip'
+    archive = output_directory / f'BlenderToolbar-{version}.zip'
     assets = sorted((package / 'icons' / 'assets').glob('*'))
     files = sources + [asset for asset in assets if asset.suffix in {'.svg', '.txt'}]
     with ZipFile(archive, 'w', compression=ZIP_DEFLATED, compresslevel=9) as output:

@@ -1,13 +1,13 @@
 # BlenderToolbar
 
 A customizable horizontal Blender toolbar hosted in a Text Editor area.
-The approved stable beta is **0.1.52**, promoted on **2026-12-01**.
+The first stable release is **1.0.0**, promoted on **2026-12-06**.
 
-Targeted background and GUI checks ran on Windows in **Blender 5.2.4 LTS**, build `cd5dc428cce1`. This beta uses traditional add-on ZIPs.
+Verified on Windows in **Blender 5.2.5 LTS**, build `5f2fd03c4701`. Install the add-on from its ZIP.
 
 ## Install stable
 
-Download [BlenderToolbar-prototype-0.1.52.zip](stable/BlenderToolbar-prototype-0.1.52.zip).
+Download [BlenderToolbar-1.0.0.zip](stable/BlenderToolbar-1.0.0.zip).
 Install through Preferences > Add-ons > Install from Disk and enable BlenderToolbar.
 Save your work and restart Blender after upgrading. Existing toolbar layouts are
 preserved. See the [stable folder](stable/README.md) for checksums and rollback notes.
@@ -46,11 +46,14 @@ menus. **Save Toolbar** writes a separate portable layout. See the
 [customization guide](docs/CUSTOMIZATION_GUIDE.md).
 
 Built-in commands include mesh primitives, Camera, rectangular Area Light,
-rectangle curve, transforms, Undo/Redo, selection rename, transform locks,
-selected conversion, scene panels and a lazy Spline Maker launcher. Creation and
-scene windows work immediately after file load. Click/navigate in the desired
-viewport before view-dependent gizmos, drawing or custom VIEW_3D actions. Missing
-optional operators are reported without removing their buttons.
+rectangle curves, transforms, Undo/Redo, selection rename, transform locks,
+scene panels and a Spline Maker launcher. The action picker also includes native
+Open and Save, Local View isolation, mesh selection modes and modifier commands.
+Plane and Rectangle can be dragged along world X/Y. **Add Parametric** actions
+create mesh or curve geometry with editable Geometry Nodes controls.
+Click or navigate in the desired viewport before running view-dependent commands
+if you have multiple viewports. Add Box Tool, Add Plane and Add Rectangle Curve
+can start in the main non-camera viewport before your first viewport interaction.
 
 ## Layout portability
 
@@ -64,7 +67,7 @@ from raw Blender preferences and startup workspaces, which stay local.
 See [development setup](docs/DEVELOPMENT_SETUP.md) for restoration instructions.
 
 The toolbar reads `blender_toolbar/layout.json` in Blender's user configuration
-folder. Stable 0.1.52 writes schema 4; versions 1-3 migrate in memory with stable
+folder. Stable 1.0.0 writes schema 4; versions 1-3 migrate in memory with stable
 button identities. Invalid/future versions preserve the current layout. To roll
 back to 0.1.17 (schema 3), restore a compatible layout backup. Open Blender
 instances do not automatically refresh files saved by another instance.

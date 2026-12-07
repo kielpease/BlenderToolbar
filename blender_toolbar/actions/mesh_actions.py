@@ -2,7 +2,7 @@
 
 import bpy
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from zlib import crc32
 
 from ..integrations.spline_maker import unavailable_reason
@@ -36,7 +36,8 @@ ACTIONS = {
                       "EXTRUDE", "EDIT_MESH", properties={**_TOOLS, "name": "builtin.extrude_region"}),
     "ADD_UV_SPHERE": Action(2, "Add UV Sphere", "Add a sphere at the 3D cursor", "mesh.primitive_uv_sphere_add", icon="SPHERE", native_icon="MESH_UVSPHERE", undo_step=True, context='CURRENT_EDITOR'),
     "ADD_CYLINDER": Action(3, "Add Cylinder", "Add a cylinder at the 3D cursor", "mesh.primitive_cylinder_add", icon="CYLINDER", native_icon="MESH_CYLINDER", undo_step=True, context='CURRENT_EDITOR'),
-    "ADD_PLANE": Action(4, "Add Plane", "Add a plane at the 3D cursor", "mesh.primitive_plane_add", icon="PLANE", native_icon="MESH_PLANE", undo_step=True, context='CURRENT_EDITOR'),
+    "ADD_PLANE": Action(4, "Add Plane", "Drag to size a plane in the viewport", "blender_toolbar.drag_surface",
+                        "PLANE", "OBJECT", "INVOKE_DEFAULT", properties={'shape': 'PLANE'}, native_icon="MESH_PLANE"),
     "MOVE_TOOL": Action(5, "Translate", "Activate the Move gizmo", "wm.tool_set_by_id",
                         "MOVE", properties={**_TOOLS, "name": "builtin.move"}, native_icon="TRANSFORM_MOVE"),
     "ROTATE_TOOL": Action(6, "Rotate Tool", "Activate the Rotate gizmo", "wm.tool_set_by_id",
@@ -65,20 +66,21 @@ ACTIONS = {
                                "blender_toolbar.set_location_lock", "LOCK", "OBJECT", properties={"locked": True}, native_icon="LOCKED", undo_step=True),
     "UNLOCK_TRANSLATION": Action(19, "Unlock All Transforms", "Unlock all location, rotation and scale axes for selected editable objects",
                                  "blender_toolbar.set_location_lock", "UNLOCK", "OBJECT", properties={"locked": False}, native_icon="UNLOCKED", undo_step=True),
-    'RENDER_CONTROLS': Action(20, 'Render Controls', 'Cycles and EEVEE settings for the current scene',
+    'RENDER_CONTROLS': Action(20, 'Render Settings', 'Cycles and EEVEE settings for the current scene',
                               'blender_toolbar.render_controls', 'RENDER_SETTINGS', execution='INVOKE_DEFAULT', panel=True, context='WINDOW'),
-    'SCENE_MATERIALS': Action(21, 'Scene Materials', 'Browse scene materials and open their node graphs',
+    'SCENE_MATERIALS': Action(21, 'Materials', 'Browse scene materials and open their node graphs',
                              'blender_toolbar.scene_materials', 'MATERIAL', execution='INVOKE_DEFAULT', panel=True, context='WINDOW'),
     'MATERIAL_PROPERTIES': Action(22, 'Full Material Properties', 'Open all material settings in a floating Properties editor',
                                   '', 'MATERIAL', properties_context='MATERIAL', context='WINDOW'),
-    'FULL_RENDER_PROPERTIES': Action(23, 'Full Render Properties', 'Open all render settings in a floating Properties editor',
+    'FULL_RENDER_PROPERTIES': Action(23, 'Native Render Properties', 'Open all render settings in a floating Properties editor',
                                     '', 'RENDER_SETTINGS', properties_context='RENDER', context='WINDOW'),
     'ADD_CAMERA': Action(24, 'Add Camera', 'Add a camera at the 3D cursor', 'object.camera_add',
                          'CAMERA_DATA', 'OBJECT', native_icon='CAMERA_DATA', undo_step=True, context='CURRENT_EDITOR'),
     'ADD_AREA_LIGHT': Action(25, 'Add Area Light', 'Add a rectangular Area Light at the 3D cursor',
                              'blender_toolbar.add_area_light', 'AREA_LIGHT', 'OBJECT', native_icon='LIGHT_AREA', undo_step=True, context='CURRENT_EDITOR'),
-    'ADD_RECTANGLE_CURVE': Action(26, 'Add Rectangle Curve', 'Add a closed 2D rectangle curve at the 3D cursor',
-                                  'blender_toolbar.add_rectangle_curve', 'RECTANGLE', 'OBJECT', native_icon='CURVE_DATA', undo_step=True, context='CURRENT_EDITOR'),
+    'ADD_RECTANGLE_CURVE': Action(26, 'Add Rectangle Curve', 'Drag to size a closed rectangle curve in the viewport',
+                                  'blender_toolbar.drag_surface', 'RECTANGLE', 'OBJECT', 'INVOKE_DEFAULT',
+                                  properties={'shape': 'RECTANGLE'}, native_icon='CURVE_DATA'),
     'ADD_BOOLEAN_MODIFIER': Action(27, 'Add Boolean Modifier', 'Add a Boolean modifier to the active selected mesh',
                                    'object.modifier_add', 'BOOLEAN', 'OBJECT', properties={'type': 'BOOLEAN'},
                                    native_icon='MODIFIER', undo_step=True, context='CURRENT_EDITOR'),
@@ -107,7 +109,52 @@ ACTIONS = {
                          'wm.tool_set_by_id', 'INSET', 'EDIT_MESH', properties={**_TOOLS, 'name': 'builtin.inset_faces'}),
     'BEVEL_TOOL': Action(37, 'Bevel Tool', 'Activate the Bevel gizmo',
                          'wm.tool_set_by_id', 'BEVEL', 'EDIT_MESH', properties={**_TOOLS, 'name': 'builtin.bevel'}),
+    'ISOLATE_SELECTION': Action(38, 'Isolate Selection', 'Toggle Local View for the selected objects',
+                                'view3d.localview', 'ISOLATE', 'OBJECT', native_icon='HIDE_OFF'),
+    'ADD_MIRROR_MODIFIER': Action(39, 'Add Mirror Modifier', 'Add an X-axis Mirror modifier to the active mesh',
+                                 'object.modifier_add', 'MIRROR', 'OBJECT', properties={'type': 'MIRROR'},
+                                 native_icon='MOD_MIRROR', undo_step=True, context='CURRENT_EDITOR'),
+    'TOGGLE_EDIT_MODE': Action(40, 'Toggle Edit Mode', 'Switch between Object and Edit Mode',
+                               'object.editmode_toggle', 'EDITMODE_HLT', native_icon='EDITMODE_HLT',
+                               undo_step=True, context='CURRENT_EDITOR'),
+    'SELECT_VERTICES': Action(41, 'Vertex Select', 'Switch to vertex selection in Mesh Edit Mode',
+                              'mesh.select_mode', 'VERTEX_SELECT', 'EDIT_MESH', properties={'type': 'VERT'},
+                              native_icon='VERTEXSEL', undo_step=True),
+    'SELECT_EDGES': Action(42, 'Edge Select', 'Switch to edge selection in Mesh Edit Mode',
+                           'mesh.select_mode', 'EDGE_SELECT', 'EDIT_MESH', properties={'type': 'EDGE'},
+                           native_icon='EDGESEL', undo_step=True),
+    'SELECT_FACES': Action(43, 'Face Select', 'Switch to face selection in Mesh Edit Mode',
+                           'mesh.select_mode', 'FACE_SELECT', 'EDIT_MESH', properties={'type': 'FACE'},
+                           native_icon='FACESEL', undo_step=True),
+    'OPEN_FILE': Action(44, 'Open File', 'Open a Blender file using the native file browser',
+                        'wm.open_mainfile', 'FILE_FOLDER', execution='INVOKE_DEFAULT',
+                        native_icon='FILE_FOLDER', context='CURRENT_EDITOR', panel=True),
+    'ADD_PLANE_AT_CURSOR': Action(45, 'Add Plane at Cursor', 'Add a plane at the 3D cursor',
+                                  'mesh.primitive_plane_add', 'PLANE', native_icon='MESH_PLANE',
+                                  undo_step=True, context='CURRENT_EDITOR'),
+    'ADD_RECTANGLE_AT_CURSOR': Action(46, 'Add Rectangle Curve at Cursor', 'Add a closed rectangle at the 3D cursor',
+                                      'blender_toolbar.add_rectangle_curve', 'RECTANGLE', 'OBJECT',
+                                      native_icon='CURVE_DATA', undo_step=True, context='CURRENT_EDITOR'),
+    'SAVE_FILE': Action(47, 'Save File', 'Save the current Blender file or ask where to save a new file',
+                        'wm.save_mainfile', 'SAVE', execution='INVOKE_DEFAULT',
+                        properties={'show_save_modified_images_dialog': True},
+                        native_icon='FILE_TICK', context='CURRENT_EDITOR', panel=True),
 }
+for number, (shape, label, icon) in enumerate((
+    ('CUBE', 'Box', 'CUBE'), ('UV_SPHERE', 'UV Sphere', 'SPHERE'),
+    ('CYLINDER', 'Cylinder', 'CYLINDER'), ('PLANE', 'Plane', 'PLANE'),
+    ('RECTANGLE', 'Rectangle Curve', 'RECTANGLE'), ('CONE', 'Cone', 'CYLINDER'),
+    ('ICO_SPHERE', 'Icosphere', 'SPHERE'), ('MESH_CIRCLE', 'Mesh Circle', 'SPHERE'),
+    ('CURVE_CIRCLE', 'Curve Circle', 'SPLINE'),
+), start=48):
+    ACTIONS[f'ADD_PARAMETRIC_{shape}'] = Action(
+        number, f'Add Parametric {label}', 'Create with editable Geometry Nodes modifier settings',
+        'blender_toolbar.add_parametric_primitive', icon, 'OBJECT',
+        properties={'shape': shape}, undo_step=True, context='CURRENT_EDITOR')
+_MESH_SELECTION_MODES = {'SELECT_VERTICES': (True, False, False),
+                         'SELECT_EDGES': (False, True, False),
+                         'SELECT_FACES': (False, False, True)}
+ACTION_ALIASES = {'RENDER_CONTROLS': 'RENDER_SETTINGS', 'SCENE_MATERIALS': 'MATERIALS'}
 ACTION_ITEMS = tuple(
     (identifier, action.label, action.description, action.number)
     for identifier, action in ACTIONS.items()
@@ -115,6 +162,7 @@ ACTION_ITEMS = tuple(
 BASE_ACTIONS = dict(ACTIONS)
 MENUS = {}
 _action_items = ACTION_ITEMS
+_picker_items = tuple(item for item in _action_items if item[0] not in ACTION_ALIASES)
 
 
 def action_items(_self=None, _context=None):
@@ -122,9 +170,13 @@ def action_items(_self=None, _context=None):
     return _action_items
 
 
+def action_picker_items(_self=None, _context=None):
+    return _picker_items
+
+
 def configure_custom(commands=(), menus=()):
     """Compile already validated declarative commands; never execute while loading."""
-    global _action_items
+    global _action_items, _picker_items
     compiled = dict(BASE_ACTIONS)
     for command in commands:
         key = command['id']
@@ -132,6 +184,12 @@ def configure_custom(commands=(), menus=()):
                                f"Run {command['operator']}", command['operator'], command['icon'],
                                execution=command['execution'], properties=command['properties'],
                                context=command['context'], undo_step=command.get('undo_step', False))
+        if (command['label'].strip().casefold() == 'save'
+                and command['operator'] == 'wm.save_mainfile' and not command['properties']):
+            # Older layouts built a plain Save action before the native action existed.
+            original = compiled[key]
+            compiled[key] = replace(BASE_ACTIONS['SAVE_FILE'], number=original.number,
+                                    label=original.label, icon=original.icon)
     for menu in menus:
         key = menu['id']
         compiled[key] = Action(1000 + (crc32(key.encode()) & 0x3fffffff), menu['label'],
@@ -144,6 +202,7 @@ def configure_custom(commands=(), menus=()):
     MENUS.update((menu['id'], menu) for menu in menus)
     _action_items = tuple((key, ('Menu: ' if entry.menu_id else '') + entry.label,
                            entry.description, entry.number) for key, entry in ACTIONS.items())
+    _picker_items = tuple(item for item in _action_items if item[0] not in ACTION_ALIASES)
 
 
 def operator_properties_error(rna, properties):
@@ -282,6 +341,22 @@ def execute_command(context, entry: Action, record_undo: bool):
     if (record_undo and entry.undo_step and 'FINISHED' in result
             and context.preferences.edit.use_global_undo and bpy.ops.ed.undo_push.poll()):
         bpy.ops.ed.undo_push(message=entry.label)
+    if (entry.operator in {'object.modifier_add', 'blender_toolbar.add_parametric_primitive'}
+            and 'FINISHED' in result and not bpy.app.background):
+        obj = context.active_object
+        if obj is not None and obj.modifiers:
+            modifier = obj.modifiers[-1]
+            obj.modifiers.active = modifier
+            modifier.show_expanded = True
+            area = next((area for area in context.screen.areas if area.type == 'PROPERTIES'
+                         and area.spaces.active.pin_id in (None, obj)), None)
+            if area is None:
+                error = open_editor(context, 'MODIFIER')
+                if error:
+                    print(f'BlenderToolbar: {error}')
+            else:
+                area.spaces.active.context = 'MODIFIER'
+                area.tag_redraw()
     return result
 
 
@@ -303,7 +378,7 @@ def run_action(context, window_x: int, action: str, popup: bool = False, record_
         area, region = max(areas, key=lambda pair: pair[0].width * pair[0].height)
         with context.temp_override(area=area, region=region):
             return dispatch_action(context, action, popup, record_undo)
-    target, error = resolve_viewport(context)
+    target, error = resolve_viewport(context, startup_default=action in {'ADD_BOX_TOOL', 'ADD_PLANE', 'ADD_RECTANGLE_CURVE'})
     if error:
         return error
     viewport, region = target
@@ -330,13 +405,16 @@ def dispatch_action(context, action: str, popup: bool = False, record_undo: bool
             result = bpy.ops.blender_toolbar.action_popup('INVOKE_DEFAULT', action=action,
                                                           viewport_id=str(context.area.as_pointer()))
         else:
+            selection_mode = _MESH_SELECTION_MODES.get(action)
+            if selection_mode is not None and selection_mode == tuple(context.scene.tool_settings.mesh_select_mode):
+                return None
             operator, error = resolve_operator(entry)
             if error:
                 return error
             result = execute_command(context, entry, record_undo)
     except (RuntimeError, TypeError, ValueError) as error:
         return f"{entry.label}: {error}"
-    if not result.intersection({'FINISHED', 'RUNNING_MODAL'}):
+    if not result.intersection({'FINISHED', 'RUNNING_MODAL', 'INTERFACE'}):
         return f"{entry.label} did not complete"
     return None
 

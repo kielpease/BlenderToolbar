@@ -1,5 +1,42 @@
 # Changelog
 
+## 1.0.0 - Stable - 2026-12-06
+
+- First stable BlenderToolbar release. Drops the prototype label and warning while retaining the existing add-on identity and layout format.
+- Includes native Open and Save, isolation and edit controls, modifier shortcuts, world-aligned drag placement, parametric primitives, and the updated icons from 0.1.53 through 0.1.59.
+
+## 0.1.59 - Development
+
+- Use a classic two-reel movie camera icon for Add Camera.
+
+## 0.1.58 - Development
+
+- Align Plane and Rectangle drag placement to world X/Y at the 3D cursor height.
+
+## 0.1.57 - Development
+
+- Add parametric mesh and curve primitives with persistent Geometry Nodes modifier controls.
+- Open Toolbar Setup in the full-width Properties host.
+
+## 0.1.56 - Development
+
+- Add a native Save File action and make existing plain Save commands work without a remembered viewport. Unsaved files open the native Save As dialog.
+
+## 0.1.55 - Development
+
+- Show the Modifiers tab and activate the newly added modifier.
+- Drag to size Add Plane and Add Rectangle Curve. Keep separate at-cursor actions.
+
+## 0.1.54 - Development
+
+- Add Isolate Selection, Add Mirror Modifier, Toggle Edit Mode, Vertex/Edge/Face Select, and Open File actions.
+- Add the approved isolation and pen-nib spline icons, sort the icon picker, and hide duplicate render and material actions from new button searches.
+
+## 0.1.53 - Development
+
+- Activate Add Box Tool at startup in the largest non-camera viewport when no viewport has been used.
+- Expose Render Tile Size for Cycles in Render Settings.
+
 ## 0.1.52 - Development - 2026-12-01
 
 - Open Blender?s active config folder from Toolbar Setup and choose or reset the Windows startup splash PNG.

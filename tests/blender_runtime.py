@@ -10,7 +10,7 @@ import addon_utils
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 module = addon_utils.enable('blender_toolbar', default_set=True)
-assert module.bl_info['version'] == (0, 1, 52)
+assert module.bl_info['version'] == (1, 0, 0)
 from blender_toolbar import registration
 from blender_toolbar.icons import native as native_icons
 from blender_toolbar.actions import viewports, viewport_focus, materials
@@ -50,7 +50,7 @@ for _ in range(3):
     addon_utils.enable('blender_toolbar', default_set=True)
     assert len([handler for handler in bpy.app.handlers.load_post if handler is viewports.clear_targets]) == 1
     assert not native_icons.errors(), native_icons.errors()
-    assert native_icons.resource_counts()[:2] == (0, 57)
+    assert native_icons.resource_counts()[:2] == (0, 58)
     if bpy.context.window_manager.keyconfigs.addon:
         assert len(owned_keymaps()) == 20
         focus = next(item for item in owned_keymaps() if item.idname == 'blender_toolbar.viewport_focus')
@@ -110,6 +110,11 @@ with context.temp_override(area=host):
     assert is_toolbar(host.spaces.active)
     target, error = viewports.resolve_viewport(context)
     assert target is None and 'Click' in error
+    if not bpy.app.background:
+        assert run_action(context, 0, 'ADD_BOX_TOOL') is None
+        assert not viewports._targets
+    startup_target, error = viewports.resolve_viewport(context, startup_default=True)
+    assert error is None and startup_target[0] == perspective_view
 region = next(region for region in perspective_view.regions if region.type == 'WINDOW')
 with context.temp_override(area=perspective_view, region=region):
     assert viewports.BLENDERTOOLBAR_OT_remember_viewport.invoke(None, context, None) == {'PASS_THROUGH'}

@@ -62,9 +62,9 @@ def add_objects_without_target():
     window.scene.cursor.location = (3, 4, 5)
     cube = None
     for action, kind in (('ADD_CUBE', 'MESH'), ('ADD_UV_SPHERE', 'MESH'),
-                         ('ADD_CYLINDER', 'MESH'), ('ADD_PLANE', 'MESH'),
+                         ('ADD_CYLINDER', 'MESH'), ('ADD_PLANE_AT_CURSOR', 'MESH'),
                          ('ADD_CAMERA', 'CAMERA'), ('ADD_AREA_LIGHT', 'LIGHT'),
-                         ('ADD_RECTANGLE_CURVE', 'CURVE')):
+                         ('ADD_RECTANGLE_AT_CURSOR', 'CURVE')):
         before = len(window.scene.objects)
         with bpy.context.temp_override(window=window, area=host, region=region):
             error = run_action(bpy.context, 0, action, record_undo=True)
@@ -77,7 +77,7 @@ def add_objects_without_target():
             cube = obj
         if action == 'ADD_AREA_LIGHT':
             assert obj.data.type == 'AREA' and obj.data.shape == 'RECTANGLE'
-        if action == 'ADD_RECTANGLE_CURVE':
+        if action == 'ADD_RECTANGLE_AT_CURSOR':
             assert obj.data.splines[0].use_cyclic_u
     return cube
 
@@ -117,7 +117,7 @@ def tick():
                 before_objects = len(window.scene.objects)
                 bpy.ops.object.mode_set(mode='EDIT')
                 assert 'Object Mode' in run_action(bpy.context, 0, 'ADD_CAMERA')
-                error = run_action(bpy.context, 0, 'ADD_PLANE')
+                error = run_action(bpy.context, 0, 'ADD_PLANE_AT_CURSOR')
                 assert error is None, error
                 bpy.ops.object.mode_set(mode='OBJECT')
                 assert len(cube.data.vertices) == before_vertices + 4

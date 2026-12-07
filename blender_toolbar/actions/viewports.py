@@ -20,14 +20,18 @@ def remember_viewport(context) -> None:
     )
 
 
-def resolve_viewport(context):
-    """Return the last interacted viewport, or the sole viewport; never guess among several."""
+def resolve_viewport(context, *, startup_default=False):
+    """Resolve the last interacted viewport, with an optional startup default."""
     viewports = [area for area in context.screen.areas if area.type == 'VIEW_3D']
     target = _targets.get(context.window.as_pointer())
     viewport = next((area for area in viewports if target == (
         context.screen.as_pointer(), area.as_pointer())), None)
     if viewport is None and len(viewports) == 1:
         viewport = viewports[0]
+    if viewport is None and startup_default and target is None:
+        viewport = max(viewports, key=lambda area: (
+            area.spaces.active.region_3d.view_perspective != 'CAMERA',
+            area.width * area.height, -area.x, area.y), default=None)
     if viewport is None:
         return None, 'Click or navigate in the 3D Viewport you want to use, then click the toolbar'
     region = next((region for region in viewport.regions if region.type == 'WINDOW'), None)

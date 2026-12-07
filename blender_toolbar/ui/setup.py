@@ -7,7 +7,7 @@ import bpy
 from bpy_extras.io_utils import ExportHelper, ImportHelper
 
 from ..icons import native as native_icons
-from ..actions.mesh_actions import ACTIONS, action_items
+from ..actions.mesh_actions import ACTIONS, ACTION_ALIASES, action_picker_items
 from ..preferences.buttons import (
     MAX_BUTTONS, append_button, export_layout, get_preferences, import_layout, initialize, layout_error,
 )
@@ -150,7 +150,7 @@ class BLENDERTOOLBAR_OT_choose_action(bpy.types.Operator):
     bl_property = "action"
 
     button_id: bpy.props.StringProperty()
-    action: bpy.props.EnumProperty(items=action_items, default=0)
+    action: bpy.props.EnumProperty(items=action_picker_items, default=0)
 
     def invoke(self, context, event):
         context.window_manager.invoke_search_popup(self)
@@ -189,7 +189,7 @@ def _setup_columns(layout):
 def draw_setup(layout, preferences):
     """Draw the live settings."""
     from .workspace import status
-    layout.prop(preferences, 'popup_host')
+    layout.prop(preferences, 'popup_host', text='Other Toolbar Windows')
     if preferences.popup_host == 'SIDEBAR':
         layout.label(text='Applies next time a toolbar window opens. Drag the sidebar divider to widen it.')
     shortcuts = layout.row(align=True)
@@ -229,7 +229,7 @@ def draw_setup(layout, preferences):
         picker.operator_context = "INVOKE_DEFAULT"
         choose = picker.operator("blender_toolbar.choose_action", text="Separator / Group" if button.kind == "SEPARATOR" else ACTIONS[button.action].label, icon="VIEWZOOM")
         choose.button_id = button.button_id
-        choose.action = button.action
+        choose.action = ACTION_ALIASES.get(button.action, button.action)
         icon.enabled = button.kind == "BUTTON"
         icon.prop(button, "icon", text="")
         popup.enabled = (button.kind == "BUTTON" and ACTIONS[button.action].properties_context is None

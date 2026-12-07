@@ -60,6 +60,9 @@ class BLENDERTOOLBAR_OT_render_controls(bpy.types.Operator):
                 if name == 'adaptive_threshold':
                     row.enabled = cycles.use_adaptive_sampling
                 _prop_if(row, cycles, name, 'Render Samples' if name == 'samples' else None)
+            memory = layout.box()
+            memory.label(text='Cycles Memory')
+            _prop_if(memory, cycles, 'tile_size', 'Render Tile Size')
         elif engine == 'BLENDER_EEVEE':
             eevee = getattr(scene, 'eevee', None)
             box.label(text='EEVEE Sampling')

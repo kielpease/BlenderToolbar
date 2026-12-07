@@ -42,7 +42,7 @@ ICON_ITEMS = (
     ("LIGHT", "Light", "Blender light icon", 22),
     ("CAMERA_DATA", "Camera Data", "Blender camera data icon", 23),
     ("OBJECT_DATA", "Object Data", "Blender object data icon", 24),
-    ("EDITMODE_HLT", "Editmode Hlt", "Blender editmode hlt icon", 25),
+    ("EDITMODE_HLT", "Edit Mode", "Edit Mode toggle", 25),
     ("TRASH", "Trash", "Blender trash icon", 26),
     ("DUPLICATE", "Duplicate", "Blender duplicate icon", 27),
     ("FILE_TICK", "Save Confirmed", "Save icon with a checkmark", 28),
@@ -58,7 +58,7 @@ ICON_ITEMS = (
     ("PLAY", "Play", "Blender play icon", 38),
     ("PAUSE", "Pause", "Blender pause icon", 39),
     ("ADD", "Add", "Blender add icon", 40),
-    ("VIEWZOOM", "Viewzoom", "Blender viewzoom icon", 41),
+    ("VIEWZOOM", "Zoom", "Magnifying glass", 41),
     ("AREA_LIGHT", "Area Light", "Rectangular Area Light", 42),
     ("RECTANGLE", "Rectangle", "Rectangle curve", 43),
     ("RENDER_SETTINGS", "Render Settings", "Teapot with a gear", 44),
@@ -75,7 +75,9 @@ ICON_ITEMS = (
     ("FACE_SELECT", "Face Select", "Highlighted face", 55),
     ("EDGE_SELECT", "Edge Select", "Highlighted edge", 56),
     ("VERTEX_SELECT", "Vertex Select", "Highlighted vertices", 57),
+    ("ISOLATE", "Isolate", "Cube inside focus brackets", 58),
 )
+ICON_ITEMS = ICON_ITEMS[:2] + tuple(sorted(ICON_ITEMS[2:], key=lambda item: item[1].casefold()))
 _SETTINGS = (
     "button_height", "font_size", "button_color", "button_radius",
     "button_highlight_color", "custom_icon_color", "icon_color", "popup_host",

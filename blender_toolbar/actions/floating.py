@@ -160,7 +160,8 @@ def show(operator, context, width=600, confirm_text=''):
         entry['title'] = ACTIONS[operator.action].label
     from ..preferences.buttons import current_layout
     area = context.area
-    entry['host'] = getattr(current_layout(context), 'popup_host', 'PROPERTIES')
+    entry['host'] = ('PROPERTIES' if entry['operator'] == 'blender_toolbar.setup'
+                     else getattr(current_layout(context), 'popup_host', 'PROPERTIES'))
     if entry['host'] == 'SIDEBAR':
         area.spaces.active.show_region_ui = True
         area.spaces.active.show_line_highlight = False

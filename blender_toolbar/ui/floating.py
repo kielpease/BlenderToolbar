@@ -16,7 +16,7 @@ def preferred_size(context, identifier, properties):
         'setup': (960, min(600, 385 + 25 * len(preferences.buttons))),
         'render_controls': (480, 600),
         'scene_materials': (640, 354),
-        'rename_selected': (360, 180),
+        'rename_selected': (360, 265),
         'action_popup': (300, 180),
         'custom_command': (640, 480),
         'custom_menu_editor': (760, 240 + 25 * len(MENUS.get(properties.get('identifier'), {}).get('items', []))),
@@ -106,7 +106,9 @@ def _draw_controls(layout, context):
             layout.separator(factor=1.5)
             rename = layout.row()
             rename.scale_y = 1.8
-            rename.operator('blender_toolbar.apply_panel', text='Rename Objects', icon='FONT_DATA')
+            from ..icons import native
+            rename.operator('blender_toolbar.apply_panel', text='Rename Objects',
+                            icon_value=native.icon_value('RENAME'))
         else:
             layout.separator()
             layout.operator('blender_toolbar.apply_panel', text=entry['confirm_text'])
