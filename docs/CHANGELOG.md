@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.10 - Development
+
+- Pass Alt mouse input through during placement and show live dimensions for Rectangle Curve and Plane. Ctrl anchors the drag at the center.
+- Start Parametric Rectangle Curve in drag mode with Parametric Primitives 0.1.7.
+
 ## 1.0.9 - Stable
 
 - Show the current scene World above object materials in the built-in Materials browser and open its shader graph in World mode.

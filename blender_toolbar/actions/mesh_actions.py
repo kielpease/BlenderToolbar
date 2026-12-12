@@ -147,7 +147,7 @@ for number, (shape, label, icon) in enumerate((
     ('ICO_SPHERE', 'Icosphere', 'SPHERE'), ('MESH_CIRCLE', 'Mesh Circle', 'SPHERE'),
     ('CURVE_CIRCLE', 'Curve Circle', 'SPLINE'), ('TUBE', 'Tube', 'TUBE'),
 ), start=48):
-    drag = shape in {'CUBE', 'UV_SPHERE', 'PLANE', 'CYLINDER', 'CONE', 'TUBE'}
+    drag = shape in {'CUBE', 'UV_SPHERE', 'PLANE', 'CYLINDER', 'CONE', 'TUBE', 'RECTANGLE'}
     ACTIONS[f'ADD_PARAMETRIC_{shape}'] = Action(
         number, f'Add Parametric {label}', 'Create with editable Geometry Nodes modifier settings',
         'blender_parametric_primitives.draw' if drag else 'blender_parametric_primitives.add',

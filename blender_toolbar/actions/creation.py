@@ -1,5 +1,6 @@
 """Create requested scene objects in the dispatcher's validated viewport context."""
 
+import blf
 import bpy
 import gpu
 from bpy.app.handlers import persistent
@@ -13,6 +14,10 @@ from mathutils.geometry import intersect_line_plane
 
 _placements = set()
 _CORNERS = ((-1, -1), (1, -1), (1, 1), (-1, 1))
+_FIXED_LENGTH_UNITS = {
+    'KILOMETERS': 'km', 'METERS': 'm', 'CENTIMETERS': 'cm', 'MILLIMETERS': 'mm',
+    'MICROMETERS': 'um', 'MILES': 'mi', 'FEET': 'ft', 'INCHES': 'in', 'THOU': 'thou',
+}
 _WORLD_Z = Vector((0, 0, 1))
 
 
@@ -81,6 +86,19 @@ class BLENDERTOOLBAR_OT_add_rectangle_curve(bpy.types.Operator):
         return {'FINISHED'}
 
 
+def format_dimension(value, units):
+    """Format a viewport distance using the scene's length units."""
+    if units.system == 'NONE':
+        return f'{value:.5g}'
+    unit = _FIXED_LENGTH_UNITS.get(units.length_unit)
+    if unit and not units.use_separate:
+        meters_per_unit = bpy.utils.units.to_value(units.system, 'LENGTH', f'1 {unit}')
+        return f'{value * units.scale_length / meters_per_unit:.5g} {unit}'
+    return bpy.utils.units.to_string(
+        units.system, 'LENGTH', value * units.scale_length, precision=4,
+        split_unit=units.use_separate, compatible=False)
+
+
 class BLENDERTOOLBAR_OT_drag_surface(bpy.types.Operator):
     """Drag opposite corners along world X/Y at the 3D cursor height."""
 
@@ -109,7 +127,11 @@ class BLENDERTOOLBAR_OT_drag_surface(bpy.types.Operator):
         self.scene = context.scene
         self.start = None
         self.end = None
+        self.centered = False
+        self.pointer = self.mouse(event)
         self.handle = bpy.types.SpaceView3D.draw_handler_add(self.draw_preview, (), 'WINDOW', 'POST_VIEW')
+        self.dimensions_handle = bpy.types.SpaceView3D.draw_handler_add(
+            self.draw_dimensions, (), 'WINDOW', 'POST_PIXEL')
         _placements.add(self)
         context.window_manager.modal_handler_add(self)
         return {'RUNNING_MODAL'}
@@ -117,7 +139,9 @@ class BLENDERTOOLBAR_OT_drag_surface(bpy.types.Operator):
     def finish(self):
         if self.handle is not None:
             bpy.types.SpaceView3D.draw_handler_remove(self.handle, 'WINDOW')
+            bpy.types.SpaceView3D.draw_handler_remove(self.dimensions_handle, 'WINDOW')
             self.handle = None
+            self.dimensions_handle = None
             _placements.discard(self)
         try:
             if self.area in tuple(self.window.screen.areas):
@@ -134,10 +158,13 @@ class BLENDERTOOLBAR_OT_drag_surface(bpy.types.Operator):
                 or not self.poll(context)):
             self.finish()
             return {'CANCELLED'}
+        if event.alt and (self.start is None or event.type in {'LEFTMOUSE', 'MIDDLEMOUSE', 'RIGHTMOUSE', 'MOUSEMOVE'}):
+            return {'PASS_THROUGH'}
         if event.type in {'ESC', 'RIGHTMOUSE'} and event.value == 'PRESS':
             self.finish()
             return {'CANCELLED'}
-        if event.type == 'MOUSEMOVE' and self.start is not None:
+        if (event.type in {'MOUSEMOVE', 'LEFT_CTRL', 'RIGHT_CTRL', 'LEFT_SHIFT', 'RIGHT_SHIFT'}
+                and self.start is not None):
             self.update_corner(context.region_data, event)
             return {'RUNNING_MODAL'}
         if event.type != 'LEFTMOUSE':
@@ -151,6 +178,9 @@ class BLENDERTOOLBAR_OT_drag_surface(bpy.types.Operator):
                 self.report({'WARNING'}, 'Use Top view or tilt the viewport so you can see the X/Y grid')
                 return {'RUNNING_MODAL'}
             self.end = self.start.copy()
+            self.centered = event.ctrl
+            self.pointer = self.mouse(event)
+            self.area.tag_redraw()
             return {'RUNNING_MODAL'}
         if event.value == 'RELEASE' and self.start is not None:
             valid = self.update_corner(context.region_data, event)
@@ -201,12 +231,48 @@ class BLENDERTOOLBAR_OT_drag_surface(bpy.types.Operator):
             delta.x = size if delta.x >= 0 else -size
             delta.y = size if delta.y >= 0 else -size
         self.end = self.start + delta
+        self.centered = event.ctrl
+        self.pointer = self.mouse(event)
         self.area.tag_redraw()
         return True
 
     def dimensions(self):
         delta = self.end - self.start
+        if self.centered:
+            return self.start, 2 * abs(delta.x), 2 * abs(delta.y)
         return (self.start + self.end) / 2, abs(delta.x), abs(delta.y)
+
+    def draw_dimensions(self):
+        context = bpy.context
+        if (context.window != self.window or context.area != self.area
+                or context.region != self.region or self.start is None):
+            return
+        _, length, width = self.dimensions()
+        values = [('Length', length), ('Width', width)]
+
+        units = self.scene.unit_settings
+        lines = [f'{label}: {format_dimension(value, units)}' for label, value in values]
+        scale = context.preferences.system.ui_scale
+        font = 0
+        blf.size(font, 13 * scale)
+        padding, line_height = 8 * scale, 19 * scale
+        box_width = max(blf.dimensions(font, line)[0] for line in lines) + 2 * padding
+        box_height = line_height * len(lines) + padding
+        x, y = self.pointer
+        left = max(0, min(x + 16 * scale, self.region.width - box_width))
+        bottom = min(max(0, y + 18 * scale), max(0, self.region.height - box_height))
+        right, top = left + box_width, bottom + box_height
+
+        shader = gpu.shader.from_builtin('UNIFORM_COLOR')
+        shader.bind()
+        shader.uniform_float('color', (0.06, 0.06, 0.06, 1.0))
+        batch_for_shader(shader, 'TRI_FAN', {
+            'pos': ((left, bottom), (right, bottom), (right, top), (left, top)),
+        }).draw(shader)
+        blf.color(font, 0.95, 0.95, 0.95, 1.0)
+        for index, line in enumerate(lines, 1):
+            blf.position(font, left + padding, top - index * line_height + padding / 2, 0)
+            blf.draw(font, line)
 
     def draw_preview(self):
         context = bpy.context
