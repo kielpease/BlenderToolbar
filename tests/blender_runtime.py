@@ -11,7 +11,7 @@ import addon_utils
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 module = addon_utils.enable('blender_toolbar', default_set=True)
-assert module.bl_info['version'] == (1, 0, 10)
+assert module.bl_info['version'] == (1, 0, 11)
 from blender_toolbar import registration
 from blender_toolbar.icons import native as native_icons
 from blender_toolbar.actions import viewports, viewport_focus, materials
@@ -77,7 +77,7 @@ for _ in range(3):
     addon_utils.enable('blender_toolbar', default_set=True)
     assert len([handler for handler in bpy.app.handlers.load_post if handler is viewports.clear_targets]) == 1
     assert not native_icons.errors(), native_icons.errors()
-    assert native_icons.resource_counts()[:2] == (0, 60)
+    assert native_icons.resource_counts()[:2] == (0, 61)
     if bpy.context.window_manager.keyconfigs.addon:
         assert len(owned_keymaps()) == 20
         focus = next(item for item in owned_keymaps() if item.idname == 'blender_toolbar.viewport_focus')

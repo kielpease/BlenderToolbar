@@ -1,6 +1,6 @@
 # Stable release
 
-Install [BlenderToolbar 1.0.9](BlenderToolbar-1.0.9.zip) through Blender
+Install [BlenderToolbar 1.0.11](BlenderToolbar-1.0.11.zip) through Blender
 Preferences > Add-ons > Install from Disk. Enable the add-on and restart Blender.
 
 The [release manifest](manifest.json) lists the companion builds and their
@@ -9,6 +9,9 @@ install it separately.
 
 [Toolbar checksum](SHA256SUMS) ? [Tool setup](../tools/README.md) ? [Splash images](../splash/) ? [Changelog](../docs/CHANGELOG.md)
 
-On Windows with Blender 5.2.5 LTS, the development checks verified the toolbar
-overflow menu and the built-in Materials browser's pinned World shader.
+Promoted on 2026-12-17. Verified on Windows with Blender 5.2.5 LTS: independent
+tool windows survive Spacebar focus cycles, the RenderView frame-buffer button
+opens/reuses its viewer, and the approved icon retains its cyan arrow at toolbar
+sizes. The [shared config](../config/README.md) includes the saved toolbar layout
+and startup scene/workspace. Exact 5.2.4 and wider DPI/monitor coverage remain open.
 Previous toolbar stable builds are available in Git history.

@@ -6,3 +6,6 @@
 SHA256SUMS text eol=lf
 *.svg text eol=lf
 *.txt text eol=lf
+# Preserve the owner-approved saved snapshot byte-for-byte across machines.
+/config/blender_toolbar/layout.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/config/startup/startup.blend binary

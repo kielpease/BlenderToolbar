@@ -7,7 +7,7 @@
     0.12941023707389832,
     0.12941023707389832
   ],
-  "button_radius": 5,
+  "button_radius": 6,
   "button_highlight_color": [
     0.31644976139068604,
     0.31644976139068604,
@@ -15,9 +15,9 @@
   ],
   "custom_icon_color": true,
   "icon_color": [
-    0.5882455110549927,
-    0.8588296175003052,
-    0.7019565105438232
+    0.6718866229057312,
+    0.7784752249717712,
+    0.6784419417381287
   ],
   "popup_host": "SIDEBAR",
   "viewport_focus_spacebar": true,
@@ -27,6 +27,14 @@
       "button_id": "b1dc7515f5cd44b29026767a17271d52",
       "label": "",
       "action": "OPEN_PREFERENCES",
+      "icon": "AUTO",
+      "popup": false,
+      "kind": "BUTTON"
+    },
+    {
+      "button_id": "bdc316f248894429be9679a7a3c01a92",
+      "label": "",
+      "action": "OPEN_FILE",
       "icon": "AUTO",
       "popup": false,
       "kind": "BUTTON"
@@ -104,6 +112,14 @@
       "kind": "BUTTON"
     },
     {
+      "button_id": "eabf2fa73fdf447aa7c5c96b1305c381",
+      "label": "",
+      "action": "ISOLATE_SELECTION",
+      "icon": "AUTO",
+      "popup": false,
+      "kind": "BUTTON"
+    },
+    {
       "button_id": "c3b776c68e0049dcbe98039d3dd8b2e8",
       "label": "",
       "action": "ADD_CUBE",
@@ -114,7 +130,7 @@
     {
       "button_id": "2630057d4cc2411da8b32c44bff69783",
       "label": "",
-      "action": "ADD_BOX_TOOL",
+      "action": "ADD_PARAMETRIC_CUBE",
       "icon": "AUTO",
       "popup": false,
       "kind": "BUTTON"
@@ -122,7 +138,7 @@
     {
       "button_id": "9866f798de2d4a55ae45780a2d14c394",
       "label": "",
-      "action": "ADD_SPHERE_TOOL",
+      "action": "ADD_PARAMETRIC_UV_SPHERE",
       "icon": "AUTO",
       "popup": false,
       "kind": "BUTTON"
@@ -130,7 +146,7 @@
     {
       "button_id": "12a2d40f7ed34253861646776e85117a",
       "label": "",
-      "action": "ADD_PLANE",
+      "action": "ADD_PARAMETRIC_PLANE",
       "icon": "AUTO",
       "popup": false,
       "kind": "BUTTON"
@@ -138,14 +154,38 @@
     {
       "button_id": "0043778f522944dabdc4564eb3ca58ac",
       "label": "",
-      "action": "ADD_CYLINDER",
+      "action": "ADD_PARAMETRIC_CYLINDER",
       "icon": "AUTO",
       "popup": false,
       "kind": "BUTTON"
     },
     {
+      "button_id": "ae8014e2773545d786c575e97f951738",
+      "label": "",
+      "action": "ADD_PARAMETRIC_CONE",
+      "icon": "AUTO",
+      "popup": false,
+      "kind": "BUTTON"
+    },
+    {
+      "button_id": "3cc11d16be4443aa9bb741a48e7dfd0a",
+      "label": "",
+      "action": "ADD_PARAMETRIC_TUBE",
+      "icon": "AUTO",
+      "popup": false,
+      "kind": "BUTTON"
+    },
+    {
+      "button_id": "1e664136b733462288bdf9a9e129bbef",
+      "label": "Rec",
+      "action": "ADD_RECTANGLE_CURVE",
+      "icon": "RECTANGLE",
+      "popup": false,
+      "kind": "BUTTON"
+    },
+    {
       "button_id": "f84d9168622a46948b381835c346fc51",
-      "label": "Spline",
+      "label": "",
       "action": "ADD_SPLINE",
       "icon": "AUTO",
       "popup": false,
@@ -160,12 +200,44 @@
       "kind": "SEPARATOR"
     },
     {
-      "button_id": "1e664136b733462288bdf9a9e129bbef",
-      "label": "Rec",
-      "action": "ADD_RECTANGLE_CURVE",
-      "icon": "RECTANGLE",
+      "button_id": "98db4f4cb958409d8e979a53cc13a49b",
+      "label": "",
+      "action": "TOGGLE_EDIT_MODE",
+      "icon": "AUTO",
       "popup": false,
       "kind": "BUTTON"
+    },
+    {
+      "button_id": "1e7b407581874c9f8105a8a020721e48",
+      "label": "",
+      "action": "SELECT_VERTICES",
+      "icon": "AUTO",
+      "popup": false,
+      "kind": "BUTTON"
+    },
+    {
+      "button_id": "1bd7853b9e38421c8685af614833df43",
+      "label": "",
+      "action": "SELECT_EDGES",
+      "icon": "AUTO",
+      "popup": false,
+      "kind": "BUTTON"
+    },
+    {
+      "button_id": "2a67cced7395441f88459effdafb31d2",
+      "label": "",
+      "action": "SELECT_FACES",
+      "icon": "AUTO",
+      "popup": false,
+      "kind": "BUTTON"
+    },
+    {
+      "button_id": "e007e94319404831befaef5a9af420ec",
+      "label": "",
+      "action": "ADD_CUBE",
+      "icon": "NONE",
+      "popup": false,
+      "kind": "SEPARATOR"
     },
     {
       "button_id": "14e0cf52145e4ef9b8fac4126059d8d6",
@@ -181,6 +253,14 @@
       "action": "ADD_CAMERA",
       "icon": "AUTO",
       "popup": false,
+      "kind": "BUTTON"
+    },
+    {
+      "button_id": "d24fe1e7595b456781deefe57ad698dd",
+      "label": "MTLs",
+      "action": "MATERIALS",
+      "icon": "AUTO",
+      "popup": true,
       "kind": "BUTTON"
     },
     {
@@ -233,17 +313,17 @@
     },
     {
       "button_id": "141b2b38ab9d46a7bfa5dd100b4d7dd8",
-      "label": "Join Objs",
+      "label": "",
       "action": "JOIN_OBJECTS",
-      "icon": "NONE",
+      "icon": "JOIN",
       "popup": false,
       "kind": "BUTTON"
     },
     {
       "button_id": "77d2ed23d362497288e6dac5317fb020",
-      "label": " Separate Objs",
+      "label": "",
       "action": "SEPARATE_MESH_SELECTION",
-      "icon": "NONE",
+      "icon": "SEPARATE",
       "popup": false,
       "kind": "BUTTON"
     },
@@ -251,6 +331,30 @@
       "button_id": "68393c5c9ddd40549ea2e9de7ceb12d6",
       "label": "Bool",
       "action": "ADD_BOOLEAN_MODIFIER",
+      "icon": "AUTO",
+      "popup": false,
+      "kind": "BUTTON"
+    },
+    {
+      "button_id": "4cb4f01a1a7746b6af5671aa8a459a8d",
+      "label": "",
+      "action": "ADD_MIRROR_MODIFIER",
+      "icon": "AUTO",
+      "popup": false,
+      "kind": "BUTTON"
+    },
+    {
+      "button_id": "834273ab3be94618984704397d0bf8ba",
+      "label": "Center Origin",
+      "action": "ORIGIN_CENTER_OF_MASS",
+      "icon": "AUTO",
+      "popup": false,
+      "kind": "BUTTON"
+    },
+    {
+      "button_id": "5acac4df3baa4b6582724662f4ac4ff8",
+      "label": "Renamer",
+      "action": "RENAME_SELECTED",
       "icon": "AUTO",
       "popup": false,
       "kind": "BUTTON"
@@ -264,32 +368,24 @@
       "kind": "SEPARATOR"
     },
     {
-      "button_id": "d24fe1e7595b456781deefe57ad698dd",
-      "label": "MTLs",
-      "action": "MATERIALS",
-      "icon": "AUTO",
-      "popup": true,
-      "kind": "BUTTON"
-    },
-    {
-      "button_id": "5acac4df3baa4b6582724662f4ac4ff8",
-      "label": "Renamer",
-      "action": "RENAME_SELECTED",
-      "icon": "AUTO",
-      "popup": false,
-      "kind": "BUTTON"
-    },
-    {
       "button_id": "1a49809992c9470c9b61caf1b2f9f57d",
-      "label": "Render",
+      "label": "",
       "action": "RENDER_SETTINGS",
       "icon": "AUTO",
       "popup": true,
       "kind": "BUTTON"
     },
     {
+      "button_id": "df326b378bbf4c60a94cad045563aa35",
+      "label": "",
+      "action": "CUSTOM_391b42b0279e466895eae90a33812d06",
+      "icon": "RENDERVIEW",
+      "popup": false,
+      "kind": "BUTTON"
+    },
+    {
       "button_id": "985bff08f50542b6a8eaf67c7a73d4dc",
-      "label": "Render",
+      "label": "",
       "action": "CUSTOM_b335ac66ad434ce0bbd64afb2e20579c",
       "icon": "AUTO",
       "popup": false,
@@ -338,6 +434,26 @@
       "execution": "EXEC_DEFAULT",
       "context": "VIEW_3D",
       "icon": "SAVE",
+      "properties": {},
+      "undo_step": false
+    },
+    {
+      "id": "CUSTOM_056474f215704cf389a198f0c9d2f520",
+      "label": "Center of Mass",
+      "operator": "object.origin_set",
+      "execution": "EXEC_DEFAULT",
+      "context": "VIEW_3D",
+      "icon": "CURSOR",
+      "properties": {},
+      "undo_step": false
+    },
+    {
+      "id": "CUSTOM_391b42b0279e466895eae90a33812d06",
+      "label": "Open RenderView Pro Window",
+      "operator": "renderview_pro.open",
+      "execution": "EXEC_DEFAULT",
+      "context": "VIEW_3D",
+      "icon": "IMAGE_DATA",
       "properties": {},
       "undo_step": false
     }

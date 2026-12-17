@@ -1,5 +1,54 @@
 ﻿# BlenderToolbar handoff
 
+## Resumed on 2026-12-17
+
+Release follow-up: the owner approved stable promotion and pushes for the project
+updates, plus the latest saved toolbar configuration and saved startup scene/
+workspace. The stable manifest now names Toolbar 1.0.11, Renamer 0.1.17,
+Scene Materials 0.1.8 and Render Settings 0.1.15. RenderView PRO 0.0.69 and
+Parametric Primitives 0.1.18 retain their existing stable versions. config/ holds
+the 49-entry saved toolbar and the December 9 startup.blend, with integrity hashes.
+This authorization supersedes the earlier no-publication notes below.
+
+Follow-up: the user approved the teapot/frame/cyan-arrow concept and requested
+integration. Development 1.0.11 adds OPEN_RENDERVIEW and the shared layout button.
+RenderView PRO stays optional. See config/README.md for applying the new layout;
+existing installed personal layouts are not automatically replaced.
+
+The home handoff was recovered in commit 74a8013. This continuation uses ignored
+local clones under `projects/BlenderObjectRenamer`, `projects/BlenderMaterialBrowser`,
+and `projects/BlenderRenderControls`. Their private edits are not part of a
+public toolbar commit. Existing sibling checkouts and RenderViewPRO's unfinished
+merge were left untouched.
+
+Independent-window hosting and actual simulated Spacebar focus cycles passed
+in Blender 5.2.5 LTS (`5f2fd03c4701`), alongside the local RenderViewPRO working
+tree declaring 0.0.69. Both panels-open-before-focus and panels-open-inside-focus
+were exercised. Fresh-profile tests must dismiss the startup splash, which
+otherwise consumes shortcuts before editor keymaps see them.
+
+The proposed deferred cleanup initially deleted the wrong workspace. It now
+activates and verifies the marked cleanup workspace before invoking delete,
+waits for queued deletion, and preserves ordinary workspaces. Temporary external
+viewers are excluded from modeling-window restoration on disable. See
+[ADR 0001](docs/adr/0001-independent-tool-windows.md).
+
+Source View Layer preservation, new-panel recovery protection, companion host
+edits and Render Settings pass/preset menus are implemented for development.
+Build versions: Toolbar 1.0.10, Object Renamer 0.1.17, Scene Materials 0.1.8,
+Render Settings 0.1.15. Stable archives remain unchanged.
+
+Iteration ZIPs, reports/logs, the original icon concept, and the private
+companion patch bundle are under ignored `dist/`. Icon integration was added
+in the 1.0.11 follow-up above. No commit, push, or stable promotion is included.
+Before switching machines, publish the
+private changes in their repositories or transfer the private patch bundle;
+pushing only this public repo will not transfer ignored companion edits.
+
+See [verification](docs/WINDOW_FIX_VERIFICATION.md) for evidence and commands.
+
+## Original home-machine handoff (historical)
+
 Workspace: D:/Work/BlenderFiles/BlenderToolbar/BlenderToolbar. Read AGENTS.md
 and docs/TEMPORARY_WINDOW_HANDOFF.md first. The Windows runtime used for this
 work is Blender 5.2.5 LTS, build 5f2fd03c4701.

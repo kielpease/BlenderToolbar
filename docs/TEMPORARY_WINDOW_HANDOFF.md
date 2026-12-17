@@ -1,5 +1,10 @@
 # Temporary windows and Viewport Focus
 
+Continuation: independent-main-window hosting and safe deferred cleanup are
+implemented for development. See [verification](WINDOW_FIX_VERIFICATION.md)
+and [ADR 0001](adr/0001-independent-tool-windows.md). The original report below
+documents the failure; a render-window host is not assumed suitable for all editors.
+
 RenderView PRO 0.0.63 fixes a window ownership bug reproduced on Windows with Blender 5.2.5 LTS (build `5f2fd03c4701`). A window created with `bpy.ops.wm.window_new()` was a child of the main Blender window. Viewport Focus duplicated or deleted a workspace, and Blender changed the child's screen. The operating-system window and its title survived, but its editor and screen identity changed.
 
 The verified RenderView PRO fix opens Blender's temporary Render window. From the source window, it temporarily sets `preferences.view.render_display_type` to `'WINDOW'`, invokes `bpy.ops.render.view_show('INVOKE_DEFAULT')`, then restores the preference in `finally`. The result had `window.parent is None` and `window.screen.is_temporary is True`. It stayed a single Image Editor when Viewport Focus expanded or restored the main workspace. If the viewer opened while the focus workspace was active, deleting that workspace could still replace the temporary screen. RenderView PRO rebinds the same owned window only when its replacement screen is temporary and contains a single Image Editor.

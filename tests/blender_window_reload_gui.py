@@ -44,7 +44,7 @@ def tick():
             assert len(host._windows) == 1
             panel = next(w for w in bpy.context.window_manager.windows if w.as_pointer() in host._windows)
             assert panel.screen.show_fullscreen and not source.screen.show_fullscreen
-            assert panel.parent == source
+            assert panel.parent is None
             with bpy.context.temp_override(window=source):
                 bpy.ops.wm.save_as_mainfile(filepath=str(fixture))
                 bpy.ops.wm.open_mainfile(filepath=str(fixture))

@@ -1,5 +1,10 @@
 # Blender 5.2 Python API investigation
 
+Continuation (2026-12-17): independent `wm.window_new_main` frames and deferred
+workspace cleanup were tested on Blender 5.2.5 LTS. See
+[ADR 0001](adr/0001-independent-tool-windows.md) and
+[verification](WINDOW_FIX_VERIFICATION.md). This uses existing editor types.
+
 This records the original Python add-on investigation. The current
 [architecture proposal](ARCHITECTURE.md) uses a designated Text Editor area.
 The [Space API](https://docs.blender.org/api/5.2/bpy.types.Space.html) documents

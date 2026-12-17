@@ -542,3 +542,14 @@ PNG, plus instructions and an allowlist. Blender preferences, startup blend
 files, bookmarks, histories and machine-specific splash paths remain local.
 Existing Import/Export Layout and Choose Startup Splash actions apply the
 snapshot; there is no new settings service or automatic filesystem watcher.
+
+## Approved RenderView frame-buffer action (2026-12-17)
+
+The user approved the teapot inside a square with a cyan opening arrow and
+requested toolbar integration. The bundled SVG uses the existing icon resource
+lifecycle, retaining its accent while receiving the configured foreground tint.
+The built-in OPEN_RENDERVIEW action resolves renderview_pro.open lazily and uses
+the invoking window's context. It neither imports nor enables the optional add-on
+and does not start a render. Missing operators produce an availability message.
+The shared layout adds a button after Render Settings; installed personal layouts
+are retained and can add the action through Setup or import the shared snapshot.

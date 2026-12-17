@@ -4,6 +4,7 @@ from pathlib import Path
 import json
 import sys
 import traceback
+from time import monotonic
 import bpy
 import addon_utils
 
@@ -22,6 +23,7 @@ viewport = next(a for a in source.screen.areas if a.type == 'VIEW_3D')
 region = next(r for r in viewport.regions if r.type == 'WINDOW')
 report = {'passed': False, 'blender': bpy.app.version_string, 'checks': []}
 phase = 0
+started = monotonic()
 
 
 def panel_context(window):
@@ -33,6 +35,7 @@ def panel_context(window):
 def tick():
     global phase
     try:
+        assert monotonic() - started < 90, (phase, floating._windows)
         with bpy.context.temp_override(window=source, area=viewport, region=region):
             if phase == 0:
                 viewports.remember_viewport(bpy.context)
@@ -104,7 +107,7 @@ def tick():
                 assert len(floating._windows) == 1
                 assert run_action(bpy.context, 0, 'RENAME_SELECTED') is None
             elif phase == 5:
-                assert len(floating._windows) == 2
+                assert len(floating._windows) == 2, [entry['operator'] for entry in floating._windows.values()]
                 rename = next(w for w in bpy.context.window_manager.windows if floating._windows.get(w.as_pointer(), {}).get('operator') == 'blender_toolbar.rename_selected')
                 with panel_context(rename):
                     floating._windows[rename.as_pointer()]['owner'].base_name = 'Floating Rectangle'
@@ -137,6 +140,8 @@ def tick():
                     assert bpy.ops.blender_toolbar.setup('INVOKE_DEFAULT') == {'FINISHED'}
             elif phase == 8:
                 panel = next(w for w in bpy.context.window_manager.windows if w != source)
+                if 'pending_invoke' in floating._windows[panel.as_pointer()]:
+                    return 0.2
                 assert floating._windows[panel.as_pointer()]['confirm_text'] == 'Save Toolbar'
                 with panel_context(panel):
                     assert bpy.ops.blender_toolbar.apply_panel() == {'FINISHED'}

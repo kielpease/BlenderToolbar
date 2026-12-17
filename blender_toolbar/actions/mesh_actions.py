@@ -158,6 +158,10 @@ ACTIONS['ORIGIN_CENTER_OF_MASS'] = Action(
     58, 'Origin to Center of Mass', 'Move the origin to the surface center of mass and keep the geometry in place',
     'object.origin_set', 'PIVOT_CURSOR', 'OBJECT', properties={'type': 'ORIGIN_CENTER_OF_MASS'},
     native_icon='PIVOT_CURSOR', undo_step=True, context='CURRENT_EDITOR')
+ACTIONS['OPEN_RENDERVIEW'] = Action(
+    59, 'Open RenderView Frame Buffer', 'Open the RenderView PRO frame buffer',
+    'renderview_pro.open', 'RENDERVIEW', execution='INVOKE_DEFAULT',
+    provider='renderview_pro', native_icon='RENDER_RESULT', context='WINDOW', panel=True)
 
 _MESH_SELECTION_MODES = {'SELECT_VERTICES': (True, False, False),
                          'SELECT_EDGES': (False, True, False),
@@ -259,6 +263,8 @@ def resolve_operator(entry: Action):
     except (AttributeError, KeyError, RuntimeError):
         if entry.provider == 'parametric_primitives':
             return None, 'Install and enable Parametric Primitives to use this toolbar action'
+        if entry.provider == 'renderview_pro':
+            return None, 'Install and enable RenderView PRO to open its frame buffer'
         return None, f"{entry.label} is unavailable; its operator is not registered"
     error = operator_properties_error(rna, entry.properties)
     if error:

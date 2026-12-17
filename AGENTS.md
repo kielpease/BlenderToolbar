@@ -72,8 +72,10 @@
   snapshot. Independent tool stable archives belong in their private repos.
   The user also approved the shared config/blender_toolbar/layout.json and
   config/SSI_Splash.png snapshot on 2026-12-02 for home/laptop synchronization.
-  Raw Blender preferences and startup
-  workspaces remain local and must not be committed.
+  On 2026-12-17 the user explicitly approved publishing the latest saved toolbar
+  layout and saved startup scene/workspace as config/startup/startup.blend, plus
+  stable promotion and pushes for the project updates. This is the sole approved
+  startup-file exception. Raw userpref.blend and unrelated personal files stay local.
 
 ## Agent skills
 

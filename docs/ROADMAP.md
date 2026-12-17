@@ -338,3 +338,23 @@ exact 5.2.4 verification is open. See stable/manifest.json for the snapshot.
 
 Show ray visibility and light linking controls for the selected light object
 in the same Light Data Properties panel.
+
+## Temporary-window continuation — 2026-12-17
+
+Resume the RenderViewPRO handoff before the future light panel. Development
+1.0.10 uses independent panel frames, preserves the source View Layer, and
+defers deletion of a focus workspace while a viewer still uses it. Cleanup
+verifies the real workspace before deletion and excludes unrelated temporary
+viewers from modeling-window restoration.
+
+Private companion continuations: Object Renamer 0.1.17, Scene Materials 0.1.8,
+Render Settings 0.1.15, including pass/output-size menus. Actual Spacebar cycles,
+nested panel ordering, and source-context preservation passed on Blender 5.2.5
+LTS. See [verification](WINDOW_FIX_VERIFICATION.md). Icon integration, stable
+promotion, exact 5.2.4, wider DPI/multi-monitor coverage, and repository
+publication remain separate steps.
+
+The owner subsequently approved stable promotion and pushes on 2026-12-17.
+Toolbar 1.0.11 and the three companion builds are the accepted stable snapshots.
+The requested saved startup scene/workspace and current toolbar layout are
+allowlisted under config/ with restoration instructions and checksums.

@@ -6,3 +6,7 @@
 !blender_toolbar/
 blender_toolbar/*
 !blender_toolbar/layout.json
+!snapshot.json
+!startup/
+startup/*
+!startup/startup.blend

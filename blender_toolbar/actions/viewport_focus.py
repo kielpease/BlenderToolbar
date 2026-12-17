@@ -143,7 +143,7 @@ def restore(context, window, copy_view=True):
     # windows opened while focus was active, including Blender's Render window.
     if any(other != window and other.workspace == focus for other in context.window_manager.windows):
         window.workspace = original
-        _retired[focus.as_pointer()] = key
+        _retired[focus.as_pointer()] = {'source': key, 'phase': 'WAIT'}
         if not bpy.app.timers.is_registered(_retire_unused):
             bpy.app.timers.register(_retire_unused, first_interval=0.25)
     else:
@@ -161,22 +161,59 @@ def _retire_unused():
     context = bpy.context
     windows = tuple(context.window_manager.windows)
     active = {window.workspace.as_pointer() for window in windows}
-    for pointer, source in tuple(_retired.items()):
+    for pointer, job in tuple(_retired.items()):
         focus = _workspace(pointer)
         if focus is None:
             _retired.pop(pointer)
             continue
-        if pointer in active:
-            continue
-        window = next((candidate for candidate in windows if candidate.as_pointer() == source), None)
+        window = next((candidate for candidate in windows if candidate.as_pointer() == job['source']), None)
         if window is None:
+            job['phase'] = 'WAIT'
+            job.pop('previous', None)
             window = next((candidate for candidate in windows if candidate.parent is None
                            and not candidate.screen.is_temporary), None)
         if window is None:
             continue
-        with context.temp_override(window=window, area=None, region=None, workspace=focus):
-            result = bpy.ops.workspace.delete()
-        if 'FINISHED' in result:
+        if job['phase'] == 'WAIT':
+            if pointer in active or window.screen.is_temporary or window.workspace.get(MARKER):
+                continue
+            # The delete operator uses the window's real workspace; overriding
+            # context.workspace alone can delete the source layout instead.
+            job.update(source=window.as_pointer(), previous=window.workspace.as_pointer(),
+                       phase='ACTIVATE', deadline=monotonic() + 3)
+            window.workspace = focus
+            continue
+        if job['phase'] == 'ACTIVATE':
+            if window.workspace != focus:
+                if monotonic() > job['deadline']:
+                    print('BlenderToolbar: temporary focus workspace cleanup activation timed out')
+                    _retired.pop(pointer)
+                continue
+            # A user may have opened another window during activation.
+            if any(other != window and other.workspace == focus for other in windows):
+                previous = _workspace(job['previous'])
+                if previous is not None:
+                    window.workspace = previous
+                job['phase'] = 'WAIT'
+                continue
+            if not focus.get(MARKER):
+                _retired.pop(pointer)
+                continue
+            with context.temp_override(window=window, area=None, region=None):
+                assert context.workspace == focus
+                result = bpy.ops.workspace.delete()
+            if 'FINISHED' in result:
+                previous = _workspace(job['previous'])
+                if previous is not None:
+                    window.workspace = previous
+                # Deletion is queued by Blender; retain the identity until the
+                # next event-loop turn confirms it has actually been removed.
+                job['phase'] = 'DELETE'
+                job['deadline'] = monotonic() + 3
+            else:
+                _retired.pop(pointer)
+        elif job['phase'] == 'DELETE' and monotonic() > job['deadline']:
+            print('BlenderToolbar: temporary focus workspace removal timed out')
             _retired.pop(pointer)
     return 0.25 if _retired else None
 
@@ -338,12 +375,26 @@ def cleanup():
             bpy.app.timers.unregister(callback)
     _requests.clear()
     for window in list(bpy.context.window_manager.windows):
+        if window.screen.is_temporary:
+            # External render viewers and owned fullscreen panels may share
+            # the workspace tag; they are not focused modeling windows.
+            continue
         if window.workspace.get(MARKER) and window.workspace.as_pointer() not in _retired:
             try:
                 restore(bpy.context, window)
             except _ERRORS as error:
                 print(f'BlenderToolbar: focus cleanup: {error}')
     _sessions.clear()
+    if bpy.app.timers.is_registered(_retire_unused):
+        bpy.app.timers.unregister(_retire_unused)
+    # Never leave a cleanup-driven workspace switch active on disable.
+    for job in _retired.values():
+        previous = _workspace(job.get('previous'))
+        window = next((w for w in bpy.context.window_manager.windows
+                       if w.as_pointer() == job['source']), None)
+        if previous is not None and window is not None:
+            window.workspace = previous
+    _retired.clear()
 
 
 def update_shortcut(preferences, _context):

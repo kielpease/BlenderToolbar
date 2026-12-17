@@ -1,5 +1,8 @@
 Blender native UI icon artwork
 
+Exception: toolbar_renderview.svg is original BlenderToolbar artwork based on
+the user-approved teapot/frame/opening-arrow concept, not copied Blender artwork.
+
 Source: https://github.com/blender/blender
 Source commit: bad613fc4c0956156bbbf44d406b576859bc228c
 Path: release/datafiles/icons_svg/

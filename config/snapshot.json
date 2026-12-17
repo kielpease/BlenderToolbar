@@ -1,0 +1,19 @@
+{
+  "captured": "2026-12-17",
+  "toolbar_entries": 49,
+  "files": [
+    {
+      "path": "blender_toolbar/layout.json",
+      "sha256": "787327d2d2106ac19a05c160dafcd3eda3ddb6d57a6bde9ac72632c3d6d02f5d",
+      "bytes": 11475,
+      "source_saved_at_utc": "2026-12-17T19:34:17.128768+00:00"
+    },
+    {
+      "path": "startup/startup.blend",
+      "sha256": "e443afd68accef3af57ea6b006a4595138864249f089c8021088ee0b4a4b6e28",
+      "bytes": 1340998,
+      "source_saved_at_utc": "2026-12-09T19:09:34+00:00"
+    }
+  ],
+  "notes": "Owner-approved saved startup scene/workspace and toolbar layout; userpref.blend is excluded."
+}

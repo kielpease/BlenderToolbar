@@ -1,36 +1,39 @@
 {
-  "promoted": "2026-12-07",
+  "promoted": "2026-12-17",
   "blender_verified": "5.2.5 LTS",
   "build": "5f2fd03c4701",
   "toolbar": {
-    "version": "1.0.9",
-    "archive": "BlenderToolbar-1.0.9.zip",
-    "sha256": "f1bebf10785aeaa14d5178d481aeb8a1ebd22529fd13f0fdebe4353270f75381"
+    "version": "1.0.11",
+    "archive": "BlenderToolbar-1.0.11.zip",
+    "sha256": "dfbeb4f2d9f5d0f291e443e3bfa7d571b703332a3949616211178f142cea732d"
   },
   "optional_tools": [
     {
       "name": "BlenderMaterialBrowser",
-      "version": "0.1.6",
-      "archive": "blender_material_browser-0.1.6.zip",
-      "sha256": "38a7d499c2f43883ac8e9ff6824dcdc66557e94b7b1debd6187fc320bd72009c",
+      "version": "0.1.8",
+      "archive": "blender_material_browser-0.1.8.zip",
+      "sha256": "467b8ac9eb40202c8fb20add791e79ec781f2c4f43b3942e179ea2fe158066d2",
       "private": true,
-      "url": "https://github.com/kielpease/BlenderMaterialBrowser/blob/main/stable/blender_material_browser-0.1.6.zip"
+      "url": "https://github.com/kielpease/BlenderMaterialBrowser/blob/main/stable/blender_material_browser-0.1.8.zip",
+      "source_commit": "a8dd0ebd57da258594fd65b86c5b5d7f8787e146"
     },
     {
       "name": "BlenderRenderControls",
-      "version": "0.1.14",
-      "archive": "blender_render_controls-0.1.14.zip",
-      "sha256": "f7b54d32c79a49aa1a307949b2d1200462c8cd952d355fdb3f67e771662313df",
+      "version": "0.1.15",
+      "archive": "blender_render_controls-0.1.15.zip",
+      "sha256": "92174b9ecefc8ad73d5fcdc8b1bb7afd39f7cfbcbf34bd9d6e978b65521dcce5",
       "private": true,
-      "url": "https://github.com/kielpease/BlenderRenderControls/blob/main/stable/blender_render_controls-0.1.14.zip"
+      "url": "https://github.com/kielpease/BlenderRenderControls/blob/main/stable/blender_render_controls-0.1.15.zip",
+      "source_commit": "42ed9f8739993e0bae00a48b309afb436c33cb2f"
     },
     {
       "name": "BlenderObjectRenamer",
-      "version": "0.1.16",
-      "archive": "blender_object_renamer-0.1.16.zip",
-      "sha256": "1ff8d75cd3049181b27bd6b9517ad2eb5e91bf55f3849a0fc328cfaa67786c61",
+      "version": "0.1.17",
+      "archive": "blender_object_renamer-0.1.17.zip",
+      "sha256": "d3af171a8b44a034804e3be8dbfe032669f9efe1285ba75b2897aff609ce4370",
       "private": true,
-      "url": "https://github.com/kielpease/BlenderObjectRenamer/blob/main/stable/blender_object_renamer-0.1.16.zip"
+      "url": "https://github.com/kielpease/BlenderObjectRenamer/blob/main/stable/blender_object_renamer-0.1.17.zip",
+      "source_commit": "c92f46243dd7e53c9a606fdd3e27d33a38c465de"
     },
     {
       "name": "BlenderParametricPrimitives",
@@ -38,7 +41,16 @@
       "archive": "blender_parametric_primitives-0.1.18.zip",
       "sha256": "a4a5937bb82d50f951497951e3abb47157693bb8e580469e3360485147818d76",
       "private": true,
-      "url": "https://github.com/kielpease/BlenderParametricPrimitives/blob/main/stable/blender_parametric_primitives-0.1.18.zip"
+      "url": "https://github.com/kielpease/BlenderParametricPrimitives/blob/main/stable/blender_parametric_primitives-0.1.18.zip",
+      "source_commit": "18b8ba710700be9d13fb3b00c920f6b17219cc09"
+    },
+    {
+      "name": "RenderViewPRO",
+      "version": "0.0.69",
+      "archive": "renderview_pro-0.0.69.zip",
+      "sha256": "d6c0f019bf8b7c98052597ca0248ffc71e1c05ca94b15d993cf3b144bbab8d22",
+      "url": "https://github.com/kielpease/RenderViewPRO/blob/main/stable/renderview_pro-0.0.69.zip",
+      "source_commit": "a0c1fc5a9c4477504ab481a595c5386c31d5f87b"
     }
   ]
 }

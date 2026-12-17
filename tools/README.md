@@ -6,9 +6,9 @@ implementation or independent-tool archive is published in the public toolbar re
 
 | Repository | Stable | F3 command |
 | --- | --- | --- |
-| [BlenderMaterialBrowser](https://github.com/kielpease/BlenderMaterialBrowser/tree/main/stable) | 0.1.6 | Scene Materials |
-| [BlenderRenderControls](https://github.com/kielpease/BlenderRenderControls/tree/main/stable) | 0.1.14 | Render Settings |
-| [BlenderObjectRenamer](https://github.com/kielpease/BlenderObjectRenamer/tree/main/stable) | 0.1.16 | Rename Selected Objects |
+| [BlenderMaterialBrowser](https://github.com/kielpease/BlenderMaterialBrowser/tree/main/stable) | 0.1.8 | Scene Materials |
+| [BlenderRenderControls](https://github.com/kielpease/BlenderRenderControls/tree/main/stable) | 0.1.15 | Render Settings |
+| [BlenderObjectRenamer](https://github.com/kielpease/BlenderObjectRenamer/tree/main/stable) | 0.1.17 | Rename Selected Objects |
 | [BlenderParametricPrimitives](https://github.com/kielpease/BlenderParametricPrimitives/tree/main/stable) | 0.1.18 | Add > Parametric Primitives |
 
 Install the individual ZIPs through Blender Preferences > Add-ons > Install from

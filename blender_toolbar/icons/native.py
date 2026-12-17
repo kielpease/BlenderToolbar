@@ -32,6 +32,7 @@ SOURCES = {
     'UNLOCK': 'toolbar_unlock',
     'MATERIAL': 'toolbar_material',
     'RENDER': 'toolbar_render',
+    'RENDERVIEW': 'toolbar_renderview',
     'RENDER_SETTINGS': 'toolbar_render_settings',
     'PREFERENCES': 'toolbar_preferences',
     'LINK': 'toolbar_link',
@@ -110,10 +111,12 @@ def _load_svg(key, path):
     rgba = array('f', preview.image_pixels_float)
     if len(rgba) != width * height * 4:
         raise ValueError('Unexpected SVG preview pixel count')
-    # Preserve antialiased alpha and let the toolbar set the foreground color.
-    white = array('f', (1, 1, 1))
-    for index in range(0, len(rgba), 4):
-        rgba[index:index + 3] = white
+    # Keep the RenderView opening arrow's accent; other artwork is a tintable mask.
+    # Both still receive the configured foreground tint when drawn.
+    if key != 'RENDERVIEW':
+        white = array('f', (1, 1, 1))
+        for index in range(0, len(rgba), 4):
+            rgba[index:index + 3] = white
     _pixels[key] = (width, height, rgba)
     _preview_ids[key] = preview.icon_id
 

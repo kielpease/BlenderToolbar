@@ -93,7 +93,8 @@ def begin(operator, context):
                 raise ValueError('Wait for Viewport Focus to finish before opening a toolbar window')
             origin = {'origin_window': source.window.as_pointer(), 'origin_screen': source.screen.as_pointer(),
                       'origin_area_type': source.area.type,
-                      'origin_area': source.area.as_pointer(), 'origin_scene': source.scene.as_pointer()}
+                      'origin_area': source.area.as_pointer(), 'origin_scene': source.scene.as_pointer(),
+                      'origin_layer': source.view_layer.as_pointer()}
             # A child window follows its parent's workspace. Open an independent frame.
             before = {w.as_pointer() for w in source.window_manager.windows}
             native_before = native_windows.process_windows()
@@ -103,6 +104,7 @@ def begin(operator, context):
             window = next(w for w in source.window_manager.windows if w.as_pointer() not in before)
             native_new = native_windows.process_windows() - native_before
             window.scene = source.scene
+            window.view_layer = source.view_layer
         if window.parent is not None:
             raise ValueError('Blender did not open an independent window')
         area = max(window.screen.areas, key=lambda item: item.width * item.height)
@@ -244,6 +246,10 @@ def _maintain():
     if _recover_after_load:
         _recover_after_load = False
         for key, window in live.items():
+            if key in _windows and not _windows[key].get('close_after_load'):
+                # A panel opened immediately after enabling is already owned;
+                # it is not a stale window restored from a saved file.
+                continue
             if len(window.screen.areas) != 1:
                 continue
             area = window.screen.areas[0]

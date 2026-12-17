@@ -78,6 +78,7 @@ ICON_ITEMS = (
     ("ISOLATE", "Isolate", "Cube inside focus brackets", 58),
     ("CONE", "Cone", "Cone outline", 59),
     ("TUBE", "Tube", "Hollow tube outline", 60),
+    ("RENDERVIEW", "RenderView Frame Buffer", "Teapot in a frame with an opening arrow", 61),
 )
 ICON_ITEMS = ICON_ITEMS[:2] + tuple(sorted(ICON_ITEMS[2:], key=lambda item: item[1].casefold()))
 _SETTINGS = (

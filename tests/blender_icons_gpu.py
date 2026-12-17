@@ -72,6 +72,12 @@ def verify_draw():
                                    and pixels[y][x][3] > 30
                                    for y in range(row*64, (row+1)*64)
                                    for x in range(column*64, (column+1)*64)), 'Extrude neutral edges disappeared'
+                    if key == 'RENDERVIEW' and row == 2:
+                        assert any(pixels[y][x][1] > pixels[y][x][0] + 40
+                                   and pixels[y][x][2] > pixels[y][x][0] + 40
+                                   and pixels[y][x][3] > 100
+                                   for y in range(row*64, (row+1)*64)
+                                   for x in range(column*64, (column+1)*64)), 'RenderView opening arrow lost its cyan accent'
         _seen[_phase].add(window_id)
     except Exception as error:
         _failure = repr(error)
@@ -120,7 +126,7 @@ def advance():
             addon_utils.disable('blender_toolbar', default_set=False)
             assert native.resource_counts() == (0, 0, 0, 0)
             addon_utils.enable('blender_toolbar', default_set=False)
-            assert native.resource_counts()[:2] == (0, 60)
+            assert native.resource_counts()[:2] == (0, 61)
             _phase = 1
             for window in bpy.context.window_manager.windows:
                 for area in window.screen.areas:

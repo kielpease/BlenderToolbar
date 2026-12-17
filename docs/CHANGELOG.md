@@ -1,7 +1,18 @@
 # Changelog
 
+## 1.0.11 - Stable - 2026-12-17
+
+- Add Open RenderView Frame Buffer with the approved teapot-in-a-frame icon and cyan opening arrow.
+- Launch the optional RenderView PRO add-on lazily; show a clear message when it is not enabled.
+- Place the new button after Render Settings in the shared home/laptop layout, preserving existing button identities and render commands.
+- Refresh the shared configuration from the owner's saved 49-entry layout and include the explicitly requested saved startup scene/workspace, with checksums and restoration instructions.
+- Promote the tested window-fix companion builds in their own repositories: Scene Materials 0.1.8, Render Settings 0.1.15, Object Renamer 0.1.17.
+
 ## 1.0.10 - Development
 
+- Open floating toolbar panels in independent main windows and retain their source View Layer.
+- Restore Viewport Focus without replacing tool windows; defer focus-workspace deletion while another window uses it, and verify the real deletion target before cleanup.
+- Preserve newly opened panels during stale-window recovery immediately after enabling the add-on.
 - Pass Alt mouse input through during placement and show live dimensions for Rectangle Curve and Plane. Ctrl anchors the drag at the center.
 - Start Parametric Rectangle Curve in drag mode with Parametric Primitives 0.1.7.
 
