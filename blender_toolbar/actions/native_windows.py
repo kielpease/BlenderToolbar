@@ -108,3 +108,17 @@ def set_title(handle: int, title: str) -> None:
     api = _api()
     if not api.SetWindowTextW(handle, title):
         raise ctypes.WinError(ctypes.get_last_error())
+
+
+def bring_forward(handle: int) -> None:
+    """Raise a newly opened panel without making it always-on-top."""
+    api = _api()
+    if api is None or not handle or not api.IsWindow(handle):
+        return
+    pid = wintypes.DWORD()
+    api.GetWindowThreadProcessId(handle, ctypes.byref(pid))
+    if pid.value != os.getpid():
+        raise ValueError('The panel window no longer belongs to this Blender process')
+    # NOSIZE | NOMOVE | NOACTIVATE
+    if not api.SetWindowPos(handle, None, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010):
+        raise ctypes.WinError(ctypes.get_last_error())

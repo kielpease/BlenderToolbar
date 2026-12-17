@@ -11,6 +11,7 @@ from .viewports import remember_viewport
 MARKER = 'blender_toolbar_viewport_focus'
 _sessions = {}
 _requests = {}
+_retired = {}
 _shortcut = None
 _status = ''
 _ERRORS = (RuntimeError, ValueError, ReferenceError, StopIteration)
@@ -138,15 +139,46 @@ def restore(context, window, copy_view=True):
     index = int(marker['viewport_index'])
     if values is not None and index < len(targets):
         _apply_view(targets[index], values)
-    # Native deletion also updates child windows linked to this workspace.
-    # It removes only our generated copy; explicitly select the saved source.
-    with context.temp_override(window=window, area=None, region=None):
-        result = bpy.ops.workspace.delete()
-    if 'FINISHED' not in result:
-        raise ValueError('Blender could not remove its temporary focus workspace')
-    window.workspace = original
+    # Deleting a workspace immediately can replace the screens of independent
+    # windows opened while focus was active, including Blender's Render window.
+    if any(other != window and other.workspace == focus for other in context.window_manager.windows):
+        window.workspace = original
+        _retired[focus.as_pointer()] = key
+        if not bpy.app.timers.is_registered(_retire_unused):
+            bpy.app.timers.register(_retire_unused, first_interval=0.25)
+    else:
+        with context.temp_override(window=window, area=None, region=None):
+            result = bpy.ops.workspace.delete()
+        if 'FINISHED' not in result:
+            raise ValueError('Blender could not remove its temporary focus workspace')
+        window.workspace = original
     _sessions.pop(key, None)
     _status = 'Original viewport layout restored'
+
+
+def _retire_unused():
+    """Remove restored focus workspaces when their last secondary window closes."""
+    context = bpy.context
+    windows = tuple(context.window_manager.windows)
+    active = {window.workspace.as_pointer() for window in windows}
+    for pointer, source in tuple(_retired.items()):
+        focus = _workspace(pointer)
+        if focus is None:
+            _retired.pop(pointer)
+            continue
+        if pointer in active:
+            continue
+        window = next((candidate for candidate in windows if candidate.as_pointer() == source), None)
+        if window is None:
+            window = next((candidate for candidate in windows if candidate.parent is None
+                           and not candidate.screen.is_temporary), None)
+        if window is None:
+            continue
+        with context.temp_override(window=window, area=None, region=None, workspace=focus):
+            result = bpy.ops.workspace.delete()
+        if 'FINISHED' in result:
+            _retired.pop(pointer)
+    return 0.25 if _retired else None
 
 
 def toggle(context):
@@ -273,8 +305,11 @@ def on_load(*_args):
         bpy.app.timers.unregister(_advance)
     if bpy.app.timers.is_registered(_start_requests):
         bpy.app.timers.unregister(_start_requests)
+    if bpy.app.timers.is_registered(_retire_unused):
+        bpy.app.timers.unregister(_retire_unused)
     _requests.clear()
     _sessions.clear()
+    _retired.clear()
 
 
 def _start_requests():
@@ -303,7 +338,7 @@ def cleanup():
             bpy.app.timers.unregister(callback)
     _requests.clear()
     for window in list(bpy.context.window_manager.windows):
-        if window.workspace.get(MARKER):
+        if window.workspace.get(MARKER) and window.workspace.as_pointer() not in _retired:
             try:
                 restore(bpy.context, window)
             except _ERRORS as error:

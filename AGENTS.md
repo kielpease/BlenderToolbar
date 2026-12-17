@@ -74,3 +74,13 @@
   config/SSI_Splash.png snapshot on 2026-12-02 for home/laptop synchronization.
   Raw Blender preferences and startup
   workspaces remain local and must not be committed.
+
+## Agent skills
+
+### Issue tracker
+
+Use GitHub Issues for `kielpease/BlenderToolbar`. See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Use one repository-wide glossary and decision directory. See `docs/agents/domain.md`.

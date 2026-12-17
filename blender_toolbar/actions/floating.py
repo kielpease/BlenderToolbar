@@ -94,19 +94,18 @@ def begin(operator, context):
             origin = {'origin_window': source.window.as_pointer(), 'origin_screen': source.screen.as_pointer(),
                       'origin_area_type': source.area.type,
                       'origin_area': source.area.as_pointer(), 'origin_scene': source.scene.as_pointer()}
-            # Duplicate a useful-sized area, rather than the thin toolbar strip.
-            area = max(source.screen.areas, key=lambda a: a.width * a.height)
-            region = next(r for r in area.regions if r.type == 'WINDOW')
+            # A child window follows its parent's workspace. Open an independent frame.
             before = {w.as_pointer() for w in source.window_manager.windows}
             native_before = native_windows.process_windows()
-            with source.temp_override(area=area, region=region):
-                result = bpy.ops.screen.area_dupli('INVOKE_DEFAULT')
+            result = bpy.ops.wm.window_new_main('EXEC_DEFAULT')
             if 'FINISHED' not in result:
                 raise ValueError('Blender could not create a floating panel window')
             window = next(w for w in source.window_manager.windows if w.as_pointer() not in before)
             native_new = native_windows.process_windows() - native_before
             window.scene = source.scene
-        area = window.screen.areas[0]
+        if window.parent is not None:
+            raise ValueError('Blender did not open an independent window')
+        area = max(window.screen.areas, key=lambda item: item.width * item.height)
         with context.temp_override(window=window, area=area):
             area.type = 'TEXT_EDITOR'
             canvas = bpy.data.texts.new(operator.bl_label)
@@ -134,6 +133,7 @@ def begin(operator, context):
             from ..ui.floating import preferred_size
             entry = _windows[window.as_pointer()]
             entry['pending_invoke'] = kwargs
+            entry['raise_on_open'] = current is not None
             entry['attempts'] = 0
             if entry['native_handle']:
                 size = preferred_size(context, identifier, kwargs)
@@ -314,6 +314,11 @@ def _maintain():
                     result = getattr(getattr(bpy.ops, namespace), name)('INVOKE_DEFAULT', **kwargs)
                 if 'RUNNING_MODAL' not in result:
                     raise ValueError('Blender could not display the floating panel')
+                if entry.pop('raise_on_open', False) and entry.get('native_handle'):
+                    try:
+                        native_windows.bring_forward(entry['native_handle'])
+                    except (OSError, ValueError) as error:
+                        print(f'BlenderToolbar: unable to raise panel: {error}')
             except (RuntimeError, TypeError, ValueError, StopIteration) as error:
                 print(f'BlenderToolbar: unable to open panel: {error}')
                 _closing.add(key)
