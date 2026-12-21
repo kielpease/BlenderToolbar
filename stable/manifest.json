@@ -37,12 +37,12 @@
     },
     {
       "name": "BlenderParametricPrimitives",
-      "version": "0.1.18",
-      "archive": "blender_parametric_primitives-0.1.18.zip",
-      "sha256": "a4a5937bb82d50f951497951e3abb47157693bb8e580469e3360485147818d76",
+      "version": "0.1.23",
+      "archive": "blender_parametric_primitives-0.1.23.zip",
+      "sha256": "64beec01705a7c1d4f339ad30ba91fa4de1123c7735c8b3ebb56c39fc4ec8b66",
       "private": true,
-      "url": "https://github.com/kielpease/BlenderParametricPrimitives/blob/main/stable/blender_parametric_primitives-0.1.18.zip",
-      "source_commit": "18b8ba710700be9d13fb3b00c920f6b17219cc09"
+      "url": "https://github.com/kielpease/BlenderParametricPrimitives/blob/main/stable/blender_parametric_primitives-0.1.23.zip",
+      "source_commit": "24c70f0188da58922bea0b0139a39bc1e5ecfe83"
     },
     {
       "name": "RenderViewPRO",
