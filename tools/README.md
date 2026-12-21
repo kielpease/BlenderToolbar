@@ -9,7 +9,7 @@ implementation or independent-tool archive is published in the public toolbar re
 | [BlenderMaterialBrowser](https://github.com/kielpease/BlenderMaterialBrowser/tree/main/stable) | 0.1.8 | Scene Materials |
 | [BlenderRenderControls](https://github.com/kielpease/BlenderRenderControls/tree/main/stable) | 0.1.15 | Render Settings |
 | [BlenderObjectRenamer](https://github.com/kielpease/BlenderObjectRenamer/tree/main/stable) | 0.1.17 | Rename Selected Objects |
-| [BlenderParametricPrimitives](https://github.com/kielpease/BlenderParametricPrimitives/tree/main/stable) | 0.1.18 | Add > Parametric Primitives |
+| [BlenderParametricPrimitives](https://github.com/kielpease/BlenderParametricPrimitives/tree/main/stable) | 0.1.23 | Add > Parametric Primitives |
 
 Install the individual ZIPs through Blender Preferences > Add-ons > Install from
 Disk, enable each tool, then restart Blender. The toolbar's existing action IDs

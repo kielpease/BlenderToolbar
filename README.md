@@ -26,7 +26,7 @@ ZIPs. Install/enable them separately to get the latest tool windows:
 | Scene Materials | 0.1.8 | [BlenderMaterialBrowser](https://github.com/kielpease/BlenderMaterialBrowser/tree/main/stable) |
 | Render Settings | 0.1.15 | [BlenderRenderControls](https://github.com/kielpease/BlenderRenderControls/tree/main/stable) |
 | Object Renamer | 0.1.17 | [BlenderObjectRenamer](https://github.com/kielpease/BlenderObjectRenamer/tree/main/stable) |
-| Parametric Primitives | 0.1.18 | [BlenderParametricPrimitives](https://github.com/kielpease/BlenderParametricPrimitives/tree/main/stable) |
+| Parametric Primitives | 0.1.23 | [BlenderParametricPrimitives](https://github.com/kielpease/BlenderParametricPrimitives/tree/main/stable) |
 
 The [splash folder](splash/) contains an optional startup image.
 

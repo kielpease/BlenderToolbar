@@ -54,8 +54,9 @@ ACTIONS = {
                            "MESH", "OBJECT", properties={"target": "MESH"}, native_icon="OUTLINER_OB_MESH", undo_step=True),
     "MATERIALS": Action(12, "Materials", "Browse scene materials and their node graphs", "blender_toolbar.scene_materials",
                         "MATERIAL", execution='INVOKE_DEFAULT', native_icon="MATERIAL", panel=True, context='WINDOW'),
-    "RENDER_SETTINGS": Action(13, "Render Settings", "Relevant Cycles and EEVEE scene controls", "blender_toolbar.render_controls",
-                              "RENDER_SETTINGS", execution='INVOKE_DEFAULT', native_icon="RENDER_STILL", panel=True, context='WINDOW'),
+    "RENDER_SETTINGS": Action(13, "Render Settings", "Relevant Cycles and EEVEE scene controls", "renderview_pro.open_render_settings",
+                              "RENDER_SETTINGS", execution='INVOKE_DEFAULT', provider='renderview_pro',
+                              native_icon="RENDER_STILL", panel=True, context='WINDOW'),
     "VIEWPORT": Action(14, "3D Viewport Window", "Open an interactive floating 3D Viewport", "",
                        "VIEWPORT", properties_context="VIEW_3D", native_icon="VIEW3D", context='WINDOW'),
     "UNDO": Action(15, "Undo", "Undo the last Blender operation", "ed.undo", "UNDO", native_icon="LOOP_BACK"),
@@ -67,7 +68,8 @@ ACTIONS = {
     "UNLOCK_TRANSLATION": Action(19, "Unlock All Transforms", "Unlock all location, rotation and scale axes for selected editable objects",
                                  "blender_toolbar.set_location_lock", "UNLOCK", "OBJECT", properties={"locked": False}, native_icon="UNLOCKED", undo_step=True),
     'RENDER_CONTROLS': Action(20, 'Render Settings', 'Cycles and EEVEE settings for the current scene',
-                              'blender_toolbar.render_controls', 'RENDER_SETTINGS', execution='INVOKE_DEFAULT', panel=True, context='WINDOW'),
+                              'renderview_pro.open_render_settings', 'RENDER_SETTINGS', execution='INVOKE_DEFAULT',
+                              provider='renderview_pro', panel=True, context='WINDOW'),
     'SCENE_MATERIALS': Action(21, 'Materials', 'Browse scene materials and open their node graphs',
                              'blender_toolbar.scene_materials', 'MATERIAL', execution='INVOKE_DEFAULT', panel=True, context='WINDOW'),
     'MATERIAL_PROPERTIES': Action(22, 'Full Material Properties', 'Open all material settings in a floating Properties editor',
@@ -192,10 +194,19 @@ def configure_custom(commands=(), menus=()):
     compiled = dict(BASE_ACTIONS)
     for command in commands:
         key = command['id']
+        # Saved custom actions may still point at the bundled implementation.
+        # Keep their IDs/layouts while routing them through RenderView PRO.
+        render_settings_binding = command['operator'] == 'blender_toolbar.render_controls'
         compiled[key] = Action(1000 + (crc32(key.encode()) & 0x3fffffff), command['label'],
-                               f"Run {command['operator']}", command['operator'], command['icon'],
-                               execution=command['execution'], properties=command['properties'],
-                               context=command['context'], undo_step=command.get('undo_step', False))
+                               f"Run {command['operator']}",
+                               'renderview_pro.open_render_settings' if render_settings_binding else command['operator'],
+                               command['icon'],
+                               execution='INVOKE_DEFAULT' if render_settings_binding else command['execution'],
+                               properties={} if render_settings_binding else command['properties'],
+                               provider='renderview_pro' if render_settings_binding else None,
+                               context='WINDOW' if render_settings_binding else command['context'],
+                               undo_step=False if render_settings_binding else command.get('undo_step', False),
+                               panel=render_settings_binding)
         if (command['label'].strip().casefold() == 'save'
                 and command['operator'] == 'wm.save_mainfile' and not command['properties']):
             # Older layouts built a plain Save action before the native action existed.
@@ -264,7 +275,7 @@ def resolve_operator(entry: Action):
         if entry.provider == 'parametric_primitives':
             return None, 'Install and enable Parametric Primitives to use this toolbar action'
         if entry.provider == 'renderview_pro':
-            return None, 'Install and enable RenderView PRO to open its frame buffer'
+            return None, 'Install and enable RenderView PRO'
         return None, f"{entry.label} is unavailable; its operator is not registered"
     error = operator_properties_error(rna, entry.properties)
     if error:
@@ -315,6 +326,8 @@ def action_error(context, entry: Action) -> str | None:
     if error:
         return error
     if not operator.poll():
+        if entry.provider == 'renderview_pro':
+            return 'Install and enable RenderView PRO'
         return f"{entry.label} is unavailable for the current selection in the target viewport"
     return None
 
