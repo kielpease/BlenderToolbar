@@ -29,9 +29,12 @@
   cleanup. The package entry point must stay small.
 - Do not register a new editor type, patch Blender internals, or replace built-in
   header draw methods. Prefer supported append/remove hooks after review.
-- Independent tool implementation is maintained in the private repositories under
-  ignored projects/. The public tools/README.md links to them. Keep local tools/
-  extraction sources and independent tool ZIPs out of this public repository.
+- Independent tools have one primary checkout each, resolved by scripts/dev_paths.py
+  through BLENDER_TOOLS_DEV_ROOT or the documented relative layout. Never clone or
+  import from nested projects/. Those directories are retained pending deletion.
+  Render Controls is retired; RenderView PRO owns rendering/settings and its tests.
+  Keep historical archives and saved configuration unchanged; use tools/README.md
+  for current development builds. Do not remove nested directories without approval.
 
 ## Python conventions
 

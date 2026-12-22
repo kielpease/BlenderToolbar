@@ -1,3 +1,5 @@
+Development consolidation: use one primary checkout per active tool; see [tools/README.md](tools/README.md). Standalone Render Controls is retired in favor of RenderView PRO. Historical stable snapshots remain available.
+
 # BlenderToolbar
 
 A customizable horizontal Blender toolbar hosted in a Text Editor area.
@@ -32,7 +34,6 @@ ZIPs. Install/enable them separately to get the latest tool windows:
 | Tool | Stable version | Private stable download |
 | --- | --- | --- |
 | Scene Materials | 0.1.8 | [BlenderMaterialBrowser](https://github.com/kielpease/BlenderMaterialBrowser/tree/main/stable) |
-| Render Settings | 0.1.15 | [BlenderRenderControls](https://github.com/kielpease/BlenderRenderControls/tree/main/stable) |
 | Object Renamer | 0.1.17 | [BlenderObjectRenamer](https://github.com/kielpease/BlenderObjectRenamer/tree/main/stable) |
 | Parametric Primitives | 0.1.23 | [BlenderParametricPrimitives](https://github.com/kielpease/BlenderParametricPrimitives/tree/main/stable) |
 

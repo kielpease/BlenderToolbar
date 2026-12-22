@@ -1,4 +1,6 @@
-﻿# BlenderToolbar handoff
+Current development checkout policy: one primary checkout per tool. Use `scripts/dev_paths.py` and tools/README.md. Nested projects/ cloning and standalone Render Controls instructions below are historical, not active dependencies.
+
+# BlenderToolbar handoff
 
 ## Resumed on 2026-12-17
 

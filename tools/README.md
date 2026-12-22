@@ -1,45 +1,48 @@
-# Optional independent tools
+# Independent companion development
 
-The implementations and stable ZIPs live in separate private repositories.
-Access to those repositories is required to download or build them. No private
-implementation or independent-tool archive is published in the public toolbar repo.
+Maintain one primary local checkout per tool. Do not clone source repositories
+under Toolbar's ignored `projects/`. Existing nested directories are retained
+only until their separately authorized deletion; they are not used by tooling.
 
-| Repository | Stable | F3 command |
-| --- | --- | --- |
-| [BlenderMaterialBrowser](https://github.com/kielpease/BlenderMaterialBrowser/tree/main/stable) | 0.1.8 | Scene Materials |
-| [BlenderRenderControls](https://github.com/kielpease/BlenderRenderControls/tree/main/stable) | 0.1.15 | Render Settings |
-| [BlenderObjectRenamer](https://github.com/kielpease/BlenderObjectRenamer/tree/main/stable) | 0.1.17 | Rename Selected Objects |
-| [BlenderParametricPrimitives](https://github.com/kielpease/BlenderParametricPrimitives/tree/main/stable) | 0.1.23 | Add > Parametric Primitives |
-
-Install the individual ZIPs through Blender Preferences > Add-ons > Install from
-Disk, enable each tool, then restart Blender. The toolbar's existing action IDs
-launch enabled tools lazily; disabled/absent tools retain bundled compatibility
-panels. There is no automatic installation or enablement.
-
-For development, clone authorized repositories into ignored `projects/` folders
-with the names above. Each has its own README, AGENTS.md, package, build script,
-tests and stable archive. They are independent workspaces and have no runtime
-dependency on BlenderToolbar or a separate shared library.
+`scripts/dev_paths.py` resolves active companions from a shared development root.
+Set `BLENDER_TOOLS_DEV_ROOT` to the directory containing BlenderMaterialBrowser,
+BlenderObjectRenamer and RenderViewPRO. No machine-specific drive is assumed.
+Without an override, the resolver checks Toolbar's parent and grandparent for
+the primary checkout layout. Missing primaries produce an error, never a clone
+or fallback to projects/. The explicit root wins over the environment.
 
 ```powershell
-git clone https://github.com/kielpease/BlenderMaterialBrowser.git projects/BlenderMaterialBrowser
-git clone https://github.com/kielpease/BlenderRenderControls.git projects/BlenderRenderControls
-git clone https://github.com/kielpease/BlenderObjectRenamer.git projects/BlenderObjectRenamer
-python scripts/build_tools.py
+python scripts/build_tools.py --tool object_renamer --development-root <development-root> --output-dir dist/consolidation-check
+python scripts/build_tools.py --tool material_browser --development-root <development-root> --output-dir dist/consolidation-check
 ```
 
-The convenience builder reads those private checkouts and writes `dist/tools/`.
-Use `--tool material_browser`, `--tool render_controls` or `--tool object_renamer`
-to build one, or `--projects-dir` for another checkout location. It imports no
-Blender modules and does not enable anything. Build each tool within its own
-project with `python scripts/build_addon.py` if preferred.
+These commands create development ZIPs only, syntax-check all source before
+writing, and refuse to replace different bytes at an existing output filename.
+`--tool all` selects only the two traditional active companions. RenderView PRO
+is built in its owning repository using `scripts/build.ps1`; Spline also keeps
+its own extension build/release procedure. No version is incremented here.
 
-Optional integration tests consume those built ZIPs:
+Render Controls is retired. RenderView PRO owns rendering/settings; do not build,
+install or test the standalone retired package. Its repository, approved release
+archives, and historical records are preserved. Published stable manifests and
+saved shared configuration snapshots describe earlier releases and are not
+current development installation instructions. Use the central Studio catalog.
 
-```powershell
-blender --background --factory-startup --python-exit-code 1 --python tests/blender_tools_runtime.py
-blender --factory-startup --enable-event-simulate --python-exit-code 1 --python tests/blender_tools_gui.py
-```
+Toolbar's `blender_tools_runtime.py` checks built active material/rename packages;
+`blender_tools_gui.py`, scene-popup and companion focus checks use primary source
+checkouts. Use the environment root for all tests; focus checks also accept
+`--development-root` and `--renderview-root`. Material Browser's current source
+has pre-existing committed conflict markers: its build and combined GUI workflows
+remain blocked until repaired and tested in its own repository.
 
-Runtime evidence is recorded in [development setup](../docs/DEVELOPMENT_SETUP.md).
-Do not commit local preferences, blend files, caches or the private checkouts.
+Render-specific tests now live in RenderView PRO: `ui_output_controls.py`,
+`window_settings_reload.py`, and `saved_settings_cleanup.py`. See its consolidation
+handoff for coverage and isolated-profile invocation. No production Blender
+preferences or startup files should be modified by these checks.
+
+RenderView also owns `test_settings_frames.py`, `test_settings_output.py`,
+`settings_runtime.py`, `ui_settings_lifecycle.py`, and `ui_settings_queue.py`.
+The retained legacy-data migration probe uses persisted ID properties and requires
+no retired add-on installation. Run these through the isolated Blender helper
+(pure tests run with unittest). Queue native Escape cancellation remains a manual
+variant. No companion ZIP is fetched or installed automatically.

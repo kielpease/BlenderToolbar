@@ -1,3 +1,5 @@
+Current development checkout policy: one primary checkout per tool. Use `scripts/dev_paths.py` and tools/README.md. Nested projects/ cloning and standalone Render Controls instructions below are historical, not active dependencies.
+
 # Architecture proposal
 
 Status: Text Editor host prototype underway. The remaining feature design is

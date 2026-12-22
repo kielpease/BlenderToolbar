@@ -11,8 +11,10 @@ import addon_utils
 
 ROOT = Path(__file__).resolve().parents[1]
 DESTINATION = ROOT / 'dist' / 'tool-runtime'
-PACKAGES = ('blender_material_browser', 'blender_render_controls', 'blender_object_renamer')
-VERSIONS = {'blender_material_browser': '0.1.5', 'blender_render_controls': '0.1.11', 'blender_object_renamer': '0.1.11'}
+sys.path.insert(0, str(ROOT / 'scripts'))
+from dev_paths import package_version
+PACKAGES = ('blender_material_browser', 'blender_object_renamer')
+VERSIONS = {package: package_version(tool) for tool, package in (('material_browser', PACKAGES[0]), ('object_renamer', PACKAGES[1]))}
 for package in PACKAGES:
     with ZipFile(ROOT / 'dist' / 'tools' / f'{package}-{VERSIONS.get(package, "0.1.1")}.zip') as archive:
         assert all(name.startswith(package + '/') and '..' not in Path(name).parts for name in archive.namelist())
@@ -45,7 +47,7 @@ report['checks'].append('each standalone package registers/unregisters repeatedl
 
 for module in modules:
     module.register()
-assert len({importlib.import_module(m.__name__ + '._shared.floating').CANVAS_MARKER for m in modules}) == 3
+assert len({importlib.import_module(m.__name__ + '._shared.floating').CANVAS_MARKER for m in modules}) == len(PACKAGES)
 material_actions = importlib.import_module('blender_material_browser.actions')
 material = bpy.data.materials.new('Standalone Material')
 unused = bpy.data.materials.new('Standalone Unused')
@@ -79,7 +81,7 @@ from blender_toolbar.preferences.buttons import get_preferences, initialize, lay
 preferences = get_preferences(bpy.context)
 initialize(preferences)
 before = layout_snapshot(preferences)
-for action, package in zip(('MATERIALS', 'RENDER_SETTINGS', 'RENAME_SELECTED'), PACKAGES):
+for action, package in zip(('MATERIALS', 'RENAME_SELECTED'), PACKAGES):
     selected, error = resolve_operator(ACTIONS[action])
     assert error is None and selected.idname() == operator(package).idname()
     module = importlib.import_module(package)

@@ -21,11 +21,13 @@ if toolbar:
     host = importlib.import_module('blender_toolbar.actions.floating')
     operator = bpy.ops.blender_toolbar.render_controls
 else:
-    sys.path.insert(0, str(ROOT / 'projects/BlenderRenderControls'))
-    module = importlib.import_module('blender_render_controls')
+    sys.path.insert(0, str(ROOT / 'scripts'))
+    from dev_paths import checkout
+    sys.path.insert(0, str(checkout('renderview')))
+    module = importlib.import_module('renderview_pro')
     module.register()
-    host = importlib.import_module('blender_render_controls._shared.floating')
-    operator = bpy.ops.blender_render_controls.open
+    host = importlib.import_module('renderview_pro.render_settings._shared.floating')
+    operator = bpy.ops.renderview_pro.open_render_settings
 source = bpy.context.window
 source_types = sorted(a.type for a in source.screen.areas)
 fixture = ROOT / ('dist/window-reload-toolbar31.blend' if toolbar else 'dist/window-reload-tool31.blend')

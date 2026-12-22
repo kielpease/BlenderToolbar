@@ -4,7 +4,9 @@ import bpy
 
 OPERATORS = {
     'blender_toolbar.scene_materials': 'blender_material_browser.open',
-    'blender_toolbar.render_controls': 'blender_render_controls.open',
+    'blender_toolbar.render_controls': 'renderview_pro.open_render_settings',
+    # Compatibility for saved layouts; no retired add-on import/install is needed.
+    'blender_render_controls.start_render': 'renderview_pro.start_render_queue',
     'blender_toolbar.rename_selected': 'blender_object_renamer.open',
 }
 

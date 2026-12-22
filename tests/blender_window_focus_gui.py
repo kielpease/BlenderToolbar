@@ -18,8 +18,11 @@ parser.add_argument('--companions', action='store_true')
 parser.add_argument('--direct', action='store_true', help='Diagnose focus independently of key dispatch')
 parser.add_argument('--simulate-space', action='store_true', help='Also test actual keymap dispatch')
 parser.add_argument('--renderview-root', type=Path)
+parser.add_argument('--development-root', type=Path)
 args = parser.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'scripts'))
+from dev_paths import checkout
 bpy.context.preferences.use_preferences_save = False
 assert addon_utils.enable('blender_toolbar', default_set=True)
 from blender_toolbar.actions import floating, native_windows, viewport_focus
@@ -41,11 +44,15 @@ main_handle = next((h for h in main_handles if ' - Blender ' in (native_windows.
 if args.companions:
     for project, package in (('BlenderObjectRenamer', 'blender_object_renamer'),
                              ('BlenderMaterialBrowser', 'blender_material_browser'),
-                             ('BlenderRenderControls', 'blender_render_controls')):
-        sys.path.insert(0, str(ROOT / 'projects' / project))
+                             ('RenderViewPRO', 'renderview_pro')):
+        tool = {'BlenderObjectRenamer': 'object_renamer', 'BlenderMaterialBrowser': 'material_browser', 'RenderViewPRO': 'renderview'}[project]
+        path = args.renderview_root if tool == 'renderview' and args.renderview_root else checkout(tool, args.development_root)
+        sys.path.insert(0, str(path))
         assert addon_utils.enable(package, default_set=True)
-        hosts.append(importlib.import_module(package + '._shared.floating'))
-if args.renderview_root:
+        hosts.append(importlib.import_module(package + ('.render_settings' if package == 'renderview_pro' else '') + '._shared.floating'))
+if args.companions and not args.renderview_root:
+    args.renderview_root = checkout('renderview', args.development_root)
+if args.renderview_root and not args.companions:
     sys.path.insert(0, str(args.renderview_root))
     assert addon_utils.enable('renderview_pro', default_set=True)
 
@@ -158,8 +165,9 @@ def open_panels():
         assert z_order_above(menu['native_handle'], parent['native_handle']), 'Menu Designer is behind Setup'
     with override(main, source_view()):
         if args.companions:
-            for name in ('blender_object_renamer', 'blender_material_browser', 'blender_render_controls'):
-                assert 'FINISHED' in getattr(bpy.ops, name).open('INVOKE_DEFAULT')
+            for name in ('blender_object_renamer', 'blender_material_browser', 'renderview_pro'):
+                operator = getattr(getattr(bpy.ops, name), 'open_render_settings' if name == 'renderview_pro' else 'open')
+                assert 'FINISHED' in operator('INVOKE_DEFAULT')
         else:
             for name in ('rename_selected', 'scene_materials', 'render_controls'):
                 assert 'FINISHED' in getattr(bpy.ops.blender_toolbar, name)('INVOKE_DEFAULT')

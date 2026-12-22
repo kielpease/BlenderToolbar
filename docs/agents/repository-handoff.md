@@ -1,3 +1,30 @@
+# Consolidation stable attempt - blocked
+
+Owner requested #STABLE. Preserve intended consolidation changes on development branch consolidation/primary-checkouts; do not integrate them into main while Material Browser source conflicts prevent required combined workflows. Existing isolated test evidence remains valid; the latest pure suites passed. No version bump, tag, release, stable-archive replacement or repository deletion occurred. Fetch and compare the pushed development SHA before reporting SAVED; do not claim suite STABLE. Earlier uncommitted/LOCAL statements below are historical preparation notes.
+
+Validation: 44 pure tests passed; five path/package tests reran after SVG
+coverage was added. Renamer primary packaging reproduces its exact approved
+0.1.18 checksum. Isolated background primary-provider and compatibility-routing
+check passed without importing Render Controls. Material Browser packaging
+correctly fails on existing source conflict markers; combined GUI certification
+remains blocked. Current changes are uncommitted; no releases or directories
+were published/deleted. See Studio Setup consolidation handoff for full evidence.
+
+# Primary checkout consolidation - local work
+
+No nested repositories were deleted. Packaging and GUI checks now resolve primary
+checkouts through scripts/dev_paths.py and BLENDER_TOOLS_DEV_ROOT (or documented
+relative layout). Build script supports --development-root. Render Controls left
+the active build/test matrix; RenderView PRO owns migrated output/lifecycle tests.
+Legacy saved operator IDs are routed to RenderView without importing the retired
+add-on. Historical stable manifests/config snapshots remain unchanged.
+
+Material Browser current source has pre-existing conflict markers. Its packaging
+and combined companion GUI checks are blocked; do not use a nested/stale fallback.
+Unique reports and scene were copied and hash-verified; see Studio Setup's
+docs/agents/consolidation.md. Existing software versions and published ZIPs are
+unchanged. These development changes have not been approved as a software release.
+
 # Repository handoff
 
 ## 2026-12-22 stable toolbar 1.0.12

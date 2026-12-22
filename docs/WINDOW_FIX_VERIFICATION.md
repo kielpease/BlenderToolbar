@@ -1,3 +1,5 @@
+Current test path policy: set BLENDER_TOOLS_DEV_ROOT; no nested clones or standalone Render Controls install is needed. Earlier results below are historical. See tools/README.md.
+
 # Temporary-window continuation verification
 
 Date: 2026-12-17. Windows; Blender 5.2.5 LTS, build `5f2fd03c4701`.
@@ -84,8 +86,8 @@ bundled Python executable. Supply your local RenderViewPRO repository path.
 & $checkPython scripts/run_blender_check.py tests/blender_window_focus_gui.py --blender $checkBlender --companions --simulate-space --renderview-root <local-RenderViewPRO-repository>
 & $checkPython scripts/run_blender_check.py tests/blender_floating_gui.py --blender $checkBlender
 & $checkPython scripts/run_blender_check.py tests/blender_runtime.py --blender $checkBlender --background
-& $checkPython scripts/run_blender_check.py projects/BlenderRenderControls/tests/blender_output_controls_gui.py --blender $checkBlender
-& $checkPython scripts/run_blender_check.py projects/BlenderMaterialBrowser/tests/blender_window_size_gui.py --blender $checkBlender
+& $checkPython scripts/run_blender_check.py <development-root>/RenderViewPRO/tests/ui_output_controls.py --blender $checkBlender
+& $checkPython scripts/run_blender_check.py <development-root>/BlenderMaterialBrowser/tests/blender_window_size_gui.py --blender $checkBlender
 ```
 
 Omit `--companions` for the bundled compatibility dialogs. Omit

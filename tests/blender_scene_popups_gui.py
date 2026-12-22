@@ -19,10 +19,14 @@ from blender_toolbar.ui import workspace
 
 get_preferences(bpy.context).auto_setup_workspace = False
 workspace.cancel_startup_setup()
-PACKAGES = ('blender_material_browser', 'blender_render_controls', 'blender_object_renamer')
+PACKAGES = ('blender_material_browser', 'renderview_pro', 'blender_object_renamer')
+sys.path.insert(0, str(ROOT / 'scripts'))
+from dev_paths import checkout
+for tool in ('material_browser', 'renderview', 'object_renamer'):
+    sys.path.insert(0, str(checkout(tool)))
 for name in PACKAGES:
     assert addon_utils.enable(name, default_set=False) is not None
-hosts = [importlib.import_module(name + '._shared.floating') for name in PACKAGES]
+hosts = [importlib.import_module(name + ('.render_settings' if name == 'renderview_pro' else '') + '._shared.floating') for name in PACKAGES]
 window = bpy.context.window
 area = next(a for a in window.screen.areas if a.type == 'VIEW_3D')
 with bpy.context.temp_override(area=area):

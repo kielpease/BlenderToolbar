@@ -1,3 +1,7 @@
+## Unreleased development consolidation
+
+- Resolve primary source checkouts and retire standalone Render Controls build/test dependencies; preserve relevant rendering coverage in RenderView PRO. No software release or version change.
+
 # Changelog
 
 ## 1.0.12 - Stable - 2026-12-22

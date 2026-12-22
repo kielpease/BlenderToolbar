@@ -1,3 +1,5 @@
+Current development checkout policy: one primary checkout per tool. Use `scripts/dev_paths.py` and tools/README.md. Nested projects/ cloning and standalone Render Controls instructions below are historical, not active dependencies.
+
 # Continue development on another computer
 
 The repository carries the approved stable beta and a snapshot of the

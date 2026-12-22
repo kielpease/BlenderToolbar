@@ -1,4 +1,4 @@
-"""Exercise built independent tools in a disposable GUI, without BlenderToolbar."""
+"""Exercise primary independent tools in a disposable GUI, without BlenderToolbar."""
 
 from pathlib import Path
 from zipfile import ZipFile
@@ -9,19 +9,16 @@ import traceback
 import bpy
 
 ROOT = Path(__file__).resolve().parents[1]
-DESTINATION = ROOT / 'dist/tool-gui'
-PACKAGES = ('blender_material_browser', 'blender_render_controls', 'blender_object_renamer')
+PACKAGES = ('blender_material_browser', 'renderview_pro', 'blender_object_renamer')
 bpy.context.preferences.use_preferences_save = False
-VERSIONS = {'blender_material_browser': '0.1.5', 'blender_render_controls': '0.1.11', 'blender_object_renamer': '0.1.11'}
-for package in PACKAGES:
-    with ZipFile(ROOT / 'dist/tools' / f'{package}-{VERSIONS.get(package, "0.1.1")}.zip') as archive:
-        assert all(name.startswith(package + '/') and '..' not in Path(name).parts for name in archive.namelist())
-        archive.extractall(DESTINATION)
-sys.path.insert(0, str(DESTINATION))
+sys.path.insert(0, str(ROOT / 'scripts'))
+from dev_paths import checkout
+for tool in ('material_browser', 'renderview', 'object_renamer'):
+    sys.path.insert(0, str(checkout(tool)))
 modules = [importlib.import_module(name) for name in PACKAGES]
 for module in modules:
     module.register()
-hosts = [importlib.import_module(name + '._shared.floating') for name in PACKAGES]
+hosts = [importlib.import_module(name + ('.render_settings' if name == 'renderview_pro' else '') + '._shared.floating') for name in PACKAGES]
 assert 'blender_toolbar' not in sys.modules
 window = bpy.context.window
 viewport = next(a for a in window.screen.areas if a.type == 'VIEW_3D')
@@ -33,7 +30,7 @@ obj = window.view_layer.objects.active
 obj.data.materials.append(material)
 selection = {o.as_pointer() for o in bpy.context.selected_objects}
 report = {'passed': False, 'blender': bpy.app.version_string, 'checks': [], 'engines': []}
-render_class = importlib.import_module('blender_render_controls.ui').BLENDERTOOLBAR_RENDER_OT_render_controls
+render_class = importlib.import_module('renderview_pro.render_settings.ui').RENDERVIEWPRO_SETTINGS_OT_render_controls
 draw = render_class.draw
 
 
@@ -65,7 +62,7 @@ def tick():
                 window.scene.render.engine = 'BLENDER_EEVEE'
                 for package in PACKAGES:
                     with bpy.context.temp_override(window=window, area=viewport, region=region):
-                        assert getattr(getattr(bpy.ops, package), 'open')('INVOKE_DEFAULT') == {'FINISHED'}
+                        assert getattr(getattr(bpy.ops, package), 'open_render_settings' if package == 'renderview_pro' else 'open')('INVOKE_DEFAULT') == {'FINISHED'}
             elif phase == 1:
                 assert len(bpy.context.window_manager.windows) == 4
                 assert not hosts[0]._windows and all(len(h._windows) == 1 for h in hosts[1:])
@@ -74,7 +71,7 @@ def tick():
                     entry = tool_host._windows[panel.as_pointer()]
                     assert panel.screen.show_fullscreen
                     if entry.get('native_handle'):
-                        native = importlib.import_module(package + '._shared.native_windows')
+                        native = importlib.import_module(package + ('.render_settings' if package == 'renderview_pro' else '') + '._shared.native_windows')
                         assert native.window_title(entry['native_handle']) == entry['owner'].bl_label
                     assert all(r.width <= 1 and r.height <= 1 for r in panel.screen.areas[0].regions if r.type in {'HEADER', 'FOOTER', 'UI'})
                 material_graph = next(w for w in bpy.context.window_manager.windows
@@ -101,7 +98,7 @@ def tick():
                 report['checks'].append('all three standalone windows open without toolbar; material list and pinned graph preserve selection')
             elif phase == 2:
                 assert not hosts[1]._windows
-                assert bpy.ops.blender_render_controls.open('INVOKE_DEFAULT') == {'FINISHED'}
+                assert bpy.ops.renderview_pro.open_render_settings('INVOKE_DEFAULT') == {'FINISHED'}
                 material_actions = importlib.import_module('blender_material_browser.actions')
                 assert not material_actions._fit_jobs
                 rename_panel = owned_window(hosts[2])
@@ -116,7 +113,7 @@ def tick():
                 assert not hosts[0]._windows
                 assert len(hosts[1]._windows) == 1 and not hosts[2]._windows
                 assert len(bpy.context.window_manager.windows) == 3  # source, render, native graph
-                report['checks'].append('disabling Material Browser preserves Render Controls and native graph')
+                report['checks'].append('disabling Material Browser preserves RenderView Settings and native graph')
                 render_panel = owned_window(hosts[1])
                 render_panel.event_simulate(type='ESC', value='PRESS')
                 render_panel.event_simulate(type='ESC', value='RELEASE')
