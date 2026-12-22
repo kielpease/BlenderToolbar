@@ -3,6 +3,16 @@
 The Text Editor host prototype is underway. Remaining behavior requires
 architecture approval. Versions below are milestones, not released software.
 
+## Stable update checks 1.0.12 (2026-12-22)
+
+The user authorized and promoted 1.0.12's opt-in startup notification and manual
+catalog review/download feature. Published schema 1 validation, numeric versions,
+compatibility, disabled/missing inventory, deduplicated reminders, and bounded
+offline-safe transport are implemented. See [UPDATE_CHECKS.md](UPDATE_CHECKS.md)
+for tests and remaining manual acceptance checks. Stable toolbar/startup snapshots
+are unchanged. BlenderStudioSetup catalog publication remains a separate release
+step because #STABLE does not authorize publishing a GitHub Release. See [repository handoff](agents/repository-handoff.md).
+
 ## Phase 0 — Architecture and scaffold
 
 - Inspect the repository and investigate the official Blender 5.2 Python API.

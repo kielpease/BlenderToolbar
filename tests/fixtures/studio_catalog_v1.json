@@ -1,0 +1,210 @@
+﻿{
+    "schema_version":  1,
+    "status":  "published",
+    "repository":  "https://github.com/kielpease/BlenderStudioSetup",
+    "addons":  [
+                   {
+                       "id":  "blender_toolbar",
+                       "name":  "BlenderToolbar",
+                       "stable_version":  "1.0.11",
+                       "blender_compatibility":  {
+                                                     "minimum":  "5.2.0",
+                                                     "maximum":  null
+                                                 },
+                       "package":  {
+                                       "filename":  "BlenderToolbar-1.0.11.zip",
+                                       "download_url":  "https://github.com/kielpease/BlenderStudioSetup/releases/download/blender-toolbar-v1.0.11/BlenderToolbar-1.0.11.zip",
+                                       "sha256":  "dfbeb4f2d9f5d0f291e443e3bfa7d571b703332a3949616211178f142cea732d"
+                                   },
+                       "source_repository":  "https://github.com/kielpease/BlenderToolbar",
+                       "source_revision":  "1233de5cb72b98c0054da0aa6f395c86f504726c",
+                       "release_date":  "2026-12-21",
+                       "dependencies":  {
+                                            "required":  [
+
+                                                         ],
+                                            "optional":  [
+                                                             "spline_maker",
+                                                             "blender_material_browser",
+                                                             "blender_object_renamer",
+                                                             "blender_parametric_primitives",
+                                                             "renderview_pro",
+                                                             "blender_render_controls"
+                                                         ]
+                                        },
+                       "release_notes":  "Adds the Open RenderView Frame Buffer action with optional RenderView PRO routing and improves independent tool windows and viewport focus recovery.",
+                       "known_limitations":  [
+
+                                             ],
+                       "approval":  {
+                                        "owner_approved":  true,
+                                        "manual_testing":  "owner-reported tested and working in current setup on Windows 11; test date not recorded"
+                                    }
+                   },
+                   {
+                       "id":  "spline_maker",
+                       "name":  "Spline",
+                       "stable_version":  "1.2.4",
+                       "blender_compatibility":  {
+                                                     "minimum":  "5.2.4",
+                                                     "maximum":  null
+                                                 },
+                       "package":  {
+                                       "filename":  "spline-1.2.4.zip",
+                                       "download_url":  "https://github.com/kielpease/BlenderStudioSetup/releases/download/spline-maker-v1.2.4/spline-1.2.4.zip",
+                                       "sha256":  "4aeee2fbf8e0830827535252c8d330ec8aafaae8bdc1f1959a1b4d7f4bfe32ba"
+                                   },
+                       "source_repository":  "https://github.com/kielpease/BlenderSpline",
+                       "source_revision":  "fd517c9c4256bc3013f97f5db321281e7e81fd9c",
+                       "release_date":  "2026-12-21",
+                       "dependencies":  {
+                                            "required":  [
+
+                                                         ],
+                                            "optional":  [
+
+                                                         ]
+                                        },
+                       "release_notes":  "Shares Direction wings across viewports and saved files; includes Distances, Object Mode Make Planar, and Add Face for closed coplanar Bezier paths.",
+                       "known_limitations":  [
+
+                                             ],
+                       "approval":  {
+                                        "owner_approved":  true,
+                                        "manual_testing":  "owner-reported tested and working in current setup on Windows 11; test date not recorded"
+                                    }
+                   },
+                   {
+                       "id":  "blender_material_browser",
+                       "name":  "Scene Materials",
+                       "stable_version":  "0.1.8",
+                       "blender_compatibility":  {
+                                                     "minimum":  "5.2.0",
+                                                     "maximum":  null
+                                                 },
+                       "package":  {
+                                       "filename":  "blender_material_browser-0.1.8.zip",
+                                       "download_url":  "https://github.com/kielpease/BlenderStudioSetup/releases/download/blender-material-browser-v0.1.8/blender_material_browser-0.1.8.zip",
+                                       "sha256":  "467b8ac9eb40202c8fb20add791e79ec781f2c4f43b3942e179ea2fe158066d2"
+                                   },
+                       "source_repository":  "https://github.com/kielpease/BlenderMaterialBrowser",
+                       "source_revision":  "a8dd0ebd57da258594fd65b86c5b5d7f8787e146",
+                       "release_date":  "2026-12-21",
+                       "dependencies":  {
+                                            "required":  [
+
+                                                         ],
+                                            "optional":  [
+
+                                                         ]
+                                        },
+                       "release_notes":  "Opens independent live Shader Editor windows with Scene Materials selection and remembered window sizing.",
+                       "known_limitations":  [
+                                                 "Package metadata still labels this build a development prototype."
+                                             ],
+                       "approval":  {
+                                        "owner_approved":  true,
+                                        "manual_testing":  "owner-reported tested and working in current setup on Windows 11; test date not recorded"
+                                    }
+                   },
+                   {
+                       "id":  "blender_object_renamer",
+                       "name":  "Blender Object Renamer",
+                       "stable_version":  "0.1.17",
+                       "blender_compatibility":  {
+                                                     "minimum":  "5.2.0",
+                                                     "maximum":  null
+                                                 },
+                       "package":  {
+                                       "filename":  "blender_object_renamer-0.1.17.zip",
+                                       "download_url":  "https://github.com/kielpease/BlenderStudioSetup/releases/download/blender-object-renamer-v0.1.17/blender_object_renamer-0.1.17.zip",
+                                       "sha256":  "d3af171a8b44a034804e3be8dbfe032669f9efe1285ba75b2897aff609ce4370"
+                                   },
+                       "source_repository":  "https://github.com/kielpease/BlenderObjectRenamer",
+                       "source_revision":  "c92f46243dd7e53c9a606fdd3e27d33a38c465de",
+                       "release_date":  "2026-12-21",
+                       "dependencies":  {
+                                            "required":  [
+
+                                                         ],
+                                            "optional":  [
+
+                                                         ]
+                                        },
+                       "release_notes":  "Provides independent rename windows, naming previews, affixes and numbering, with undoable selected-object batch renaming.",
+                       "known_limitations":  [
+                                                 "Package metadata still labels this build a development prototype."
+                                             ],
+                       "approval":  {
+                                        "owner_approved":  true,
+                                        "manual_testing":  "owner-reported tested and working in current setup on Windows 11; test date not recorded"
+                                    }
+                   },
+                   {
+                       "id":  "blender_parametric_primitives",
+                       "name":  "Parametric Primitives",
+                       "stable_version":  "0.1.23",
+                       "blender_compatibility":  {
+                                                     "minimum":  "5.2.4",
+                                                     "maximum":  null
+                                                 },
+                       "package":  {
+                                       "filename":  "blender_parametric_primitives-0.1.23.zip",
+                                       "download_url":  "https://github.com/kielpease/BlenderStudioSetup/releases/download/blender-parametric-primitives-v0.1.23/blender_parametric_primitives-0.1.23.zip",
+                                       "sha256":  "64beec01705a7c1d4f339ad30ba91fa4de1123c7735c8b3ebb56c39fc4ec8b66"
+                                   },
+                       "source_repository":  "https://github.com/kielpease/BlenderParametricPrimitives",
+                       "source_revision":  "24c70f0188da58922bea0b0139a39bc1e5ecfe83",
+                       "release_date":  "2026-12-21",
+                       "dependencies":  {
+                                            "required":  [
+
+                                                         ],
+                                            "optional":  [
+
+                                                         ]
+                                        },
+                       "release_notes":  "Adds light-gray mesh defaults, configurable curve colors, Object Color controls, and viewport-only curve stroke weight from 1 to 3 px.",
+                       "known_limitations":  [
+
+                                             ],
+                       "approval":  {
+                                        "owner_approved":  true,
+                                        "manual_testing":  "owner-reported tested and approved stable for this exact staged ZIP on Blender 5.2.5 LTS (5f2fd03c4701); tested on Windows 11; test date not recorded"
+                                    }
+                   },
+                   {
+                       "id":  "renderview_pro",
+                       "name":  "RenderView PRO",
+                       "stable_version":  "0.0.71",
+                       "blender_compatibility":  {
+                                                     "minimum":  "5.2.0",
+                                                     "maximum":  null
+                                                 },
+                       "package":  {
+                                       "filename":  "renderview_pro-0.0.71.zip",
+                                       "download_url":  "https://github.com/kielpease/BlenderStudioSetup/releases/download/renderview-pro-v0.0.71/renderview_pro-0.0.71.zip",
+                                       "sha256":  "0b9a942d4a80dd2d864e899d71e6836593dda2f6cf864153e47741fc72b2492e"
+                                   },
+                       "source_repository":  "https://github.com/kielpease/RenderViewPRO",
+                       "source_revision":  "120e63829564d82d05ade347f1d19cd599110aa6",
+                       "release_date":  "2026-12-21",
+                       "dependencies":  {
+                                            "required":  [
+
+                                                         ],
+                                            "optional":  [
+
+                                                         ]
+                                        },
+                       "release_notes":  "Opens independent Render Settings directly from the viewer toolbar gear; retains compact settings in the sidebar and includes Cycles/EEVEE controls, output presets, pass flags, and a frame queue.",
+                       "known_limitations":  [
+                                                 "Single-channel reference comparison uses NumPy; ImportError disables comparison with an error. Display color conversion uses PyOpenColorIO; if unavailable, the converted readout reports unavailable."
+                                             ],
+                       "approval":  {
+                                        "owner_approved":  true,
+                                        "manual_testing":  "owner-reported tested and approved stable for this exact staged ZIP on Blender 5.2.5 LTS (5f2fd03c4701); tested on Windows 11; test date not recorded"
+                                    }
+                   }
+               ]
+}

@@ -162,7 +162,7 @@ def show(operator, context, width=600, confirm_text=''):
         entry['title'] = ACTIONS[operator.action].label
     from ..preferences.buttons import current_layout
     area = context.area
-    properties_editors = {'blender_toolbar.setup', 'blender_toolbar.custom_command',
+    properties_editors = {'blender_toolbar.setup', 'blender_toolbar.update_status', 'blender_toolbar.custom_command',
                           'blender_toolbar.custom_menu_editor', 'blender_toolbar.manage_custom'}
     entry['host'] = ('PROPERTIES' if entry['operator'] in properties_editors
                      else getattr(current_layout(context), 'popup_host', 'PROPERTIES'))

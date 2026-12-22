@@ -86,3 +86,5 @@ Use GitHub Issues for `kielpease/BlenderToolbar`. See `docs/agents/issue-tracker
 ### Domain docs
 
 Use one repository-wide glossary and decision directory. See `docs/agents/domain.md`.
+
+The user issued #STABLE on 2026-12-22, authorizing stable branch integration and commit/push of the completed toolbar update-check changes. Studio Setup release publication remains a separate #RELEASE step and was not authorized by #STABLE.

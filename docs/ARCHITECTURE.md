@@ -553,3 +553,28 @@ the invoking window's context. It neither imports nor enables the optional add-o
 and does not start a render. Missing operators produce an availability message.
 The shared layout adds a button after Render Settings; installed personal layouts
 are retained and can add the action through Setup or import the shared snapshot.
+
+## Approved stable catalog notifications (2026-12-21)
+
+The user requested lightweight stable update checks against BlenderStudioSetup's
+published catalog. This authorizes catalog discovery and manual download links;
+installation, enabling, disabling, and stable promotion remain separate actions.
+
+`core/update_catalog.py` validates the consumed schema and computes numeric
+version/compatibility/notification results without Blender or filesystem access.
+`integrations/update_inventory.py` reads bounded literal Python/TOML metadata
+without importing disabled packages. `update_service.py` coordinates injected
+inventory, transport, and reminder persistence. `storage/update_notifications.py`
+owns atomic notification history, separate from portable toolbar layouts.
+
+`integrations/catalog_fetch.py` is a standalone standard-library helper launched
+by `update_client.py`. It reads only the fixed HTTPS catalog URL. Blender timers
+poll the helper with a wall-clock deadline; no worker threads access Blender.
+`integrations/updates.py` owns all Blender API access, timers, UI notices, and
+cleanup. `ui/updates.py` draws results and opens validated manual download URLs.
+Draw callbacks perform no catalog requests or metadata/history reads.
+
+Schema 1's `minimum` and optional `maximum` are interpreted as inclusive catalog
+bounds. The inspected published catalog has null maxima; this is an explicit
+consumer convention, not an assumption about native extension TOML bounds.
+See [the contract and validation record](UPDATE_CHECKS.md).

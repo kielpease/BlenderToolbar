@@ -1,7 +1,7 @@
 # BlenderToolbar
 
 A customizable horizontal Blender toolbar hosted in a Text Editor area.
-The current stable release is **1.0.11**, promoted on **2026-12-17**.
+The current stable release is **1.0.12**, promoted on **2026-12-22**.
 
 Version **1.0.11** adds the approved RenderView frame-buffer button and includes
 the temporary-window/Viewport Focus fix. The new shared layout requires 1.0.11
@@ -11,9 +11,17 @@ for verification details.
 
 Verified on Windows in **Blender 5.2.5 LTS**, build `5f2fd03c4701`. Install the add-on from its ZIP.
 
-## Install stable
+Version **1.0.12** adds stable add-on update checks against the published
+[BlenderStudioSetup catalog](https://raw.githubusercontent.com/kielpease/BlenderStudioSetup/main/manifest.json).
+In BlenderToolbar preferences, enable **Check stable add-on updates at startup**
+if desired (off by default). **Check for updates** is also available in preferences
+and Toolbar Setup; **Versions and downloads** opens the full results. Downloads
+open in your browser for manual installation. Offline use remains available.
+See [update checks](docs/UPDATE_CHECKS.md) for behavior, limits, and verification.
 
-Download [BlenderToolbar-1.0.11.zip](stable/BlenderToolbar-1.0.11.zip).
+Studio Setup catalog still lists 1.0.11 until a versioned 1.0.12 GitHub Release asset is published and the central catalog is updated. See [release handoff](docs/agents/repository-handoff.md).`n`n## Install stable
+
+Download [BlenderToolbar-1.0.12.zip](stable/BlenderToolbar-1.0.12.zip).
 Install through Preferences > Add-ons > Install from Disk and enable BlenderToolbar.
 Save your work and restart Blender after upgrading. Existing toolbar layouts are
 preserved. See the [stable folder](stable/README.md) for checksums and rollback notes.
@@ -96,7 +104,8 @@ Read [AGENTS.md](AGENTS.md), [architecture](docs/ARCHITECTURE.md),
 ```powershell
 python scripts/build_addon.py
 python -m unittest discover -s tests -v
-blender --background --factory-startup --python-exit-code 1 --python tests/blender_runtime.py
+python scripts/run_blender_check.py tests/blender_runtime.py --blender "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" --background
+python scripts/run_blender_check.py tests/blender_updates.py --blender "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
 ```
 
 Builds and runtime artifacts go into ignored `dist/`. The builder checks Python

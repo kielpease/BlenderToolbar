@@ -9,9 +9,11 @@ from .icons import native as native_icons
 from .preferences.buttons import CLASSES as PREFERENCE_CLASSES, load_saved_layout
 from .ui import popups, setup, text_host, tooltips, customization, settings, workspace
 from .ui import floating as floating_ui
+from .ui import updates as updates_ui
+from .integrations import updates
 
 _resources = None
-_CLASSES = (*PREFERENCE_CLASSES, *floating_ui.CLASSES, *selection.CLASSES, *creation.CLASSES, *popups.CLASSES, *customization.CLASSES, *settings.CLASSES,
+_CLASSES = (*PREFERENCE_CLASSES, *floating_ui.CLASSES, *selection.CLASSES, *creation.CLASSES, *popups.CLASSES, *customization.CLASSES, *settings.CLASSES, *updates_ui.CLASSES,
             setup.BLENDERTOOLBAR_OT_edit_buttons, setup.BLENDERTOOLBAR_OT_choose_action,
             setup.BLENDERTOOLBAR_OT_load_layout, setup.BLENDERTOOLBAR_OT_export_layout,
             setup.BLENDERTOOLBAR_OT_open_config_folder, setup.BLENDERTOOLBAR_OT_choose_splash,
@@ -108,6 +110,8 @@ def register():
         resources.callback(bpy.app.handlers.load_post.remove, floating_windows.after_load)
         resources.callback(floating_windows.close_all)
         floating_windows.after_load()
+        resources.callback(updates.shutdown)
+        updates.schedule_startup()
         _resources = resources.pop_all()
 
 

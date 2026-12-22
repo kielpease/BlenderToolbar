@@ -27,6 +27,12 @@ def main():
             directory = Path(profile) / folder
             directory.mkdir()
             environment[key] = str(directory)
+        # Keep recovery files and updater helper output out of the user's shared
+        # system temp directory as well as isolating Blender's saved profile.
+        temporary = Path(profile) / 'temp'
+        temporary.mkdir()
+        for key in ('TMP', 'TEMP', 'TMPDIR'):
+            environment[key] = str(temporary)
         command = [str(args.blender), '--factory-startup',
                    '--enable-event-simulate', '--python-exit-code', '1']
         if args.background:

@@ -20,6 +20,7 @@ def preferred_size(context, identifier, properties):
         'setup': (960, min(600, 385 + 25 * len(preferences.buttons))),
         'render_controls': (480, 600),
         'scene_materials': (640, 354),
+        'update_status': (960, 600),
         'rename_selected': (360, 265),
         'action_popup': (300, 180),
         'custom_command': (640, min(560, 390 + 27 * max(2, parameter_count))),
@@ -124,6 +125,14 @@ def _draw_controls(layout, context):
         else:
             layout.separator()
             layout.operator('blender_toolbar.apply_panel', text=entry['confirm_text'])
+    if entry.get('host') == 'PROPERTIES':
+        # Separate our complete tool UI (including its final action) from the
+        # built-in Output panels that Blender draws below this shared panel.
+        layout.separator(factor=4.0)
+        layout.separator(type='LINE')
+        heading = layout.row()
+        heading.label(text='Blender Output Properties', icon='SCENE_DATA')
+        layout.separator(factor=1.5)
 
 
 CLASSES = (BLENDERTOOLBAR_OT_apply_panel, BLENDERTOOLBAR_PT_window, BLENDERTOOLBAR_PT_sidebar_window)

@@ -11,7 +11,7 @@ import addon_utils
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 module = addon_utils.enable('blender_toolbar', default_set=True)
-assert module.bl_info['version'] == (1, 0, 11)
+assert module.bl_info['version'] == (1, 0, 12)
 from blender_toolbar import registration
 from blender_toolbar.icons import native as native_icons
 from blender_toolbar.actions import viewports, viewport_focus, materials

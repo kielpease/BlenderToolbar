@@ -189,6 +189,9 @@ def _setup_columns(layout):
 def draw_setup(layout, preferences):
     """Draw the live settings."""
     from .workspace import status
+    from .updates import draw_updates
+    draw_updates(layout, bpy.context, compact=True)
+    layout.separator()
     layout.prop(preferences, 'popup_host', text='Other Toolbar Windows')
     if preferences.popup_host == 'SIDEBAR':
         layout.label(text='Applies next time a toolbar window opens. Drag the sidebar divider to widen it.')

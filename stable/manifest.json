@@ -1,11 +1,11 @@
 {
-  "promoted": "2026-12-17",
+  "promoted": "2026-12-22",
   "blender_verified": "5.2.5 LTS",
   "build": "5f2fd03c4701",
   "toolbar": {
-    "version": "1.0.11",
-    "archive": "BlenderToolbar-1.0.11.zip",
-    "sha256": "dfbeb4f2d9f5d0f291e443e3bfa7d571b703332a3949616211178f142cea732d"
+    "version": "1.0.12",
+    "archive": "BlenderToolbar-1.0.12.zip",
+    "sha256": "053714ee2b9eb3147d910fbb2d5a050cd509a414e5c696a6172f8457183563e4"
   },
   "optional_tools": [
     {

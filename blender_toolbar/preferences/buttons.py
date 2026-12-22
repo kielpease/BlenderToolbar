@@ -13,6 +13,7 @@ from ..icons import native as native_icons
 from ..core.layout import BUTTON_FIELDS, FOCUS_KEYS, MAX_BUTTONS, SCHEMA_VERSION, validate_layout
 from ..actions.mesh_actions import BASE_ACTIONS, configure_custom
 from ..actions.viewport_focus import update_shortcut
+from ..integrations.updates import preference_changed as update_check_preference_changed
 
 
 _PACKAGE = __package__.rsplit(".", 1)[0]
@@ -150,6 +151,10 @@ class BLENDERTOOLBAR_AP_preferences(bpy.types.AddonPreferences):
         name='Icon Color', subtype='COLOR_GAMMA', size=3,
         min=0, max=1, default=(0.95, 0.95, 0.95))
     auto_setup_workspace: bpy.props.BoolProperty(name='Set Up Top Toolbar on Enable', default=True)
+    startup_update_checks: bpy.props.BoolProperty(
+        name='Check stable add-on updates at startup', default=False,
+        description='Read the published BlenderStudioSetup catalog after startup; downloads and installation remain manual',
+        update=update_check_preference_changed)
     viewport_focus_spacebar: bpy.props.BoolProperty(
         name='Viewport Focus Shortcut', default=True, update=update_shortcut,
         description='Toggle viewport focus while the pointer is over a 3D Viewport')
@@ -178,6 +183,10 @@ class BLENDERTOOLBAR_AP_preferences(bpy.types.AddonPreferences):
         self.layout.operator('blender_toolbar.setup_workspace')
         self.layout.label(text="Configure buttons in the toolbar's BlenderToolbar Setup dialog.")
         self.layout.label(text="Use Add Custom Action and New Menu in Setup to extend the toolbar.")
+        self.layout.separator()
+        self.layout.prop(self, 'startup_update_checks')
+        from ..ui.updates import draw_updates
+        draw_updates(self.layout, context)
 
 
 CLASSES = (BLENDERTOOLBAR_PG_button, BLENDERTOOLBAR_PG_menu_item,

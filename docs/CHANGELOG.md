@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.12 - Stable - 2026-12-22
+
+- Add a shared bottom gap, divider, and Blender Output Properties heading in full-width toolbar popups to separate tool inputs/actions from Blender's default Format and output panels.
+- Prefer enabled package versions when duplicate installations exist. A disabled legacy Spline copy no longer reports an update when the active Spline extension is current; disabled copies remain visible for review.
+- Use Toolbar Setup's full-width host for Stable Add-on Updates, independent of the Clean Sidebar preference. Show package/version summaries, put compatible updates first, and emphasize outdated installed versions with theme alert color.
+- Add opt-in startup checks and manual stable catalog checks in preferences and Toolbar Setup.
+- Show installed traditional add-ons and extensions, enabled/disabled state, available versions, Blender compatibility, and manual download links.
+- Validate published schema 1 catalogs and HTTPS links; compare numeric versions, never checksum changes.
+- Keep networking outside Blender in a bounded helper process; poll on the main thread and stop owned timers/processes on disable.
+- Suppress repeated startup notices using an atomic local reminder file. Missing packages remain available for manual installation without startup alerts.
+- Add offline fixtures and focused catalog, metadata, compatibility, notification, failure, helper-process, and Blender adapter checks.
+- Promote after 39 pure tests, the background lifecycle check, and the offline update UI/helper-process test passed on Windows Blender 5.2.5 LTS (5f2fd03c4701). Exact 5.2.4 and live catalog/download checks remain outstanding. Shared layout and startup snapshots are unchanged.
+
 ## 1.0.11 - Stable - 2026-12-17
 
 - Add Open RenderView Frame Buffer with the approved teapot-in-a-frame icon and cyan opening arrow.
