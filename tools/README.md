@@ -32,8 +32,9 @@ Toolbar's `blender_tools_runtime.py` checks built active material/rename package
 `blender_tools_gui.py`, scene-popup and companion focus checks use primary source
 checkouts. Use the environment root for all tests; focus checks also accept
 `--development-root` and `--renderview-root`. Material Browser's current source
-has pre-existing committed conflict markers: its build and combined GUI workflows
-remain blocked until repaired and tested in its own repository.
+was repaired on main at 0d48167; package source remains identical to approved 0.1.8.
+Primary packaging and the combined registration, GUI, scene-reload and companion
+Space-key focus checks now pass; no 0.1.9 release is being created.
 
 Render-specific tests now live in RenderView PRO: `ui_output_controls.py`,
 `window_settings_reload.py`, and `saved_settings_cleanup.py`. See its consolidation

@@ -54,11 +54,17 @@ report = {'passed': False, 'blender': bpy.app.version_string,
 phase = 0
 
 
-def open_scene_panels():
+def open_scene_panels(render_available=True):
     for action in ('MATERIALS', 'RENDER_SETTINGS', 'RENAME_SELECTED'):
         with bpy.context.temp_override(window=window, area=host, region=region):
             error = run_action(bpy.context, 0, action)
-            assert error is None, (action, error)
+            if action == 'RENDER_SETTINGS' and not render_available:
+                assert error == 'Install and enable RenderView PRO', error
+                # Public rendering requires the active provider; the bundled legacy
+                # operator is checked explicitly as saved-layout compatibility.
+                assert bpy.ops.blender_toolbar.render_controls('INVOKE_DEFAULT') == {'FINISHED'}
+            else:
+                assert error is None, (action, error)
     assert not viewports._targets
 
 
@@ -106,7 +112,7 @@ def tick():
             for area in window.screen.areas:
                 if area.type == 'VIEW_3D':
                     area.type = 'NODE_EDITOR'
-            open_scene_panels()
+            open_scene_panels(render_available=False)
         elif phase == 2:
             assert len(floating._windows) == 3
             assert not any(a.type == 'VIEW_3D' for a in window.screen.areas)
